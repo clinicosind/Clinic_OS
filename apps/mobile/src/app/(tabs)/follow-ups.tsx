@@ -7,6 +7,7 @@ import { buildIstIso, formatIstShortDate } from "@saarthi/core/domain/ist-time";
 import type { FollowUpTask } from "@saarthi/core/types";
 import { Button, CallButton, Card, Chips, Empty, Notice, Pill, Screen, s } from "../../components/ui";
 import { useClinic } from "../../lib/clinic";
+import { followUpPhone } from "../../lib/contact";
 
 const FILTERS: { value: FollowUpBucket; label: string }[] = [
   { value: "overdue", label: "Overdue" },
@@ -34,7 +35,7 @@ export default function FollowUps() {
 }
 
 function Task({ task }: { task: FollowUpTask }) {
-  const { actor, run } = useClinic();
+  const { actor, patients, run } = useClinic();
   const [busy, setBusy] = useState(false);
   const bucket = classifyFollowUpBucket(task);
   const open = bucket !== "completed" && bucket !== "closed";
@@ -56,7 +57,7 @@ function Task({ task }: { task: FollowUpTask }) {
       {task.outreachNote ? <Text style={s.small}>{task.outreachNote}</Text> : null}
       {open && (
         <View style={s.wrap}>
-          <CallButton phone={task.patientPhone} />
+          <CallButton phone={followUpPhone(task, patients)} />
           {task.state !== "CONTACTED" && (
             <Button kind="secondary" title="Mark contacted" busy={busy}
               onPress={() => void act((repo, who) => repo.updateFollowUpStatus(task.id, "CONTACTED", who,

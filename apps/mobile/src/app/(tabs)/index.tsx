@@ -8,11 +8,13 @@ import type { Booking } from "@saarthi/core/types";
 import { BookingState, DayChips } from "../../components/clinic-parts";
 import { Button, Card, Empty, Pill, Screen, s } from "../../components/ui";
 import { useClinic } from "../../lib/clinic";
+import { currentDay } from "../../lib/slots";
 
 export default function Today() {
   const router = useRouter();
   const { workspace, bookings } = useClinic();
-  const [day, setDay] = useState(getIstDateKey());
+  const [chosen, setDay] = useState(getIstDateKey());
+  const day = currentDay(chosen);
   const shown = bookings.filter(
     (b) => b.state !== "REJECTED" && b.state !== "CANCELLED" && getIstDateKey(new Date(b.startsAt)) === day,
   );

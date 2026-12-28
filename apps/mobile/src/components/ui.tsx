@@ -2,12 +2,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import {
-  ActivityIndicator, FlatList, KeyboardAvoidingView, Linking, Modal, Pressable, RefreshControl,
+  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Modal, Pressable, RefreshControl,
   ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useClinic } from "../lib/clinic";
+import { dialUrl } from "../lib/contact";
 import { colors } from "../theme";
 
 type Tone = "good" | "warn" | "bad" | "plain";
@@ -192,8 +193,14 @@ export function Picker({ label, options, value, onChange }: {
 }
 
 export function CallButton({ phone }: { phone: string }) {
+  const { mode } = useClinic();
   if (!phone) return null;
-  return <Button title="Call" kind="secondary" onPress={() => void Linking.openURL(`tel:${phone}`).catch(() => {})} />;
+  function call() {
+    const url = dialUrl(phone, mode);
+    if (!url) return Alert.alert("Example patient", "Calling is off in the Preview Sandbox.");
+    Linking.openURL(url).catch(() => Alert.alert("Can't call from this device", `The number is ${phone}.`));
+  }
+  return <Button title="Call" kind="secondary" onPress={call} />;
 }
 
 export const Empty = ({ children }: { children: ReactNode }) => (
