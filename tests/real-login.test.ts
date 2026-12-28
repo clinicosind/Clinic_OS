@@ -42,44 +42,44 @@ async function countClinics(db: Awaited<ReturnType<typeof openDatabase>>) {
 
 test("a new person names their clinic before anything is created", async () => {
   const db = await openDatabase();
-  const repo = signIn(db, "john");
+  const repo = signIn(db, "suresh");
   const first = await repo.loadAll();
   assert.ok(!first.ok);
   assert.equal(first.code, "CLINIC_SETUP_NEEDED");
   assert.equal(await countClinics(db), 0);
 
   assert.equal((await repo.createClinic({ clinicName: "  ", isDoctor: false })).ok, false);
-  const made = await repo.createClinic({ clinicName: " John Skin Clinic ", isDoctor: false });
+  const made = await repo.createClinic({ clinicName: " Suresh Skin Clinic ", isDoctor: false });
   assert.ok(made.ok);
-  assert.deepEqual([made.data.clinicName, made.data.role, made.data.isOwner], ["John Skin Clinic", "ADMINISTRATOR", true]);
+  assert.deepEqual([made.data.clinicName, made.data.role, made.data.isOwner], ["Suresh Skin Clinic", "ADMINISTRATOR", true]);
 
   // Signing in again goes straight to the same clinic, and asking twice doesn't make a second one.
-  const again = signIn(db, "john");
+  const again = signIn(db, "suresh");
   const [a, b] = await Promise.all([again.loadAll(), again.loadAll()]);
   assert.ok(a.ok && b.ok);
   assert.equal(a.data.workspace.clinicId, made.data.clinicId);
   assert.deepEqual([a.data.doctors, a.data.patients, a.data.bookings], [[], [], []]);
-  assert.equal((await signIn(db, "john").createClinic({ clinicName: "Second", isDoctor: false })).ok, true);
+  assert.equal((await signIn(db, "suresh").createClinic({ clinicName: "Second", isDoctor: false })).ok, true);
   assert.equal(await countClinics(db), 1);
 });
 
 test("an owner who is a doctor can run the clinic and sign notes alone", async () => {
   const db = await openDatabase();
-  const repo = signIn(db, "john");
-  const made = await repo.createClinic({ clinicName: "John Skin Clinic", isDoctor: true });
+  const repo = signIn(db, "suresh");
+  const made = await repo.createClinic({ clinicName: "Suresh Skin Clinic", isDoctor: true });
   assert.ok(made.ok);
-  const actor = { id: "john", name: "John", role: made.data.role, isOwner: made.data.isOwner, isDoctor: made.data.isDoctor };
-  const doctor = await repo.addDoctor({ displayName: "John", specialty: "DERMATOLOGY", shiftLabel: "10 AM – 2 PM" }, actor);
+  const actor = { id: "suresh", name: "Suresh", role: made.data.role, isOwner: made.data.isOwner, isDoctor: made.data.isDoctor };
+  const doctor = await repo.addDoctor({ displayName: "Suresh", specialty: "DERMATOLOGY", shiftLabel: "10 AM – 2 PM" }, actor);
   assert.ok(doctor.ok, doctor.ok ? "" : doctor.error);
-  assert.ok((await repo.inviteStaff("jake@example.com", "RECEPTIONIST", actor)).ok);
+  assert.ok((await repo.inviteStaff("mahesh@example.com", "RECEPTIONIST", actor)).ok);
   const signed = await repo.approveAndLockNote({
-    patientId: null, bookingId: null, patientName: "Jake", specialty: "DERMATOLOGY",
+    patientId: null, bookingId: null, patientName: "Mahesh", specialty: "DERMATOLOGY",
     chiefComplaint: "Itchy rash on both arms", workingDiagnosis: "Contact dermatitis", prescription: [],
     followUpDate: "2027-01-10", followUpReason: "Check the rash", followUpPriority: "ROUTINE",
   }, actor);
   assert.ok(signed.ok, signed.ok ? "" : signed.error);
   assert.ok(signed.data.createdFollowUp);
-  const all = await signIn(db, "john").loadAll();
+  const all = await signIn(db, "suresh").loadAll();
   assert.ok(all.ok);
   assert.ok(all.data.auditLog.length > 0, "owners can read the activity record");
 });
@@ -112,8 +112,8 @@ test("asking for a bigger role than your membership changes nothing", async () =
 
   // Even an app that wrongly believes it is an administrator is refused.
   const fake = { ...reception.actor, role: "ADMINISTRATOR" as const, isOwner: true };
-  assert.equal((await reception.repo.inviteStaff("jake@example.com", "ADMINISTRATOR", fake)).ok, false);
-  const raw = await clientFor(db, "receptionist").rpc("invite_staff_member", { p_email: "jake@example.com", p_role: "ADMINISTRATOR" });
+  assert.equal((await reception.repo.inviteStaff("mahesh@example.com", "ADMINISTRATOR", fake)).ok, false);
+  const raw = await clientFor(db, "receptionist").rpc("invite_staff_member", { p_email: "mahesh@example.com", p_role: "ADMINISTRATOR" });
   assert.match(raw.error?.message ?? "", /Only clinic administrators/);
 });
 
@@ -124,7 +124,7 @@ test("the sign-in screen never picks a role, and an unknown role is refused", as
     const table = { select: () => table, eq: () => table, gt: () => table, limit: () => Promise.resolve({ data: [{ role: "x" }], error: null }) };
     const client = { from: () => table, rpc: async () => ({ data: { clinic_id: "c1", role }, error: null }) };
     const repo = (await import("@saarthi/core/store/supabase-repository"))
-      .createSupabaseRepository(client as never, { fullName: "John", email: "john@example.com" });
+      .createSupabaseRepository(client as never, { fullName: "Suresh", email: "suresh@example.com" });
     assert.equal((await repo.loadAll()).ok, false, String(role));
   }
 });
@@ -140,11 +140,11 @@ test("owning the clinic adds administrator rights but not the right to sign note
 test("sign-in problems are explained in plain words", async () => {
   const db = await openDatabase();
   const owner = signIn(db, "owner");
-  await owner.createClinic({ clinicName: "John Skin Clinic", isDoctor: false });
-  await owner.inviteStaff("jake@example.com", "RECEPTIONIST", { id: "owner", name: "O", role: "ADMINISTRATOR", isOwner: true });
+  await owner.createClinic({ clinicName: "Suresh Skin Clinic", isDoctor: false });
+  await owner.inviteStaff("mahesh@example.com", "RECEPTIONIST", { id: "owner", name: "O", role: "ADMINISTRATOR", isOwner: true });
   // Signed in, but the sign-in doesn't carry the email address.
   const { createSupabaseRepository } = await import("@saarthi/core/store/supabase-repository");
-  const res = await createSupabaseRepository(clientFor(db, "jake", null), { fullName: "Jake", email: "jake@example.com" })
+  const res = await createSupabaseRepository(clientFor(db, "mahesh", null), { fullName: "Mahesh", email: "mahesh@example.com" })
     .createClinic({ clinicName: "Mine", isDoctor: false });
   assert.ok(!res.ok);
   assert.match(res.error, /invitation/i);

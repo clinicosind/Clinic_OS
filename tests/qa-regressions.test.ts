@@ -40,7 +40,7 @@ test("createFollowUp rejects empty or whitespace-only reasons instead of silentl
       doctorId: null,
       patientName: "Riya Sharma",
       patientPhone: "+919820104312",
-      doctorName: "Dr John",
+      doctorName: "Dr Suresh",
       reason: "   ",
       dueAt: buildIstIso("2026-12-29", "10:00"),
       priority: "ROUTINE",

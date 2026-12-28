@@ -28,7 +28,7 @@ test("populated clinic computes real today counts, leave-reassignment alerts, an
   const doctor = (id: string, status: Doctor["status"] = "ON_TIME") =>
     ({ id, status, active: true }) as Doctor;
   const booking = (id: string, doctorId: string, time: string, state: Booking["state"]) =>
-    ({ id, doctorId, state, startsAt: buildIstIso("2026-12-26", time), patientName: "Jake" }) as Booking;
+    ({ id, doctorId, state, startsAt: buildIstIso("2026-12-26", time), patientName: "Mahesh" }) as Booking;
   const task = (day: string, state: FollowUpTask["state"]) =>
     ({ id: day, dueAt: buildIstIso(day, "10:00"), state }) as FollowUpTask;
   const metrics = computeClinicMetrics({

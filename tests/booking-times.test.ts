@@ -8,10 +8,10 @@ import { findNextAvailableSlots } from "@saarthi/core/domain/bookings";
 import { buildIstIso } from "@saarthi/core/domain/ist-time";
 import type { Booking, Doctor } from "@saarthi/core/types";
 
-const doctor = { id: "d1", displayName: "John", shiftLabel: "10:00 AM – 2:00 PM", status: "ON_TIME" } as Doctor;
+const doctor = { id: "d1", displayName: "Suresh", shiftLabel: "10:00 AM – 2:00 PM", status: "ON_TIME" } as Doctor;
 const day = "2027-01-04";
 const booked = (from: string, to: string) => ({
-  id: from, doctorId: "d1", state: "CONFIRMED", patientName: "Jake", startsAt: buildIstIso(day, from), endsAt: buildIstIso(day, to),
+  id: from, doctorId: "d1", state: "CONFIRMED", patientName: "Mahesh", startsAt: buildIstIso(day, from), endsAt: buildIstIso(day, to),
 }) as Booking;
 const warn = (from: string, to: string, now = buildIstIso("2027-01-01", "09:00"), label = doctor.shiftLabel) =>
   bookingTimeWarning({ doctor: { ...doctor, shiftLabel: label }, startsAt: buildIstIso(day, from), endsAt: buildIstIso(day, to), now: new Date(now) });
@@ -25,7 +25,7 @@ test("shift text is read the way clinics write it", () => {
 });
 
 test("a booking outside the doctor's shift is pointed out", () => {
-  assert.match(warn("17:00", "17:20") ?? "", /John.*10:00 AM – 2:00 PM/);
+  assert.match(warn("17:00", "17:20") ?? "", /Suresh.*10:00 AM – 2:00 PM/);
   assert.match(warn("13:50", "14:10") ?? "", /shift/);
   assert.equal(warn("10:00", "10:20"), null);
   assert.equal(warn("13:40", "14:00"), null);
