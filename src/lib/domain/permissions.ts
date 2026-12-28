@@ -7,6 +7,9 @@ export const ALL_STAFF_ROLES: readonly StaffRole[] = [
   "FOLLOWUP_STAFF",
 ] as const;
 
+// Owning the clinic gives administrator rights in the database whatever the role, so the screens match.
+// Only signing notes still needs the Doctor role.
+
 export function canSignClinicalNote(role: StaffRole): boolean {
   return role === "DOCTOR";
 }
@@ -15,20 +18,20 @@ export function canDraftClinicalNote(role: StaffRole): boolean {
   return role === "DOCTOR" || role === "ADMINISTRATOR";
 }
 
-export function canManageMemberships(role: StaffRole): boolean {
-  return role === "ADMINISTRATOR";
+export function canManageMemberships(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR";
 }
 
-export function canInviteStaff(role: StaffRole): boolean {
-  return role === "ADMINISTRATOR";
+export function canInviteStaff(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR";
 }
 
 export function canApproveBookings(role: StaffRole): boolean {
   return role === "ADMINISTRATOR" || role === "RECEPTIONIST" || role === "DOCTOR";
 }
 
-export function canManageDoctors(role: StaffRole): boolean {
-  return role === "ADMINISTRATOR" || role === "RECEPTIONIST";
+export function canManageDoctors(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR" || role === "RECEPTIONIST";
 }
 
 export function canManageFollowUps(role: StaffRole): boolean {
@@ -40,15 +43,20 @@ export function canManageFollowUps(role: StaffRole): boolean {
   );
 }
 
-export function canManageAutomationRules(role: StaffRole): boolean {
-  return role === "ADMINISTRATOR";
+export function canManageAutomationRules(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR";
 }
 
-export function canViewAuditLog(role: StaffRole): boolean {
-  return role === "ADMINISTRATOR";
+export function canViewAuditLog(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR";
 }
 
-export function formatRoleLabel(role: StaffRole): string {
+export function isStaffRole(value: unknown): value is StaffRole {
+  return ALL_STAFF_ROLES.includes(value as StaffRole);
+}
+
+export function formatRoleLabel(role: StaffRole, isOwner = false): string {
+  if (isOwner && role !== "ADMINISTRATOR") return `${formatRoleLabel(role)} and owner`;
   switch (role) {
     case "ADMINISTRATOR":
       return "Administrator";

@@ -90,7 +90,6 @@ export type Booking = {
   rejectionReason: string | null;
   notificationStatus:
     | "NOT_SENT"
-    | "QUEUED_SANDBOX"
     | "SENT_WHATSAPP"
     | "SENT_SMS"
     | "FAILED";
@@ -197,5 +196,4 @@ export type AppView =
   | "Consultations"
   | "Patients"
   | "Follow-ups"
-  | "Doctors"
-  | "Voice desk";
+  | "Doctors";

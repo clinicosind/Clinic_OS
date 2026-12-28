@@ -28,6 +28,7 @@ import {
   canInviteStaff,
   canManageAutomationRules,
   canManageDoctors,
+  isStaffRole,
 } from "../domain/permissions.ts";
 import {
   DEFAULT_AUTOMATION_RULES,
@@ -35,6 +36,7 @@ import {
   type ClinicRepository,
   type ClinicSnapshot,
   type CreateBookingInput,
+  type CreateClinicInput,
   type CreateFollowUpInput,
   type RegisterPatientInput,
   type SaveNoteInput,
@@ -67,6 +69,25 @@ function bookingFailure(
   const known = error?.message.match(/^(BOOKING_[A-Z_]+): (.+)$/);
   if (known) return { ok: false, code: known[1], error: known[2] };
   return { ok: false, code, error: error?.message ?? fallback };
+}
+
+/** Staff see what to do; the technical reason goes to the browser console for whoever is helping them. */
+function clinicFailure(
+  error: { message: string; code?: string } | null,
+): { ok: false; code: string; error: string } {
+  console.error("Could not open the clinic:", error?.code ?? "", error?.message ?? "no usable answer");
+  if (error?.message.includes("INVITE_EMAIL_UNVERIFIED")) {
+    return {
+      ok: false,
+      code: "INVITE_EMAIL_UNVERIFIED",
+      error: "You have an invitation, but we could not confirm your email address, so you can't join yet. Please contact us.",
+    };
+  }
+  return {
+    ok: false,
+    code: "CLINIC_OPEN_FAILED",
+    error: "We could not open your clinic. Check your internet connection and try again. If it keeps happening, sign out, sign in again, or contact us.",
+  };
 }
 
 function computeInitials(name: string): string {
@@ -152,8 +173,11 @@ function mapBookingRow(row: Record<string, unknown>): Booking {
     confidence: typeof row.confidence === "number" ? row.confidence : 100,
     checkedIn: Boolean(row.checked_in ?? false),
     rejectionReason: row.rejection_reason ? String(row.rejection_reason) : null,
+    // The database marks confirmed bookings QUEUED_SANDBOX, but no message is ever sent.
     notificationStatus:
-      (String(row.notification_status ?? "NOT_SENT") as Booking["notificationStatus"]),
+      !row.notification_status || row.notification_status === "QUEUED_SANDBOX"
+        ? "NOT_SENT"
+        : (String(row.notification_status) as Booking["notificationStatus"]),
     reviewedBy: row.reviewed_by ? String(row.reviewed_by) : null,
     reviewedAt: row.reviewed_at ? String(row.reviewed_at) : null,
     createdAt: String(row.created_at ?? new Date().toISOString()),
@@ -226,11 +250,9 @@ function mapFollowUpRow(row: Record<string, unknown>): FollowUpTask {
 
 export function createSupabaseRepository(
   client: SupabaseClient,
-  bootstrapInput: {
+  person: {
     fullName: string;
     email: string;
-    clinicName: string;
-    requestedRole: StaffRole;
   },
 ): ClinicRepository {
   let cachedWorkspace: ClinicWorkspace | null = null;
@@ -238,32 +260,45 @@ export function createSupabaseRepository(
   let cachedBookings: Booking[] = [];
   let cachedRules: ClinicAutomationRules = { ...DEFAULT_AUTOMATION_RULES };
 
-  async function ensureWorkspace(): Promise<ActionResult<ClinicWorkspace>> {
-    if (cachedWorkspace) return { ok: true, data: cachedWorkspace };
+  /** The database decides the clinic and the role; an existing membership or invitation always wins. */
+  async function enterClinic(newClinic?: CreateClinicInput): Promise<ActionResult<ClinicWorkspace>> {
     const { data, error } = await client.rpc("bootstrap_my_workspace", {
-      p_full_name: bootstrapInput.fullName,
-      p_email: bootstrapInput.email,
-      p_clinic_name: bootstrapInput.clinicName,
-      p_requested_role: bootstrapInput.requestedRole,
+      p_full_name: person.fullName,
+      p_email: person.email,
+      p_clinic_name: newClinic?.clinicName.trim() ?? null,
+      p_requested_role: newClinic?.role ?? "FOLLOWUP_STAFF",
     });
-    if (error || !data) {
-      return {
-        ok: false,
-        code: "WORKSPACE_BOOTSTRAP_FAILED",
-        error:
-          error?.message ||
-          "Could not connect clinic workspace. Confirm Clerk Third-Party Auth and the hardened SQL migration are applied in Supabase.",
-      };
-    }
-    const payload = data as Record<string, unknown>;
+    const row = data as Record<string, unknown> | null;
+    if (error || !row?.clinic_id || !isStaffRole(row.role)) return clinicFailure(error);
     cachedWorkspace = {
-      clinicId: String(payload.clinic_id),
-      clinicName: String(payload.clinic_name ?? bootstrapInput.clinicName),
-      timezone: String(payload.timezone ?? "Asia/Kolkata"),
-      role: (String(payload.role ?? "ADMINISTRATOR") as StaffRole),
-      isOwner: Boolean(payload.is_owner ?? false),
+      clinicId: String(row.clinic_id),
+      clinicName: String(row.clinic_name ?? ""),
+      timezone: String(row.timezone ?? "Asia/Kolkata"),
+      role: row.role,
+      isOwner: row.is_owner === true,
     };
     return { ok: true, data: cachedWorkspace };
+  }
+
+  async function findClinic(): Promise<ActionResult<ClinicWorkspace>> {
+    // Both lists are limited by the database to rows this person may see. Someone in no clinic
+    // can only see invitations sent to their own email address.
+    const [memberships, invitations] = await Promise.all([
+      client.from("clinic_memberships").select("role").limit(1),
+      client.from("staff_invitations").select("id").eq("status", "PENDING")
+        .gt("expires_at", new Date().toISOString()).limit(1),
+    ]);
+    const error = memberships.error ?? invitations.error;
+    if (error) return clinicFailure(error);
+    if (memberships.data?.length || invitations.data?.length) return enterClinic();
+    return { ok: false, code: "CLINIC_SETUP_NEEDED", error: "Set up your clinic first." };
+  }
+
+  let entering: Promise<ActionResult<ClinicWorkspace>> | null = null;
+  async function ensureWorkspace(): Promise<ActionResult<ClinicWorkspace>> {
+    if (cachedWorkspace) return { ok: true, data: cachedWorkspace };
+    entering ??= findClinic().finally(() => { entering = null; });
+    return entering;
   }
 
   async function writeAudit(
@@ -286,7 +321,13 @@ export function createSupabaseRepository(
   }
 
   return {
-    mode: "supabase",
+    async createClinic(input: CreateClinicInput) {
+      const clinicName = input.clinicName.trim();
+      if (clinicName.length < 2 || clinicName.length > 100) {
+        return { ok: false, code: "INVALID_CLINIC_NAME", error: "Enter your clinic's name, up to 100 letters." };
+      }
+      return enterClinic(input);
+    },
 
     async loadAll(): Promise<ActionResult<ClinicSnapshot>> {
       const wsRes = await ensureWorkspace();
@@ -506,7 +547,7 @@ export function createSupabaseRepository(
           rejection_reason: null,
           reviewed_by: actor.id,
           reviewed_at: now,
-          notification_status: "QUEUED_SANDBOX",
+          notification_status: "NOT_SENT",
           updated_at: now,
         })
         .eq("id", bookingId)
@@ -610,7 +651,7 @@ export function createSupabaseRepository(
         patch.state = "CONFIRMED";
         patch.reviewed_by = actor.id;
         patch.reviewed_at = now;
-        patch.notification_status = "QUEUED_SANDBOX";
+        patch.notification_status = "NOT_SENT";
       }
       const { data, error } = await client
         .from("bookings")
@@ -1065,7 +1106,7 @@ export function createSupabaseRepository(
     ) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canManageAutomationRules(wsRes.data.role)) {
+      if (!canManageAutomationRules(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1107,7 +1148,7 @@ export function createSupabaseRepository(
     ) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canManageDoctors(wsRes.data.role)) {
+      if (!canManageDoctors(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1152,7 +1193,7 @@ export function createSupabaseRepository(
     ) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canManageDoctors(wsRes.data.role)) {
+      if (!canManageDoctors(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1191,7 +1232,7 @@ export function createSupabaseRepository(
     ) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canManageDoctors(wsRes.data.role)) {
+      if (!canManageDoctors(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1225,7 +1266,7 @@ export function createSupabaseRepository(
     async archiveDoctor(doctorId: string, actor: ActorContext) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canManageDoctors(wsRes.data.role)) {
+      if (!canManageDoctors(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1264,7 +1305,7 @@ export function createSupabaseRepository(
     async inviteStaff(email: string, role: StaffRole) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canInviteStaff(wsRes.data.role)) {
+      if (!canInviteStaff(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1299,7 +1340,7 @@ export function createSupabaseRepository(
     async revokeInvitation(invitationId: string) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
-      if (!canInviteStaff(wsRes.data.role)) {
+      if (!canInviteStaff(wsRes.data.role, wsRes.data.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",

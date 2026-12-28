@@ -25,6 +25,13 @@ export type ActorContext = {
   id: string;
   name: string;
   role: StaffRole;
+  isOwner: boolean;
+};
+
+/** The owner says whether they are a doctor, because only doctors can sign notes. */
+export type CreateClinicInput = {
+  clinicName: string;
+  role: Extract<StaffRole, "ADMINISTRATOR" | "DOCTOR">;
 };
 
 export type ClinicSnapshot = {
@@ -111,8 +118,9 @@ export const DEFAULT_AUTOMATION_RULES: ClinicAutomationRules = {
 };
 
 export interface ClinicRepository {
-  readonly mode: "supabase" | "sandbox";
+  /** Fails with code CLINIC_SETUP_NEEDED for someone who has no clinic and no invitation. */
   loadAll(): Promise<ActionResult<ClinicSnapshot>>;
+  createClinic(input: CreateClinicInput): Promise<ActionResult<ClinicWorkspace>>;
 
   createBooking(
     input: CreateBookingInput,

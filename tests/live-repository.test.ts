@@ -11,14 +11,14 @@ type Reply = { data: unknown; error: { message: string; code?: string } | null }
 /** Just enough of the Supabase client: sorts and limits `rows`; `writes` sets the reply to a write on a table. */
 function fakeClient(rows: Record<string, Row[]>, writes: Record<string, Reply> = {}) {
   const from = (table: string) => {
-    let found = [...(rows[table] ?? [])];
+    let found = [...(rows[table] ?? (table === "clinic_memberships" ? [{ role: "DOCTOR" }] : []))];
     let reply: Reply | null = null;
     const write = () => {
       reply = writes[table] ?? { data: { id: "new" }, error: null };
       return query;
     };
     const query = {
-      select: () => query, eq: () => query, insert: write, update: write,
+      select: () => query, eq: () => query, gt: () => query, insert: write, update: write,
       single: () => query, maybeSingle: () => query,
       order(column: string, { ascending = true } = {}) {
         found.sort((a, b) => String(a[column]).localeCompare(String(b[column])) * (ascending ? 1 : -1));
@@ -37,7 +37,7 @@ function fakeClient(rows: Record<string, Row[]>, writes: Record<string, Reply> =
 }
 
 const repoWith = (client: SupabaseClient) =>
-  createSupabaseRepository(client, { fullName: "D", email: "d@example.com", clinicName: "C", requestedRole: "DOCTOR" });
+  createSupabaseRepository(client, { fullName: "D", email: "d@example.com" });
 const doctor = { id: "u1", name: "Dr D", role: "DOCTOR" as const };
 const day = (n: number) => new Date(Date.UTC(2020, 0, n)).toISOString();
 
