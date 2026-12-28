@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Layout
+
+One backend, two front ends. Read the `AGENTS.md` inside an app before changing it.
+
+- `supabase/`: the backend. A rule that protects patient data must be here too, because anyone can call the database with the public key.
+- `packages/core/`: shared types, clinic rules, validation and storage, written once. It must not import React, Next.js or Expo, or read environment variables (`tests/monorepo-boundary.test.ts` checks this).
+- `apps/web/` (Next.js) and `apps/mobile/` (Expo, Android and iPhone). They never import each other.
+- `tests/`: tests for everything. Run `npm run check` before a pull request.

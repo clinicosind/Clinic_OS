@@ -2,9 +2,23 @@
 
 > Bilingual, human-controlled clinic operations platform for dermatology and orthopaedics clinics in India — plus an embedded Policy & Compliance RAG Assistant.
 
+## How the code is laid out
+
+One backend, two front ends:
+
+| Folder | What it is |
+|---|---|
+| `supabase/` | The backend: database tables and the rules that protect them, used by both apps |
+| `packages/core/` | Shared TypeScript: types, clinic rules, validation, and the sandbox and Supabase storage |
+| `apps/web/` | The website (Next.js) |
+| `apps/mobile/` | The Android and iPhone app (Expo) |
+| `tests/` | Tests for all of the above |
+
+A rule such as "only a doctor can sign a note" is written once in `packages/core` and enforced again by the database.
+
 ## What is in this repository
 
-1. **Saarthi ClinicOS Web App (`app/`, `src/`)** — Next.js App Router application covering:
+1. **Saarthi ClinicOS Web App (`apps/web/`)** — Next.js App Router application covering:
    - Command centre with live clinic metrics, patient flow, and alerts
    - Staff-approved booking workflow (`Approvals`) with conflict detection
    - Shared clinic calendar (`Clinic calendar`) with doctor lanes and Today / Tomorrow / Week views
@@ -13,24 +27,26 @@
    - Follow-up engine (`Follow-ups`) with task management and automation rules
    - Doctor & team management (`Doctors`) with shifts, leave handling, and staff invitations
    - Bilingual English / Hindi UI (`EN` / `हि`)
-2. **Policy & Compliance Assistant (`public/policy-assistant.html`)** — Standalone offline-capable RAG handbook assistant preserved at `/policy-assistant.html`.
-3. **Database & Migrations (`supabase/migrations/`, `database/`)** — PostgreSQL schema with Row Level Security (RLS) and audit logging.
+2. **Phone app (`apps/mobile/`)** — For staff: today's appointments, booking approvals, new bookings, patients with allergy warnings, follow-ups, and consultation notes a doctor can sign and lock.
+3. **Policy & Compliance Assistant (`apps/web/public/policy-assistant.html`)** — Standalone offline-capable RAG handbook assistant preserved at `/policy-assistant.html`.
+4. **Database & Migrations (`supabase/migrations/`, `database/`)** — PostgreSQL schema with Row Level Security (RLS) and audit logging.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
 | Frontend & API | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 |
-| Authentication | Clerk (`@clerk/nextjs`) with Email, Password Reset, Google OAuth & Mobile OTP |
+| Phone app | Expo SDK 58, React Native, Expo Router, built with EAS |
+| Authentication | Clerk (`@clerk/nextjs`, `@clerk/expo`) with Email, Password Reset, Google OAuth & Mobile OTP |
 | Backend / DB | Supabase (PostgreSQL + Row Level Security via Clerk Third-Party Auth) |
-| External Adapters | Provider-neutral interfaces in `src/integrations/` (Calendar, WhatsApp, SMS fallback, Voice, Video, Clinical AI) |
-| Hosting | Vercel (`vercel.json` -> native Next.js build) |
+| External Adapters | Provider-neutral interfaces in `apps/web/src/integrations/` (Calendar, WhatsApp, SMS fallback, Voice, Video, Clinical AI) |
+| Hosting | Vercel, with **Root Directory** set to `apps/web` |
 
 ## Local Setup
 
 ```bash
 npm install
-cp .env.example .env.local
+cp apps/web/.env.example apps/web/.env.local
 npm run dev
 ```
 
@@ -38,6 +54,22 @@ Open `http://localhost:3000` for the landing page, `/app` for the clinic workspa
 
 - **Without keys configured:** the app boots cleanly in an explicit **Preview Sandbox Mode** so you can inspect and test all workflows without mixing fake data into a real database.
 - **With Clerk + Supabase keys configured:** real Clerk authentication and Supabase RLS-protected persistence activate automatically. See `supabase/README.md` for one-time setup.
+
+## Phone app
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env.local   # leave blank for the Preview Sandbox
+npm run mobile                                       # then open it in Expo Go or a simulator
+```
+
+Build an Android file (APK) that can be installed directly:
+
+```bash
+cd apps/mobile
+npx eas-cli build --platform android --profile preview
+```
+
+EAS builds don't read `.env.local`. When the Clerk and Supabase **public** keys exist, add them as EAS environment variables for the `preview` environment, then build again. Keys are fixed inside each build, so an installed sandbox app stays a sandbox.
 
 ## Validation
 
