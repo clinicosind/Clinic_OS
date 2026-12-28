@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Navy and mint design, and Indian example names
+- **Status:** changed
+- **Context:** The owner prefers the colours of the earlier version of the site, wants more doctor-themed movement, and is selling to clinics in India. This replaces the teal, pink and orange palette.
+- **Options considered:** Restore the old pages; keep the new pages and change the colours. For movement: a video or an animation library; plain SVG and CSS. For names: general English names; Indian names.
+- **Decision:** Keep the pages and use the earlier palette. Draw the doctor in SVG and move it with CSS. Example people are called Suresh, Mahesh, Rakesh, Ramesh, Dharmesh, Dhanpal and similar. Names of people on the team are used only for example staff, never for example patients or doctors.
+- **Why:** The newer pages are more accurate. SVG and CSS add no library and load at once. A real person's name should not appear next to an illness or a medical title. Tests check the palette's contrast, the pause control and the names.
+- **Revisit when:** The product gets a brand guide or real photographs.
+
 ## 2026-12-28: Edits save only what changed, and numbers come from the patient
 - **Status:** changed
 - **Context:** The edit form saved every field, so two people with one patient open could undo each other's work, including an allergy. Bookings and follow-ups also keep their own copy of the number, which goes out of date.
