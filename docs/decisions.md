@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Public pages say only what is true today
+- **Status:** added
+- **Context:** the owner asked for the standard pages of a production website (`docs/prompts/2026-12-28_website-pages.md`). No price, legal name or team details are recorded, and messaging, voice, video and AI are placeholders.
+- **Options considered:** typical marketing pages with example prices and planned features; honest pages with gaps stated.
+- **Decision:** honest pages. Pricing says prices aren't set, unbuilt features are only on the roadmap, and tests check both. All text is in `src/lib/site-pages.ts`, shown by one route.
+- **Why:** clinics hold health data and need to trust what they read. One text file is easy to review and change.
+- **Revisit when:** prices, the legal name or new features are ready.
+
 ## 2026-12-28: Keep project records in the repo
 - **Status:** changed
 - **Context:** The owner asked for history and decisions to be kept (`docs/prompts/2026-12-28_project-records.md`). On 2026-12-26, [#3](https://github.com/anandabhi25/Clinic_OS/pull/3) had kept agent files out of the repo.

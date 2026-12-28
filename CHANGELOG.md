@@ -6,10 +6,13 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Public pages: how it works, features, pricing (no price set yet), roadmap, questions, about, contact, privacy policy and terms, all linked from a new footer. Also a "Page not found" page, `sitemap.xml` and `robots.txt`.
+- The waiting list form links to the privacy policy.
 - Project records: agent guide, changelog, decision log, prompt log and local check scripts.
 - Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
 
 ### Changed
+- The browser title no longer says "AI clinic operations", because no AI service is connected.
 - The clinic app moved from `/` to `/app` ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14)).
 - Next.js 16.2.6 to 16.5.3, for critical security alerts ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).
 - The app now says the patient was not messaged, instead of saying a reminder was queued ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).
