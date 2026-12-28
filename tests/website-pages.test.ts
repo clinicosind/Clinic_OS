@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { FOOTER_LINKS, HEADER_LINKS, SITE_PAGES } from "../src/lib/site-pages.ts";
+import { ANDROID_APP_URL, FOOTER_LINKS, HEADER_LINKS, SITE_PAGES } from "../apps/web/src/lib/site-pages.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const textOf = (slug: string) => JSON.stringify(SITE_PAGES.find((p) => p.slug === slug));
@@ -49,4 +49,17 @@ test("pages don't sell what isn't built", () => {
   assert.doesNotMatch(textOf("features"), /whatsapp|sms|voice|\bAI\b|video/i);
   assert.match(textOf("pricing"), /not set/i);
   assert.doesNotMatch(textOf("pricing"), /₹\s*\d/);
+});
+
+test("pages describe real accounts and still advise against real patients", () => {
+  assert.doesNotMatch(JSON.stringify(SITE_PAGES), /\bdemo\b|sandbox|stays in your (own )?browser/i);
+  for (const slug of ["faq", "about", "privacy", "terms"]) assert.match(textOf(slug), /real patient/i, slug);
+  assert.match(textOf("faq"), /database in Mumbai/);
+});
+
+test("Android stays 'Coming soon' until its download link is filled in, and nothing says it doesn't exist", () => {
+  const landing = fs.readFileSync(path.join(root, "apps", "web", "app", "page.tsx"), "utf8");
+  assert.match(landing, /ANDROID_APP_URL \?/);
+  assert.equal(ANDROID_APP_URL, null);
+  assert.doesNotMatch(landing, /isn&apos;t built yet/);
 });

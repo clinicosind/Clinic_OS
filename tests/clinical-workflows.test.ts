@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildIstIso, addDaysToIstDate, getIstDateKey } from "../src/lib/domain/ist-time.ts";
-import { createSandboxRepository } from "../src/lib/store/sandbox-repository.ts";
+import { buildIstIso, addDaysToIstDate, getIstDateKey } from "@saarthi/core/domain/ist-time";
+import { openClinic } from "./helpers/clinic-db.ts";
 
 test("patient registration validates phone, blocks duplicates, and persists profile updates", async () => {
-  const repo = createSandboxRepository({ seed: "empty" });
-  const rec = { id: "u-rec", name: "Desk", role: "RECEPTIONIST" as const };
+  const { staff: [{ repo, actor: rec }] } = await openClinic("RECEPTIONIST");
 
   const invalid = await repo.registerPatient(
     {
@@ -69,8 +68,7 @@ test("patient registration validates phone, blocks duplicates, and persists prof
 });
 
 test("doctor archive is blocked while future appointments exist and succeeds after reassignment", async () => {
-  const repo = createSandboxRepository({ seed: "empty" });
-  const admin = { id: "u-admin", name: "Admin", role: "ADMINISTRATOR" as const };
+  const { owner: { repo, actor: admin } } = await openClinic();
 
   const d1 = await repo.addDoctor(
     { displayName: "Dr A", specialty: "ORTHOPAEDICS", shiftLabel: "10 AM – 2 PM" },
@@ -124,17 +122,14 @@ test("doctor archive is blocked while future appointments exist and succeeds aft
 });
 
 test("locked clinical notes are immutable and automation rules + staff invites require Administrator role", async () => {
-  const repo = createSandboxRepository({ seed: "empty" });
-  const admin = { id: "u-admin", name: "Admin", role: "ADMINISTRATOR" as const };
-  const doc = { id: "u-doc", name: "Dr Rao", role: "DOCTOR" as const };
-  const rec = { id: "u-rec", name: "Desk", role: "RECEPTIONIST" as const };
+  const { owner, staff: [doctor, reception] } = await openClinic("DOCTOR", "RECEPTIONIST");
 
   // Receptionist blocked from invites & automation rules
-  const badInvite = await repo.inviteStaff("new@clinic.in", "DOCTOR", rec);
+  const badInvite = await reception.repo.inviteStaff("new@clinic.in", "DOCTOR", reception.actor);
   assert.equal(badInvite.ok, false);
   assert.equal(badInvite.code, "FORBIDDEN_ROLE");
 
-  const badRules = await repo.updateAutomationRules(
+  const badRules = await reception.repo.updateAutomationRules(
     {
       autoCreateFollowUpOnSign: false,
       reminderLeadHours: 12,
@@ -142,13 +137,13 @@ test("locked clinical notes are immutable and automation rules + staff invites r
       overdueEscalationDays: 2,
       defaultSlotMinutes: 15,
     },
-    rec,
+    reception.actor,
   );
   assert.equal(badRules.ok, false);
   assert.equal(badRules.code, "FORBIDDEN_ROLE");
 
   // Admin succeeds
-  const goodRules = await repo.updateAutomationRules(
+  const goodRules = await owner.repo.updateAutomationRules(
     {
       autoCreateFollowUpOnSign: true,
       reminderLeadHours: 12,
@@ -156,11 +151,11 @@ test("locked clinical notes are immutable and automation rules + staff invites r
       overdueEscalationDays: 2,
       defaultSlotMinutes: 15,
     },
-    admin,
+    owner.actor,
   );
   assert.equal(goodRules.ok, true);
 
-  const signed = await repo.approveAndLockNote(
+  const signed = await doctor.repo.approveAndLockNote(
     {
       patientId: null,
       bookingId: null,
@@ -175,13 +170,13 @@ test("locked clinical notes are immutable and automation rules + staff invites r
       followUpReason: "Plaque clearance check",
       followUpPriority: "ROUTINE",
     },
-    doc,
+    doctor.actor,
   );
   assert.equal(signed.ok, true);
   if (!signed.ok) return;
 
   // Attempting to edit locked note as draft must fail
-  const tamper = await repo.saveNoteDraft(
+  const tamper = await doctor.repo.saveNoteDraft(
     {
       noteId: signed.data.note.id,
       patientId: null,
@@ -195,7 +190,7 @@ test("locked clinical notes are immutable and automation rules + staff invites r
       followUpReason: "",
       followUpPriority: "ROUTINE",
     },
-    doc,
+    doctor.actor,
   );
   assert.equal(tamper.ok, false);
   assert.equal(tamper.code, "NOTE_LOCKED");
@@ -203,10 +198,10 @@ test("locked clinical notes are immutable and automation rules + staff invites r
   // Follow-up snooze & outreach logging work
   assert.ok(signed.data.createdFollowUp);
   if (!signed.data.createdFollowUp) return;
-  const contacted = await repo.updateFollowUpStatus(
+  const contacted = await reception.repo.updateFollowUpStatus(
     signed.data.createdFollowUp.id,
     "CONTACTED",
-    rec,
+    reception.actor,
     "Queued WhatsApp reminder",
   );
   assert.equal(contacted.ok, true);

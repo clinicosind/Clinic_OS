@@ -6,28 +6,28 @@ import {
   getIstDateKey,
   addDaysToIstDate,
   normalizeIndianPhone,
-} from "../src/lib/domain/ist-time.ts";
+} from "@saarthi/core/domain/ist-time";
 import {
   findNextAvailableSlots,
   isValidBookingTransition,
   validateBookingSlot,
-} from "../src/lib/domain/bookings.ts";
+} from "@saarthi/core/domain/bookings";
 import {
   computeNoteContentHash,
   validateNoteForSign,
-} from "../src/lib/domain/notes.ts";
+} from "@saarthi/core/domain/notes";
 import {
   classifyFollowUpBucket,
   computeFollowUpStats,
-} from "../src/lib/domain/followups.ts";
-import { createSandboxRepository } from "../src/lib/store/sandbox-repository.ts";
-import type { Booking, Doctor, FollowUpTask } from "../src/lib/types.ts";
+} from "@saarthi/core/domain/followups";
+import { openClinic } from "./helpers/clinic-db.ts";
+import type { Booking, Doctor, FollowUpTask } from "@saarthi/core/types";
 
 const sampleDoctor: Doctor = {
   id: "doc-1",
   clinicId: "clinic-1",
-  displayName: "Dr Meera Kapoor",
-  initials: "MK",
+  displayName: "Dr John",
+  initials: "J",
   specialty: "DERMATOLOGY",
   shiftLabel: "10:00 AM – 2:00 PM",
   status: "ON_TIME",
@@ -38,7 +38,7 @@ const sampleDoctor: Doctor = {
 const leaveDoctor: Doctor = {
   ...sampleDoctor,
   id: "doc-leave",
-  displayName: "Dr Naina Singh",
+  displayName: "Dr Michael",
   status: "ON_LEAVE",
 };
 
@@ -50,7 +50,7 @@ function makeBooking(overrides: Partial<Booking>): Booking {
     doctorId: "doc-1",
     patientName: "Asha Devi",
     patientPhone: "+919876543210",
-    doctorName: "Dr Meera Kapoor",
+    doctorName: "Dr John",
     specialty: "DERMATOLOGY",
     startsAt: buildIstIso("2026-12-26", "10:00"),
     endsAt: buildIstIso("2026-12-26", "10:20"),
@@ -62,7 +62,7 @@ function makeBooking(overrides: Partial<Booking>): Booking {
     confidence: 100,
     checkedIn: false,
     rejectionReason: null,
-    notificationStatus: "QUEUED_SANDBOX",
+    notificationStatus: "NOT_SENT",
     reviewedBy: "user-1",
     reviewedAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
@@ -282,27 +282,24 @@ test("follow-up classification and stats compute real overdue, due-today, and co
 });
 
 test("service-boundary workflow: register -> book (with clash & idempotency) -> approve -> draft -> doctor sign -> auto follow-up", async () => {
-  const repo = createSandboxRepository({ seed: "empty" });
-  const adminActor = { id: "u-admin", name: "Admin", role: "ADMINISTRATOR" as const };
-  const doctorActor = { id: "u-doc", name: "Dr Meera Kapoor", role: "DOCTOR" as const };
-  const receptionActor = { id: "u-rec", name: "Neha Desk", role: "RECEPTIONIST" as const };
+  const { owner, staff: [doctor, reception] } = await openClinic("DOCTOR", "RECEPTIONIST");
 
   // Empty clinic must stay empty (never inject fake data)
-  const initial = await repo.loadAll();
+  const initial = await owner.repo.loadAll();
   assert.equal(initial.ok, true);
   if (!initial.ok) return;
   assert.equal(initial.data.patients.length, 0);
   assert.equal(initial.data.bookings.length, 0);
 
   // Add doctor & register patient
-  const docRes = await repo.addDoctor(
-    { displayName: "Dr Meera Kapoor", specialty: "DERMATOLOGY", shiftLabel: "10:00 AM – 2:00 PM" },
-    adminActor,
+  const docRes = await owner.repo.addDoctor(
+    { displayName: "Dr John", specialty: "DERMATOLOGY", shiftLabel: "10:00 AM – 2:00 PM" },
+    owner.actor,
   );
   assert.equal(docRes.ok, true);
   if (!docRes.ok) return;
 
-  const patRes = await repo.registerPatient(
+  const patRes = await reception.repo.registerPatient(
     {
       fullName: "Kavita Joshi",
       phoneE164: "9876501234",
@@ -313,7 +310,7 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       allergies: "Sulfa drugs",
       whatsappConsent: true,
     },
-    receptionActor,
+    reception.actor,
   );
   assert.equal(patRes.ok, true);
   if (!patRes.ok) return;
@@ -322,7 +319,7 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
   // Create soft-hold booking with idempotency key
   const startsAt = buildIstIso("2026-12-27", "10:00");
   const endsAt = buildIstIso("2026-12-27", "10:20");
-  const hold1 = await repo.createBooking(
+  const hold1 = await reception.repo.createBooking(
     {
       patientId: patRes.data.id,
       doctorId: docRes.data.id,
@@ -340,13 +337,13 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       confidence: 95,
       idempotencyKey: "idem-hold-1",
     },
-    receptionActor,
+    reception.actor,
   );
   assert.equal(hold1.ok, true);
   if (!hold1.ok) return;
 
   // Retry same idempotency key returns same booking (no duplicate)
-  const hold1Retry = await repo.createBooking(
+  const hold1Retry = await reception.repo.createBooking(
     {
       patientId: patRes.data.id,
       doctorId: docRes.data.id,
@@ -364,13 +361,13 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       confidence: 95,
       idempotencyKey: "idem-hold-1",
     },
-    receptionActor,
+    reception.actor,
   );
   assert.equal(hold1Retry.ok, true);
   if (hold1Retry.ok) assert.equal(hold1Retry.data.id, hold1.data.id);
 
   // Conflicting booking at same slot is rejected
-  const conflict = await repo.createBooking(
+  const conflict = await reception.repo.createBooking(
     {
       patientId: patRes.data.id,
       doctorId: docRes.data.id,
@@ -387,19 +384,19 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       intent: "Rash",
       confidence: 100,
     },
-    receptionActor,
+    reception.actor,
   );
   assert.equal(conflict.ok, false);
   assert.equal(conflict.code, "BOOKING_SLOT_CONFLICT");
 
   // Approve hold -> CONFIRMED + audit entry
-  const approved = await repo.approveBooking(hold1.data.id, receptionActor);
+  const approved = await reception.repo.approveBooking(hold1.data.id, reception.actor);
   assert.equal(approved.ok, true);
   if (!approved.ok) return;
   assert.equal(approved.data.state, "CONFIRMED");
 
   // Save draft consultation note with custom edited diagnosis & rx
-  const draftRes = await repo.saveNoteDraft(
+  const draftRes = await doctor.repo.saveNoteDraft(
     {
       patientId: patRes.data.id,
       bookingId: approved.data.id,
@@ -414,14 +411,14 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       followUpReason: "Reassess scalp flaking",
       followUpPriority: "ROUTINE",
     },
-    doctorActor,
+    doctor.actor,
   );
   assert.equal(draftRes.ok, true);
   if (!draftRes.ok) return;
   assert.equal(draftRes.data.noteState, "DRAFT");
 
   // Receptionist CANNOT sign the note
-  const badSign = await repo.approveAndLockNote(
+  const badSign = await reception.repo.approveAndLockNote(
     {
       noteId: draftRes.data.id,
       patientId: patRes.data.id,
@@ -435,13 +432,13 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       followUpReason: "Reassess scalp flaking",
       followUpPriority: "ROUTINE",
     },
-    receptionActor,
+    reception.actor,
   );
   assert.equal(badSign.ok, false);
   assert.equal(badSign.code, "FORBIDDEN_ROLE");
 
   // Doctor signs the saved draft -> exact edited fields persisted + auto follow-up created!
-  const signed = await repo.approveAndLockNote(
+  const signed = await doctor.repo.approveAndLockNote(
     {
       noteId: draftRes.data.id,
       patientId: patRes.data.id,
@@ -457,7 +454,7 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       followUpReason: "Reassess scalp flaking",
       followUpPriority: "ROUTINE",
     },
-    doctorActor,
+    doctor.actor,
   );
   assert.equal(signed.ok, true);
   if (!signed.ok) return;

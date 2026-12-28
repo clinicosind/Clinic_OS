@@ -4,6 +4,46 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Doctors and doctor-owners can sign notes
+- **Status:** changed
+- **Context:** A doctor who owns their clinic is its administrator, and administrators can't sign. With one account they were stuck.
+- **Options considered:** Let every administrator sign; ask the owner to use a second account; let the owner mark themselves as a doctor.
+- **Decision:** The project owner chose: "Doctors and doctor-owners: An owner marked as a doctor can sign too; other administrators can't." The database decides who the owner is, from the mark set when the clinic was created. Only the owner can set the doctor mark, for themselves, and each change is logged. Direct writes to memberships are closed.
+- **Why:** It solves the one-person clinic without giving signing to anyone else. `clinics.created_by` is not used, because administrators can edit that table.
+- **Revisit when:** Clinics need several owners, or doctor registration numbers are checked.
+
+## 2026-12-28: The website has no sandbox
+- **Status:** removed
+- **Context:** Clerk and Supabase are connected, and the owner wants to test with real accounts.
+- **Options considered:** Keep the sandbox beside the login; keep it only without keys; remove it.
+- **Decision:** Removed from the website, with the scripted voice demo. Without keys, `/app` says login isn't set up yet. The phone app keeps its demo until its build has keys.
+- **Why:** A pretend clinic with a role switch hides real problems, and a missing key could silently save data only in the browser.
+- **Revisit when:** The phone build has keys; then remove its demo too.
+
+## 2026-12-28: Times outside a shift warn, but don't block
+- **Status:** added
+- **Context:** A 5 pm booking was called available for a doctor working 10 am to 2 pm.
+- **Options considered:** Refuse it; warn.
+- **Decision:** Warn. Shifts are free text, so an unclear one gives no warning.
+- **Why:** Clinics do see patients outside a shift, and a wrong shift must not stop work.
+- **Revisit when:** Shifts are stored as real times for each weekday.
+
+## 2026-12-28: The phone app starts as a labelled sandbox
+- **Status:** added
+- **Context:** The Clerk and Supabase keys for the phone app were not available when it was built.
+- **Options considered:** Wait for the keys; ship an app that opens as a demo.
+- **Decision:** Without keys the app opens a Preview Sandbox with example patients saved on the phone, and says so on every screen. Real sign-in uses Clerk's hosted page.
+- **Why:** Staff can try every workflow now, and nobody can mistake it for the real clinic. With the hosted page the app never handles passwords.
+- **Revisit when:** The keys are added. Keys are fixed inside each build, so that needs a new build.
+
+## 2026-12-28: Clinic rules live once, in a shared package
+- **Status:** changed
+- **Context:** A phone app was added next to the website, and both need the same role, booking, allergy and note-signing rules.
+- **Options considered:** Copy the rules into the phone app; keep the website at the root and import from it; npm workspaces with `packages/core`.
+- **Decision:** npm workspaces. Core has no React, Next.js, Expo or environment variables, and a test checks this. React and Expo's native packages are pinned to the versions Expo names.
+- **Why:** Copied rules drift apart, which is unsafe for allergies and signatures. The pins are needed because npm otherwise installs newer native packages, which broke the first Android build.
+- **Revisit when:** The Expo SDK is upgraded.
+
 ## 2026-12-28: Public pages say only what is true today
 - **Status:** added
 - **Context:** the owner asked for the standard pages of a production website (`docs/prompts/2026-12-28_website-pages.md`). No price, legal name or team details are recorded, and messaging, voice, video and AI are placeholders.

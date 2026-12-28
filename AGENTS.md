@@ -26,19 +26,20 @@ A bilingual (English and Hindi) clinic operations app for dermatology and orthop
 **Stage:** MVP
 
 ## Layout
-This is the layout today. A restructure into `apps/web`, `apps/mobile` and `packages/core` is in progress on another branch; update this section when it merges.
+One backend, two front ends. Read the `AGENTS.md` inside an app before changing it.
 
-- `app/`: Next.js pages and API routes (landing page at `/`, clinic app at `/app`)
-- `src/`: components, domain logic, data stores, integration adapters
-- `supabase/`: migrations and setup steps
-- `tests/`: tests run by `npm test`
+- `supabase/`: the backend, migrations and setup steps. A rule that protects patient data must be here too, because anyone can call the database with the public key.
+- `packages/core/`: types, clinic rules, validation and data stores, written once for both apps. It must not import React, Next.js or Expo, or read environment variables (`tests/monorepo-boundary.test.ts` checks this).
+- `apps/web/`: the Next.js website (public pages, landing page at `/`, clinic app at `/app`)
+- `apps/mobile/`: the Expo app for Android and iPhone. The two apps never import each other.
+- `tests/`: tests for everything, run by `npm test`
 - `scripts/`: local checks
 - `docs/`: `decisions.md`, `prompts/`, product and design documents
 - `TODO.md`: open work
 
 ## Commands
 - Install: `npm ci`
-- Run: `npm run dev` (without keys it starts in Preview Sandbox mode)
+- Run the website: `npm run dev`. Run the phone app: `npm run mobile`. Without keys the website's `/app` says login isn't set up yet, and the phone app opens its labelled demo.
 - Test: `npm test`
 - Lint and types: `npm run lint`, `npm run typecheck`
 - Tests, types, lint and build: `npm run check`
@@ -46,7 +47,7 @@ This is the layout today. A restructure into `apps/web`, `apps/mobile` and `pack
 - Push: `bash scripts/push.sh` (runs the checks first)
 
 ## Services
-Clerk (sign-in), Supabase (database), Vercel (hosting). Setup: `supabase/README.md`. Variable names: `.env.example`. No MCP servers are part of this repo.
+Clerk (sign-in), Supabase (database), Vercel (hosting). Setup: `supabase/README.md`. Expo builds the phone app. Variable names: `apps/web/.env.example`, `apps/mobile/.env.example`. No MCP servers are part of this repo.
 
 ## Repo rules
 1. `main` and `dev` always exist. Never delete them.

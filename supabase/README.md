@@ -20,13 +20,14 @@ No shared JWT secrets or custom password flows are required.
    - `supabase/migrations/202612260001_saarthi_clerk_hardened.sql`
    - then `supabase/migrations/202612280001_invites_and_booking_rules.sql`
    - then `supabase/migrations/202612280002_waitlist.sql` (landing page waiting list; read it in Table Editor -> `waitlist_signups`)
+   - then `supabase/migrations/202612280003_owner_doctor_signing.sql` (lets an owner who is a doctor sign notes)
    *(Note: `202607240001_saarthi_beta.sql` is kept only for historical reference from the pre-Clerk prototype — do not apply it on a fresh Clerk-backed project.)*
 4. Open **Database -> Security Advisor** and confirm every table in `public` reports **Row Level Security enabled** with zero anonymous access.
 5. Copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or anon key) from **Project Settings -> API**.
 
 ## 3. Set Environment Variables (Local & Vercel)
 
-Add these four variables to `.env.local` (for local development) and **Vercel -> Project Settings -> Environment Variables** (for Preview & Production):
+Add these four variables to `apps/web/.env.local` (for local development) and **Vercel -> Project Settings -> Environment Variables** (for Preview & Production):
 
 ```env
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
@@ -35,10 +36,13 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
+The phone app uses the same project through three public variables, listed in `apps/mobile/.env.example`. In Clerk, also turn on **Native applications -> Native API**. Never give the phone app a secret key.
+
 ## Security Guarantees Enforced in SQL
 
 - **Strict tenant isolation:** every table is scoped by `clinic_id` via `is_clinic_member(clinic_id)`.
 - **No role escalation:** `clinic_memberships` and `staff_invitations` writes require `is_clinic_admin(clinic_id)`. Receptionists cannot promote themselves to Administrator.
+- **Who can sign:** staff with the Doctor role, or the clinic's owner once they mark themselves as a doctor (`set_owner_is_doctor`, logged). Memberships can't be written directly.
 - **Doctor-only clinical signatures:** `consultation_notes` transitions to `APPROVED_LOCKED` require `is_clinic_doctor(clinic_id)` + `content_hash` + `approved_at`. Locked notes are immutable.
 - **Draft-to-signed transition:** `notes_draft_update` includes an explicit `WITH CHECK` clause allowing authors with the `DOCTOR` role to sign saved drafts.
 - **Clash-checked bookings:** `create_booking_checked(...)` uses a transaction advisory lock to reject `ON_LEAVE` doctors and overlapping slots.

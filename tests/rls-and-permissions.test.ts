@@ -9,17 +9,17 @@ import {
   canManageDoctors,
   canManageMemberships,
   canSignClinicalNote,
-} from "../src/lib/domain/permissions.ts";
-import { isClerkPublishableKeyValid } from "../src/lib/clerk-config.ts";
+} from "@saarthi/core/domain/permissions";
+import { isClerkPublishableKeyValid } from "@saarthi/core/clerk-keys";
 
 const root = path.resolve(import.meta.dirname, "..");
 
 test("RBAC matrix enforces least privilege across clinic staff roles", () => {
   // Only doctors can sign & lock clinical notes (Release Gate #2)
-  assert.equal(canSignClinicalNote("DOCTOR"), true);
-  assert.equal(canSignClinicalNote("ADMINISTRATOR"), false);
-  assert.equal(canSignClinicalNote("RECEPTIONIST"), false);
-  assert.equal(canSignClinicalNote("FOLLOWUP_STAFF"), false);
+  assert.equal(canSignClinicalNote({ role: "DOCTOR" }), true);
+  assert.equal(canSignClinicalNote({ role: "ADMINISTRATOR" }), false);
+  assert.equal(canSignClinicalNote({ role: "RECEPTIONIST" }), false);
+  assert.equal(canSignClinicalNote({ role: "FOLLOWUP_STAFF" }), false);
 
   // Only administrators can manage memberships or invite staff (blocks receptionist self-escalation)
   assert.equal(canManageMemberships("ADMINISTRATOR"), true);

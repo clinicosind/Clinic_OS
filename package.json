@@ -2,39 +2,36 @@
   "name": "saarthi-clinic-os",
   "version": "0.2.0",
   "private": true,
+  "type": "module",
   "engines": {
     "node": ">=20.9.0"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "dev:vercel": "next dev",
-    "build:vercel": "next build",
-    "start:vercel": "next start",
-    "typecheck": "tsc --noEmit",
+    "dev": "npm run dev -w @saarthi/web",
+    "build": "npm run build -w @saarthi/web",
+    "start": "npm run start -w @saarthi/web",
+    "mobile": "npm run start -w @saarthi/mobile",
+    "dev:vercel": "npm run dev",
+    "build:vercel": "npm run build",
+    "start:vercel": "npm run start",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "node --test tests/*.test.*",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
-  "dependencies": {
-    "@clerk/nextjs": "^7.15.3",
-    "@supabase/supabase-js": "^2.110.8",
-    "next": "16.5.3",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "zod": "^4.6.7"
-  },
   "devDependencies": {
+    "@clerk/testing": "2.3.22",
     "@electric-sql/pglite": "0.6.4",
-    "@tailwindcss/postcss": "4.2.1",
+    "@playwright/test": "1.66.1",
+    "@saarthi/core": "*",
     "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.2.1",
     "typescript": "5.9.3"
-  },
-  "type": "module"
+  }
 }
