@@ -10,35 +10,15 @@ const rawPublishableKey =
 
 export const isSupabaseConfigured = isSupabaseConfig(rawUrl, rawPublishableKey);
 
-export const supabaseConfig = {
-  url: rawUrl,
-  publishableKey: rawPublishableKey,
-  isConfigured: isSupabaseConfigured,
-} as const;
-
 export function createClerkSupabaseClient(
   getAccessToken: () => Promise<string | null>,
 ): SupabaseClient | null {
   return createClerkClient(rawUrl, rawPublishableKey, getAccessToken);
 }
 
-// Legacy browser client kept only while migrating AuthGate to Clerk in PR 2.
-// Never falls back to any dead or hardcoded Supabase project.
+/** Not signed in to anything: for the public waiting list only. */
 export const supabase: SupabaseClient = createClient(
   isSupabaseConfigured ? rawUrl : "https://unconfigured.supabase.invalid",
   isSupabaseConfigured ? rawPublishableKey : "unconfigured-publishable-key",
-  {
-    auth: {
-      persistSession: isSupabaseConfigured,
-      autoRefreshToken: isSupabaseConfigured,
-      detectSessionInUrl: isSupabaseConfigured,
-      flowType: "pkce",
-    },
-  },
+  { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
 );
-
-export const authProviderAvailability = {
-  email: isSupabaseConfigured,
-  google: false,
-  phone: false,
-} as const;

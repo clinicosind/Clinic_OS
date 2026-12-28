@@ -19,7 +19,6 @@ const STORAGE_KEY = "saarthi.lang";
 const dictionary: Record<string, string> = {
   // Navigation
   "Command centre": "कमांड सेंटर",
-  "Voice desk": "वॉइस डेस्क",
   "Approvals": "स्वीकृतियाँ",
   "Clinic calendar": "क्लिनिक कैलेंडर",
   "Consultations": "परामर्श",
@@ -28,25 +27,26 @@ const dictionary: Record<string, string> = {
   "Doctors": "डॉक्टर",
   "WORKSPACE": "वर्कस्पेस",
   "Need help?": "मदद चाहिए?",
-  "Open implementation guide": "गाइड खोलें",
-  "Systems healthy": "सिस्टम ठीक हैं",
-  "Calendar connected": "कैलेंडर जुड़ा है",
-  "Messaging in sandbox": "मैसेजिंग सैंडबॉक्स में",
-  "Indore · Main branch": "इंदौर · मुख्य शाखा",
   "Saarthi Clinic": "सारथी क्लिनिक",
 
+  "Who can do what": "कौन क्या कर सकता है",
+
+  // First steps in a new clinic
+  "Set up your clinic": "अपना क्लिनिक तैयार करें",
+  "Add a doctor": "डॉक्टर जोड़ें",
+  "Add a patient": "मरीज़ जोड़ें",
+  "Make a booking": "बुकिंग करें",
+
   // Command centre
+  "Waiting for approval": "स्वीकृति की प्रतीक्षा में",
+  "Nothing is waiting for a decision.": "कोई निर्णय बाकी नहीं है।",
   "Today’s patient flow": "आज का मरीज़ प्रवाह",
   "Open calendar →": "कैलेंडर खोलें →",
-  "AI booking drafts": "एआई बुकिंग ड्राफ़्ट",
-  "HUMAN CHECKPOINT": "मानव जाँच बिंदु",
   "LIVE OPERATIONS": "लाइव संचालन",
-  "All booking drafts are reviewed.": "सभी बुकिंग ड्राफ़्ट समीक्षित हैं।",
   "CARE TEAM": "देखभाल टीम",
   "Doctor status": "डॉक्टर की स्थिति",
   "Manage team →": "टीम प्रबंधित करें →",
   "Appointments today": "आज की अपॉइंटमेंट",
-  "Calls resolved by AI": "एआई द्वारा हल की गई कॉल",
   "Average wait": "औसत प्रतीक्षा",
   "Follow-ups recovered": "फ़ॉलो-अप वसूली",
 
@@ -58,8 +58,6 @@ const dictionary: Record<string, string> = {
   "Approve & notify": "स्वीकृत करें और सूचित करें",
   "Reject": "अस्वीकार करें",
   "No bookings in this state.": "इस स्थिति में कोई बुकिंग नहीं।",
-  "AI content is a draft. Diagnosis and medication remain the doctor’s responsibility.":
-    "एआई सामग्री एक ड्राफ़्ट है। निदान और दवा डॉक्टर की ज़िम्मेदारी है।",
 
   // Doctors
   "Doctor management": "डॉक्टर प्रबंधन",
@@ -111,12 +109,6 @@ const dictionary: Record<string, string> = {
   "Visit summary": "मुलाक़ात सारांश",
   "Save draft": "ड्राफ़्ट सहेजें",
   "Return to review": "समीक्षा पर लौटें",
-  "AI CLINICAL DRAFT": "एआई क्लिनिकल ड्राफ़्ट",
-  "Reasoning": "तर्क",
-  "LIVE TRANSCRIPT": "लाइव ट्रांसक्रिप्ट",
-  "Recording processed securely": "रिकॉर्डिंग सुरक्षित रूप से संसाधित",
-  "Temporary encrypted media · scheduled for deletion after note approval":
-    "अस्थायी एन्क्रिप्टेड मीडिया · नोट स्वीकृति के बाद हटाई जाएगी",
 
   // Follow-ups
   "Patient follow-ups": "मरीज़ फ़ॉलो-अप",
@@ -131,38 +123,17 @@ const dictionary: Record<string, string> = {
   "CARE CONTINUITY": "देखभाल निरंतरता",
   "View queue →": "सूची देखें →",
 
-  // Voice desk
-  "Browser event simulator": "ब्राउज़र इवेंट सिम्युलेटर",
-  "Start the demo to see bilingual intent capture and calendar tool calls.":
-    "द्विभाषी इरादा-कैप्चर और कैलेंडर टूल कॉल देखने के लिए डेमो शुरू करें।",
-  "A safe scripted demo of the same events the Exotel voice adapter will emit.":
-    "उन्हीं इवेंट का एक सुरक्षित स्क्रिप्टेड डेमो जो Exotel वॉइस एडैप्टर भेजेगा।",
-  "No microphone or recording is used in this scripted MVP demo.":
-    "इस स्क्रिप्टेड MVP डेमो में कोई माइक्रोफ़ोन या रिकॉर्डिंग उपयोग नहीं होती।",
-  "Code-switch aware": "कोड-स्विच सक्षम",
-  "India voice": "भारतीय आवाज़",
   "Clinical safety checkpoint": "क्लिनिकल सुरक्षा जाँच बिंदु",
   "Automation rules": "स्वचालन नियम",
-  "PROPOSED SLOT": "प्रस्तावित स्लॉट",
-  "Speech": "वाणी",
-  "Exotel bidirectional stream": "Exotel द्विदिश स्ट्रीम",
-  "Deepgram Hindi + English": "Deepgram हिंदी + अंग्रेज़ी",
-  "Tool-restricted AI orchestrator": "टूल-प्रतिबंधित एआई ऑर्केस्ट्रेटर",
 
   // Page titles & subtitles (Header props, translated inside <Header>)
   "A live view of calls, appointments and clinical follow-ups.":
     "कॉल, अपॉइंटमेंट और क्लिनिकल फ़ॉलो-अप का लाइव दृश्य।",
-  "Test the bilingual receptionist before connecting a real Indian phone line.":
-    "असली भारतीय फ़ोन लाइन जोड़ने से पहले द्विभाषी रिसेप्शनिस्ट को परखें।",
   "Booking approvals": "बुकिंग स्वीकृतियाँ",
-  "Every AI-created hold requires a staff decision before reaching the shared calendar.":
-    "हर एआई-निर्मित होल्ड को साझा कैलेंडर तक पहुँचने से पहले स्टाफ़ के निर्णय की ज़रूरत है।",
   "Shared clinic calendar": "साझा क्लिनिक कैलेंडर",
   "One operating calendar, with doctor-specific lanes and conflict protection.":
     "एक संचालन कैलेंडर, डॉक्टर-विशिष्ट लेन और टकराव सुरक्षा के साथ।",
   "Consultation review": "परामर्श समीक्षा",
-  "Doctor-controlled summary approval with visible AI provenance.":
-    "दृश्यमान एआई स्रोत के साथ डॉक्टर-नियंत्रित सारांश स्वीकृति।",
   "Patient records": "मरीज़ रिकॉर्ड",
   "Clinic-owned patient information, available only to authenticated staff.":
     "क्लिनिक-स्वामित्व वाली मरीज़ जानकारी, केवल प्रमाणित स्टाफ़ के लिए उपलब्ध।",
@@ -178,8 +149,8 @@ const dictionary: Record<string, string> = {
     "स्टाफ़ को ईमेल से आमंत्रित करें; साइन अप करते ही उन्हें आपकी तय भूमिका मिल जाएगी।",
   "Email address": "ईमेल पता",
   "Role": "भूमिका",
-  "Send invite": "आमंत्रण भेजें",
-  "Sending…": "भेजा जा रहा है…",
+  "Save invitation": "आमंत्रण सहेजें",
+  "Saving…": "सहेजा जा रहा है…",
   "Pending invitations": "लंबित आमंत्रण",
   "No pending invitations.": "कोई लंबित आमंत्रण नहीं।",
   "Revoke": "रद्द करें",

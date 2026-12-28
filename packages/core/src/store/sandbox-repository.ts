@@ -18,10 +18,8 @@ import {
   validateBookingSlot,
 } from "../domain/bookings.ts";
 import {
-  addDaysToIstDate,
   addMinutesToIso,
   buildIstIso,
-  getIstDateKey,
   isValidPhone,
   normalizeIndianPhone,
 } from "../domain/ist-time.ts";
@@ -419,9 +417,7 @@ export function createSandboxRepository(options?: {
         state: next.approve ? "CONFIRMED" : existing.state,
         reviewedBy: next.approve ? actor.id : existing.reviewedBy,
         reviewedAt: next.approve ? now : existing.reviewedAt,
-        notificationStatus: next.approve
-          ? "QUEUED_SANDBOX"
-          : existing.notificationStatus,
+        notificationStatus: existing.notificationStatus,
       };
       state = {
         ...state,

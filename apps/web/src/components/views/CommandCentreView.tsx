@@ -201,8 +201,8 @@ export function CommandCentreView({
         <article className="panel approval-panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow"><T>HUMAN CHECKPOINT</T></p>
-              <h2><T>AI booking drafts</T></h2>
+              <p className="eyebrow"><T>ACTION QUEUE</T></p>
+              <h2><T>Waiting for approval</T></h2>
             </div>
             <span className="count-badge">{metrics.pendingApprovalsCount}</span>
           </div>
@@ -222,12 +222,12 @@ export function CommandCentreView({
                   {formatRelativeDayLabel(booking.startsAt)} · {booking.doctorName}
                 </small>
               </span>
-              <b>{booking.confidence}%</b>
+              <b>{formatIst24Hour(booking.startsAt)}</b>
             </button>
           ))}
           {metrics.pendingApprovals.length === 0 && (
             <div className="empty-state">
-              <T>All booking drafts are reviewed.</T>
+              <T>Nothing is waiting for a decision.</T>
             </div>
           )}
         </article>

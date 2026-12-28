@@ -12,7 +12,7 @@ import {
   formatRelativeDayLabel,
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
-import { canApproveBookings } from "@saarthi/core/domain/permissions";
+import { canApproveBookings, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Booking } from "@saarthi/core/types";
@@ -84,7 +84,7 @@ export function ApprovalsView({
       return;
     }
     pushToast(
-      `Approved ${booking.patientName} (${formatRelativeDayLabel(booking.startsAt)}). Saved to calendar. No message was sent: WhatsApp/SMS is not set up yet, so please tell the patient.`,
+      `Approved ${booking.patientName} (${formatRelativeDayLabel(booking.startsAt)}). Saved to calendar. Saarthi sends no messages, so please tell the patient.`,
       "success",
     );
   }
@@ -151,7 +151,7 @@ export function ApprovalsView({
           <i>i</i>
           <p>
             <strong>Read-only approval view</strong> — your current role (
-            <code>{actor.role}</code>) can inspect bookings, while Administrators,
+            {formatRoleLabel(actor.role)}) can inspect bookings, while Administrators,
             Receptionists, and Doctors can approve or reject holds.
           </p>
         </div>
@@ -199,9 +199,9 @@ export function ApprovalsView({
                         ? "Completed"
                         : bucket}
                     </StatusPill>
-                    {booking.notificationStatus === "QUEUED_SANDBOX" && (
+                    {bucket === "Approved" && booking.notificationStatus === "NOT_SENT" && (
                       <StatusPill tone="lavender">
-                        Patient not messaged (WhatsApp/SMS not set up)
+                        Please tell the patient: Saarthi sends no messages
                       </StatusPill>
                     )}
                   </div>

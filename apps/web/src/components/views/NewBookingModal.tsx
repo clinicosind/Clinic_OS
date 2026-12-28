@@ -252,7 +252,7 @@ export function NewBookingModal({
                     required
                     value={manualName}
                     onChange={(event) => setManualName(event.target.value)}
-                    placeholder="e.g. Kavita Joshi"
+                    placeholder="e.g. Jake"
                   />
                 </label>
                 <label>
@@ -331,7 +331,6 @@ export function NewBookingModal({
                 <option value="Follow-up">Follow-up</option>
                 <option value="Procedure review">Procedure review</option>
                 <option value="Walk-in">Walk-in</option>
-                <option value="AI draft">AI draft</option>
               </select>
             </label>
 

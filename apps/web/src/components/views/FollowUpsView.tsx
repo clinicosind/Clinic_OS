@@ -73,7 +73,7 @@ export function FollowUpsView() {
     [filter, followUps],
   );
 
-  const canEditRules = canManageAutomationRules(actor.role);
+  const canEditRules = canManageAutomationRules(actor.role, actor.isOwner);
 
   async function handleQueueOutreach(task: FollowUpTask) {
     setBusyId(task.id);
@@ -251,7 +251,7 @@ export function FollowUpsView() {
             <h2><T>Patient follow-ups</T></h2>
           </div>
           <small style={{ color: "var(--muted)" }}>
-            WhatsApp/SMS auto-dispatch activates after provider setup; outreach is tracked here now.
+            Saarthi sends no messages yet. Contact the patient yourself, then mark it here.
           </small>
         </div>
 
@@ -323,7 +323,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           onClick={() =>
                             setBookingPrefill({
                               patientId: item.patientId ?? undefined,
@@ -340,7 +340,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           disabled={busyId === item.id}
                           onClick={() => handleSnooze(item, 3)}
                         >
@@ -348,7 +348,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           disabled={busyId === item.id}
                           onClick={() => handleMarkDone(item)}
                         >

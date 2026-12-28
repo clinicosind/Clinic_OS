@@ -7,7 +7,7 @@ import {
   formatIstTime,
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
-import { canSignClinicalNote } from "@saarthi/core/domain/permissions";
+import { canSignClinicalNote, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
@@ -310,7 +310,7 @@ export function ConsultationsView({
         <article className="panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">SAVED DRAFTS & SIGNED EHR NOTES</p>
+              <p className="eyebrow">SAVED DRAFTS & SIGNED NOTES</p>
               <h2>{selectedPatient ? `${selectedPatient.fullName}'s notes` : "Patient history"}</h2>
             </div>
             <span className="count-badge">{patientNotes.length}</span>
@@ -351,7 +351,7 @@ export function ConsultationsView({
                 <div className="timeline-card" key={item.id}>
                   <div className="timeline-card-head">
                     <strong>{item.workingDiagnosis}</strong>
-                    <StatusPill tone="active">Locked EHR</StatusPill>
+                    <StatusPill tone="active">Signed</StatusPill>
                   </div>
                   <p>{item.chiefComplaint}</p>
                   {item.prescription.length > 0 && (
@@ -372,26 +372,12 @@ export function ConsultationsView({
                     {item.followUpDate
                       ? ` · Follow-up ${formatIstShortDate(item.followUpDate)}`
                       : ""}
-                    {item.contentHash ? ` · SHA-256 ${item.contentHash.slice(0, 10)}` : ""}
+                    {item.contentHash ? ` · Record code ${item.contentHash.slice(0, 10)}` : ""}
                   </small>
                 </div>
               ))}
             </div>
           )}
-        </article>
-
-        <article className="panel">
-          <div className="media-state">
-            <span className="success-mark">i</span>
-            <div>
-              <strong>Telehealth video & recording (staged)</strong>
-              <small>
-                Daily video room & encrypted recording pipeline activates once{" "}
-                <code>DAILY_API_KEY</code> and consent storage are configured.
-                In-clinic notes work live now.
-              </small>
-            </div>
-          </div>
         </article>
       </div>
 
@@ -399,12 +385,12 @@ export function ConsultationsView({
         <div className="panel-heading">
           <div>
             <p className="eyebrow">
-              {activeDraftId ? `EDITING DRAFT · ${activeDraftId}` : "NEW CLINICAL NOTE"}
+              {activeDraftId ? "EDITING A SAVED DRAFT" : "NEW CLINICAL NOTE"}
             </p>
             <h2><T>Visit summary</T></h2>
           </div>
           <StatusPill tone={canSign ? "warning" : "neutral"}>
-            {canSign ? "Doctor signature ready" : `View / draft (${actor.role})`}
+            {canSign ? "Doctor signature ready" : `Draft only (${formatRoleLabel(actor.role)})`}
           </StatusPill>
         </div>
 
@@ -574,8 +560,8 @@ export function ConsultationsView({
             <strong><T>Clinical safety checkpoint</T></strong>
             <br />
             {canSign
-              ? "Signing computes a SHA-256 fingerprint, locks this note immutably, and creates a real follow-up task if a date is set."
-              : `Signed clinical notes require the DOCTOR role (current role: ${actor.role}). You may save drafts, or switch to Doctor role in Sandbox to test signing.`}
+              ? "Signing locks this note for good. If a follow-up date is set, it also creates the follow-up."
+              : `Only doctors can sign notes. You are signed in as ${formatRoleLabel(actor.role)}, so you can save a draft of your own.`}
           </p>
         </div>
 

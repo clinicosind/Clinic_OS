@@ -33,7 +33,7 @@ export function PatientsView({
   const [rawSearch, setRawSearch] = useState("");
   const [search, setSearch] = useState("");
   const [specialtyFilter, setSpecialtyFilter] = useState<"ALL" | Specialty>("ALL");
-  const [showRegisterForm, setShowRegisterForm] = useState(false);
+  const [showRegisterForm, setShowRegisterForm] = useState(patients.length === 0);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -320,7 +320,9 @@ export function PatientsView({
       {filtered.length === 0 && (
         <div className="panel empty-state tall">
           {patients.length === 0
-            ? "No patients registered in this clinic yet. Click '+ Register patient' to create the first record."
+            ? showRegisterForm
+              ? "No patients yet. Fill in the form above to add the first one."
+              : "No patients yet. Use + Register patient to add the first one."
             : "No matching patient records."}
         </div>
       )}

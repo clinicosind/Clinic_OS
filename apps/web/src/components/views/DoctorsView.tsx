@@ -36,7 +36,6 @@ export function DoctorsView({
   const { t } = useLanguage();
   const { pushToast } = useToast();
 
-  const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingDoctor, setEditingDoctor] = useState<Doctor | null>(null);
@@ -46,8 +45,9 @@ export function DoctorsView({
   const [inviteRole, setInviteRole] = useState<StaffRole>("RECEPTIONIST");
   const [inviting, setInviting] = useState(false);
 
-  const canEditDoctors = canManageDoctors(actor.role);
-  const canInvite = canInviteStaff(actor.role);
+  const canEditDoctors = canManageDoctors(actor.role, actor.isOwner);
+  const canInvite = canInviteStaff(actor.role, actor.isOwner);
+  const [showForm, setShowForm] = useState(canEditDoctors && doctors.length === 0);
   const todayKey = getIstDateKey();
 
   async function handleAddDoctor(event: React.FormEvent<HTMLFormElement>) {
@@ -164,7 +164,7 @@ export function DoctorsView({
         <form className="panel add-doctor-form" onSubmit={handleAddDoctor}>
           <label>
             <span><T>Doctor name</T></span>
-            <input name="name" required placeholder="e.g. Aditi Sharma" />
+            <input name="name" required placeholder="e.g. John" />
           </label>
           <label>
             <span><T>Specialty</T></span>
@@ -192,8 +192,9 @@ export function DoctorsView({
 
       {doctors.length === 0 ? (
         <div className="panel empty-state tall">
-          No doctors added yet. Click <strong>+ Add doctor</strong> to set up
-          your clinic schedule.
+          {canEditDoctors
+            ? "No doctors yet. Add the first one above, then you can take bookings."
+            : "No doctors yet. Ask your administrator or receptionist to add one."}
         </div>
       ) : (
         <section className="doctor-grid">
@@ -327,14 +328,14 @@ export function DoctorsView({
       <section className="panel staff-invitations">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">TEAM & RBAC</p>
+            <p className="eyebrow">YOUR TEAM</p>
             <h2><T>Team & invitations</T></h2>
           </div>
         </div>
         <p className="section-note">
           {canInvite
             ? t("Invite staff by email; they get the role you set once they sign up.")
-            : `Only Clinic Administrators can invite or revoke staff (current role: ${formatRoleLabel(actor.role)}).`}
+            : `Only administrators can add or remove staff. You are signed in as ${formatRoleLabel(actor.role)}.`}
         </p>
 
         {canInvite && (
@@ -362,7 +363,7 @@ export function DoctorsView({
               </select>
             </label>
             <button className="primary-button" type="submit" disabled={inviting}>
-              {inviting ? t("Sending…") : t("Send invite")}
+              {inviting ? t("Saving…") : t("Save invitation")}
             </button>
           </form>
         )}
