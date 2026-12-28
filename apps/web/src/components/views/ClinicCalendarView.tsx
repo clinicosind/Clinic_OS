@@ -15,6 +15,7 @@ import {
   getIstDateKey,
   getIstMinutesSinceMidnight,
 } from "@saarthi/core/domain/ist-time";
+import { contactPhone } from "@saarthi/core/domain/patients";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Booking, Specialty } from "@saarthi/core/types";
@@ -40,6 +41,7 @@ export function ClinicCalendarView({
 }) {
   const {
     doctors,
+    patients,
     bookings,
     approveBooking,
     updateBookingStatus,
@@ -486,7 +488,7 @@ export function ClinicCalendarView({
               </div>
               <div>
                 <dt>Mobile</dt>
-                <dd>{activeBooking.patientPhone || "On patient file"}</dd>
+                <dd>{contactPhone(activeBooking, patients) || <T>No number saved</T>}</dd>
               </div>
               <div>
                 <dt>Visit type / source</dt>

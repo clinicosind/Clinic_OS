@@ -7,7 +7,7 @@
 - [ ] **Android app: connect the real clinic.** The app works, but only as a sandbox with example data. Once Clerk and Supabase are set up: turn on Clerk's Native API, add the three `EXPO_PUBLIC_...` keys to EAS (`apps/mobile/.env.example`), rebuild, and test sign-in on a real phone.
 - [ ] **Android download link.** After that, put the link in `ANDROID_APP_URL` in `apps/web/src/lib/site-pages.ts`, which turns "Coming soon" into a download button. EAS links expire, so keep the APK somewhere permanent or use the Play Store.
 - [ ] **iPhone app.** Same code, runs in the simulator. Sharing it needs a paid Apple Developer account.
-- [ ] **Phone app: what the website has and it doesn't.** Correct a patient's details or allergies (most urgent, for safety), move an approved booking, return a booking to review, book from a follow-up, manage doctors and invitations, automation rules, alerts, figures and the audit log.
+- [ ] **Phone app: what the website has and it doesn't.** Move an approved booking, return a booking to review, book from a follow-up, manage doctors and invitations, automation rules, alerts, figures and the audit log.
 - [ ] **Try the app on a real Android phone.** It has only run in the iPhone simulator.
 - [ ] **Phone app: Hindi.** The website has it; the app is English only.
 - [ ] **Someone with their own clinic can't accept an invitation to another.** Each person has one clinic for now.

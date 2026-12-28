@@ -4,10 +4,10 @@ import { Alert, Text, View } from "react-native";
 
 import { classifyFollowUpBucket, computeSnoozedDueDate, type FollowUpBucket } from "@saarthi/core/domain/followups";
 import { buildIstIso, formatIstShortDate } from "@saarthi/core/domain/ist-time";
+import { contactPhone } from "@saarthi/core/domain/patients";
 import type { FollowUpTask } from "@saarthi/core/types";
 import { Button, CallButton, Card, Chips, Empty, Notice, Pill, Screen, s } from "../../components/ui";
 import { useClinic } from "../../lib/clinic";
-import { followUpPhone } from "../../lib/contact";
 
 const FILTERS: { value: FollowUpBucket; label: string }[] = [
   { value: "overdue", label: "Overdue" },
@@ -57,7 +57,7 @@ function Task({ task }: { task: FollowUpTask }) {
       {task.outreachNote ? <Text style={s.small}>{task.outreachNote}</Text> : null}
       {open && (
         <View style={s.wrap}>
-          <CallButton phone={followUpPhone(task, patients)} />
+          <CallButton phone={contactPhone(task, patients)} />
           {task.state !== "CONTACTED" && (
             <Button kind="secondary" title="Mark contacted" busy={busy}
               onPress={() => void act((repo, who) => repo.updateFollowUpStatus(task.id, "CONTACTED", who,

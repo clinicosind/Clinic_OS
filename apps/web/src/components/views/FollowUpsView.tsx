@@ -12,6 +12,7 @@ import {
   formatIstShortDate,
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
+import { contactPhone } from "@saarthi/core/domain/patients";
 import { canManageAutomationRules } from "@saarthi/core/domain/permissions";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
@@ -277,7 +278,7 @@ export function FollowUpsView() {
                 <div className="table-row" key={item.id}>
                   <span>
                     <strong>{item.patientName}</strong>
-                    <small>{item.patientPhone || item.id}</small>
+                    <small>{contactPhone(item, patients) || <T>No number saved</T>}</small>
                   </span>
                   <span>
                     <strong>{item.reason}</strong>
@@ -328,7 +329,7 @@ export function FollowUpsView() {
                             setBookingPrefill({
                               patientId: item.patientId ?? undefined,
                               patientName: item.patientName,
-                              patientPhone: item.patientPhone,
+                              patientPhone: contactPhone(item, patients),
                               doctorId: item.doctorId ?? undefined,
                               visitType: "Follow-up",
                               intent: item.reason,

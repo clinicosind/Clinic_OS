@@ -555,6 +555,13 @@ export function createSandboxRepository(options?: {
           error: "Enter a valid phone number.",
         };
       }
+      if (state.patients.some((p) => p.id !== patientId && p.phoneE164 === nextPhone)) {
+        return {
+          ok: false,
+          code: "DUPLICATE_PATIENT",
+          error: "Another patient already has this mobile number.",
+        };
+      }
       const updated: Patient = {
         ...existing,
         fullName: patch.fullName?.trim() || existing.fullName,
