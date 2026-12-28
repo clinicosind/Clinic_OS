@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteFrame } from "@/src/components/SiteFrame";
 import { WaitlistForm } from "@/src/components/WaitlistForm";
 import { isSupabaseConfigured } from "@/src/lib/supabase";
 import styles from "./landing.module.css";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const LANES = [
   { doctor: "Dr John", visits: [["10:00", "Skin review", "Confirmed"], ["10:20", "New patient", "Needs approval"], ["11:00", "Follow-up", "Confirmed"]] },
@@ -16,19 +20,7 @@ const STEPS = [
 
 export default function LandingPage() {
   return (
-    <div className={styles.page}>
-      <header className={styles.top}>
-        <div className="auth-brand">
-          <span className="auth-brand-mark"><i /></span>
-          <span><strong>Saarthi</strong><small>CLINIC OS</small></span>
-        </div>
-        <nav>
-          <a href="#waitlist">Waiting list</a>
-          <Link href="/app">Log in</Link>
-        </nav>
-      </header>
-
-      <main>
+    <SiteFrame>
         <section className={styles.hero}>
           <div>
             <h1>Run your clinic&apos;s day from one calendar</h1>
@@ -80,12 +72,6 @@ export default function LandingPage() {
           </div>
           <WaitlistForm open={isSupabaseConfigured} />
         </section>
-      </main>
-
-      <footer className={styles.foot}>
-        <span>Saarthi Clinic OS</span>
-        <a href="/policy-assistant.html">Policy assistant</a>
-      </footer>
-    </div>
+    </SiteFrame>
   );
 }
