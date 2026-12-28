@@ -8,11 +8,11 @@ import { parseWaitlistEntry } from "@saarthi/core/domain/waitlist";
 
 const root = path.resolve(import.meta.dirname, "..");
 const valid = {
-  name: " Dr John ", phone: "98765 43210", email: "John@Example.com ",
+  name: " Dr Suresh ", phone: "98765 43210", email: "Suresh@Example.com ",
   region: "Pune, Maharashtra", pinCode: "411001", contactTime: "WORKING_HOURS",
 };
 const row = {
-  name: "Dr John", phone: "+919876543210", email: "john@example.com",
+  name: "Dr Suresh", phone: "+919876543210", email: "suresh@example.com",
   region: "Pune, Maharashtra", pin_code: "411001", contact_time: "WORKING_HOURS",
 };
 
@@ -22,7 +22,7 @@ test("a valid waiting list entry is cleaned up for saving", () => {
 
 test("each bad waiting list field is refused and named", () => {
   const bad: [string, unknown][] = [
-    ["name", " "], ["name", "x".repeat(101)], ["phone", "12345"], ["email", "john@"], ["region", ""],
+    ["name", " "], ["name", "x".repeat(101)], ["phone", "12345"], ["email", "suresh@"], ["region", ""],
     ["pinCode", "011001"], ["pinCode", "4110"], ["contactTime", "MIDNIGHT"], ["name", { a: 1 }],
   ];
   for (const [field, value] of bad) {

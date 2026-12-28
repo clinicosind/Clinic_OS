@@ -12,7 +12,7 @@ const text = paper.blocks.map((b) => b.text).join("\n");
 
 test("details and licence are read", () => {
   assert.equal(paper.title, "MADE-UP TEST PAPER: test cream for a test rash");
-  assert.equal(paper.authors, "John Example, Jake Example");
+  assert.equal(paper.authors, "Suresh Example, Mahesh Example");
   assert.deepEqual([paper.journal, paper.year, paper.articleType], ["Journal of Made-up Tests", 2026, "research-article"]);
   assert.equal(paper.licenceLink, "https://creativecommons.org/licenses/by/4.0/");
 });

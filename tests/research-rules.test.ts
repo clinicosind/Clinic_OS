@@ -90,8 +90,8 @@ test("the reading place turns into a percentage and never points past the text",
 
 test("search looks at title, authors and journal, in any word order", () => {
   const papers = [
-    { title: "Made-up acne trial", authors: "John Example", journal: "Skin Tests", specialty: "DERMATOLOGY" as const },
-    { title: "Made-up fracture study", authors: "Jake Example", journal: "Bone Tests", specialty: "ORTHOPAEDICS" as const },
+    { title: "Made-up acne trial", authors: "Suresh Example", journal: "Skin Tests", specialty: "DERMATOLOGY" as const },
+    { title: "Made-up fracture study", authors: "Mahesh Example", journal: "Bone Tests", specialty: "ORTHOPAEDICS" as const },
   ];
   const titles = (q: string, s?: "DERMATOLOGY" | "ORTHOPAEDICS") => searchPapers(papers, q, s ?? null).map((x) => x.title);
   assert.deepEqual(titles("trial ACNE"), ["Made-up acne trial"]);

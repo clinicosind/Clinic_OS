@@ -14,7 +14,7 @@ import { clientFor, openDatabase } from "./helpers/clinic-db.ts";
 
 const words = (n: number, extra = "") => `${Array(n).fill("word").join(" ")} ${extra}`.trim();
 const paper = (pmcid = "PMC1", length = 3_000): StoredPaper => ({
-  pmcid, doi: "", title: "Made-up test paper", authors: "John Example", journal: "Test Journal", year: 2026, specialty: "DERMATOLOGY",
+  pmcid, doi: "", title: "Made-up test paper", authors: "Suresh Example", journal: "Test Journal", year: 2026, specialty: "DERMATOLOGY",
   licenceCode: "CC BY", licenceLink: "https://creativecommons.org/licenses/by/4.0/", sourceUrl: `https://example.com/${pmcid}`,
   blocks: [{ kind: "heading", text: "Results" }, { kind: "paragraph", text: words(length, "120 people took 5 mg") }],
 });

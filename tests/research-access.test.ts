@@ -22,7 +22,7 @@ async function asBatchJob(db: PGlite, sql: string, params: unknown[] = []) {
 
 async function library(db: PGlite) {
   await asBatchJob(db, `insert into research_papers (id, pmcid, title, authors, journal, published_year, specialty, license_code, license_url, source_url, blocks, word_count)
-    values ($1, 'PMC1', 'Made-up test paper', 'John Example', 'Test Journal', 2026, 'DERMATOLOGY', 'CC BY',
+    values ($1, 'PMC1', 'Made-up test paper', 'Suresh Example', 'Test Journal', 2026, 'DERMATOLOGY', 'CC BY',
       'https://creativecommons.org/licenses/by/4.0/', 'https://example.com/PMC1', $2::jsonb, 5000)`, [PAPER, blocks(20)]);
   const [five] = await asBatchJob(db, `insert into research_versions (paper_id, minutes, blocks, word_count, model, prompt_version)
     values ($1, 5, $2::jsonb, 1000, 'test-model', '1') returning id`, [PAPER, blocks(6)]);

@@ -3055,41 +3055,55 @@ body {
 .first-steps p { margin: 0; }
 
 /* Signing in and setting up a clinic. Same colours as the public pages. */
-.auth-shell { background: #fff; color: #10302d; display: grid; font-size: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); line-height: 1.55; min-height: 100vh; }
-.auth-story { background: #0b5f57; color: #fff; display: flex; flex-direction: column; gap: 40px; justify-content: space-between; padding: 32px clamp(20px, 5vw, 72px); }
+.auth-shell { background: #fffdf9; color: #14213a; display: grid; font-size: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); line-height: 1.55; min-height: 100vh; }
+.auth-story { background: radial-gradient(circle at 88% 8%, rgba(130, 111, 232, 0.32), transparent 42%), radial-gradient(circle at 0% 88%, rgba(34, 182, 160, 0.2), transparent 40%), #101c33; color: #fff; display: flex; flex-direction: column; gap: 40px; justify-content: space-between; padding: 32px clamp(20px, 5vw, 72px); }
 .auth-story h1, .auth-panel h2 { font-weight: 750; }
 .auth-story h1 { font-size: clamp(32px, 3.8vw, 48px); letter-spacing: -0.03em; line-height: 1.05; margin: 0; text-wrap: balance; }
-.auth-story p { color: #d8ebe8; font-size: 18px; margin: 18px 0 0; max-width: 28em; }
-.auth-story ul { color: #d8ebe8; list-style: disc; margin: 20px 0 0; padding-left: 20px; }
+.auth-story p { color: #c5d0e0; font-size: 18px; margin: 18px 0 0; max-width: 28em; }
+.auth-story ul { color: #c5d0e0; list-style: disc; margin: 20px 0 0; padding-left: 20px; }
 .auth-story li + li { margin-top: 6px; }
-.auth-story > small { color: #d8ebe8; font-size: 14px; }
-.auth-story .auth-brand small { color: #d8ebe8; }
+.auth-story > small { color: #c5d0e0; font-size: 14px; }
+.auth-story .auth-brand small { color: #c5d0e0; }
 .auth-story .auth-brand { width: fit-content; }
 .auth-story a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .auth-panel { align-items: center; display: flex; justify-content: center; padding: 40px clamp(16px, 5vw, 72px); }
 .auth-form-wrap { max-width: 460px; width: 100%; }
 .auth-panel h2 { font-size: 28px; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 12px; }
-.auth-intro { color: #45605d; margin: 0 0 24px; }
+.auth-intro { color: #4b596f; margin: 0 0 24px; }
 .auth-form { display: grid; gap: 22px; margin-top: 22px; }
 .auth-form > label { display: grid; font-weight: 700; gap: 6px; }
-.auth-form > label input { background: #fff; border: 1px solid #7a918e; border-radius: 8px; font-size: 16px; font-weight: 400; min-height: 48px; padding: 10px 12px; }
+.auth-form > label input { background: #fff; border: 1px solid #76849a; border-radius: 8px; font-size: 16px; font-weight: 400; min-height: 48px; padding: 10px 12px; }
 .auth-form fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
 .auth-form legend { font-weight: 700; padding: 0; }
 .auth-form fieldset label { align-items: center; display: flex; gap: 10px; min-height: 44px; }
-.auth-form fieldset input { accent-color: #0b5f57; flex: none; height: 20px; width: 20px; }
-.auth-form fieldset small { color: #45605d; font-size: 14px; }
+.auth-form fieldset input { accent-color: #6552cb; flex: none; height: 20px; width: 20px; }
+.auth-form fieldset small { color: #4b596f; font-size: 14px; }
 .auth-form .auth-feedback { margin: 0; }
 .auth-feedback { font-size: 14px; }
 .auth-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 22px; }
-.auth-submit { background: #0b5f57; border: 0; border-radius: 8px; color: #fff; cursor: pointer; display: inline-block; font-weight: 700; justify-self: start; min-height: 48px; padding: 12px 22px; }
-.auth-submit:hover:enabled, a.auth-submit:hover { background: #084942; }
+.auth-submit { background: linear-gradient(135deg, #7765db, #6552cb); border: 0; border-radius: 8px; color: #fff; cursor: pointer; display: inline-block; font-weight: 700; justify-self: start; min-height: 48px; padding: 12px 22px; }
+.auth-submit:hover:enabled, a.auth-submit:hover { background: #5a48bd; }
 .auth-submit:disabled { cursor: progress; opacity: .7; }
-.auth-link { background: none; border: 0; color: #0b5f57; cursor: pointer; font-weight: 700; min-height: 44px; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; }
-.auth-submit:focus-visible, .auth-link:focus-visible { outline: 3px solid #0b5f57; outline-offset: 3px; }
-.auth-aside { border-top: 1px solid #d3dfdd; font-size: 15px; margin-top: 32px; padding-top: 22px; }
-.auth-aside p { color: #45605d; margin: 4px 0 6px; overflow-wrap: anywhere; }
-.auth-loading { align-items: center; background: #0b5f57; color: #fff; display: flex; flex-direction: column; gap: 18px; justify-content: center; min-height: 100vh; }
+.auth-link { background: none; border: 0; color: #5646b5; cursor: pointer; font-weight: 700; min-height: 44px; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; }
+.auth-submit:focus-visible, .auth-link:focus-visible { outline: 3px solid #6552cb; outline-offset: 3px; }
+.auth-aside { border-top: 1px solid #dfe3e7; font-size: 15px; margin-top: 32px; padding-top: 22px; }
+.auth-aside p { color: #4b596f; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.auth-loading { align-items: center; background: #101c33; color: #fff; display: flex; flex-direction: column; gap: 18px; justify-content: center; min-height: 100vh; }
+/* A stethoscope that listens for a few beats, then rests. */
+.auth-story { overflow: hidden; position: relative; }
+.auth-story > * { position: relative; z-index: 1; }
+.auth-story > .auth-scope { bottom: 40px; fill: none; height: 210px; opacity: .55; position: absolute; right: 28px; stroke-linecap: round; stroke-linejoin: round; stroke-width: 5; width: auto; z-index: 0; }
+.auth-scope .tube { stroke: #a899fa; }
+.auth-scope .chest { stroke: #54dac6; transform-box: fill-box; transform-origin: center; }
+.auth-heartbeat { fill: none; height: 44px; stroke: #54dac6; stroke-dasharray: 100; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 200px; }
+@keyframes scope-beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.22); } }
+@keyframes heartbeat-line { 0% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-scope .chest { animation: scope-beat 1.5s ease-in-out 3; }
+  .auth-heartbeat { animation: heartbeat-line 1.4s ease-out infinite; }
+}
 @media (max-width: 860px) {
+  .auth-story > .auth-scope { display: none; }
   .auth-shell { display: block; }
   .auth-story { gap: 24px; padding-block: 20px 24px; }
   .auth-story ul { display: none; }
