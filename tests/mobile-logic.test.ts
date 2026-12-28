@@ -21,7 +21,7 @@ function memoryStorage() {
 }
 const reception = { id: "u1", name: "Front desk", role: "RECEPTIONIST" as const };
 const newPatient = {
-  fullName: "John Miller", phoneE164: "98000 11111", age: 40, sex: "Male",
+  fullName: "Suresh Patil", phoneE164: "98000 11111", age: 40, sex: "Male",
   preferredLanguage: "English" as const, primarySpecialty: "DERMATOLOGY" as const,
   allergies: "Penicillin", whatsappConsent: false,
 };
@@ -66,8 +66,8 @@ test("resetting the demo brings back the phone's own demo, not the website's", a
 
 test("a stored preview session is read back, and a damaged one means signed out", () => {
   for (const role of ALL_STAFF_ROLES) {
-    const user = makeSandboxUser({ role, fullName: "  Dr Jake ", clinicName: "" });
-    assert.equal(user.fullName, "Dr Jake");
+    const user = makeSandboxUser({ role, fullName: "  Dr Mahesh ", clinicName: "" });
+    assert.equal(user.fullName, "Dr Mahesh");
     assert.ok(user.clinicName);
     assert.deepEqual(parseSandboxUser(JSON.stringify(user)), user);
   }
@@ -79,7 +79,7 @@ test("a stored preview session is read back, and a damaged one means signed out"
 test("a note signed on a phone gets the same fingerprint as one signed in a browser", async () => {
   const phone: { crypto?: Crypto } = {};
   installDigest(phone, (data) => webcrypto.subtle.digest("SHA-256", data));
-  const bytes = new TextEncoder().encode("Jake · नमस्ते");
+  const bytes = new TextEncoder().encode("Mahesh · नमस्ते");
   assert.deepEqual(
     Buffer.from(await phone.crypto!.subtle.digest("SHA-256", bytes)),
     Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)),

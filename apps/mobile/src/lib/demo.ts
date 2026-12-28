@@ -20,9 +20,9 @@ export function buildMobileDemo(
     id, clinicId, displayName: name, initials, specialty, shiftLabel, status, active: true, accent,
   });
   const doctors = [
-    doctor("doc-james", "Dr James Lee", "JL", "DERMATOLOGY", "10:00 AM – 2:00 PM", "ON_TIME", "mint"),
-    doctor("doc-robert", "Dr Robert Clark", "RC", "ORTHOPAEDICS", "4:00 PM – 8:00 PM", "RUNNING_LATE", "blue"),
-    doctor("doc-peter", "Dr Peter Hall", "PH", "ORTHOPAEDICS", "11:00 AM – 3:00 PM", "ON_LEAVE", "violet"),
+    doctor("doc-dharmesh", "Dr Dharmesh Shah", "DS", "DERMATOLOGY", "10:00 AM – 2:00 PM", "ON_TIME", "mint"),
+    doctor("doc-harish", "Dr Harish Reddy", "HR", "ORTHOPAEDICS", "4:00 PM – 8:00 PM", "RUNNING_LATE", "blue"),
+    doctor("doc-ganesh", "Dr Ganesh Iyer", "GI", "ORTHOPAEDICS", "11:00 AM – 3:00 PM", "ON_LEAVE", "violet"),
   ];
 
   const patient = (
@@ -33,9 +33,9 @@ export function buildMobileDemo(
     primarySpecialty, allergies, whatsappConsent: true, lastVisitAt: null, createdAt: now,
   });
   const patients = [
-    patient("pt-john", "John Carter", "+919800000101", 34, "ORTHOPAEDICS", "Penicillin"),
-    patient("pt-michael", "Michael Brown", "+919800000102", 42, "DERMATOLOGY", "None reported"),
-    patient("pt-jake", "Jake Wilson", "+919800000103", 28, "DERMATOLOGY", "Hydroquinone"),
+    patient("pt-suresh", "Suresh Patil", "+919800000101", 34, "ORTHOPAEDICS", "Penicillin"),
+    patient("pt-rakesh", "Rakesh Verma", "+919800000102", 42, "DERMATOLOGY", "None reported"),
+    patient("pt-mahesh", "Mahesh Yadav", "+919800000103", 28, "DERMATOLOGY", "Hydroquinone"),
   ];
 
   const booking = (
@@ -54,8 +54,8 @@ export function buildMobileDemo(
       reviewedAt: waiting ? null : now, createdAt: now,
     };
   };
-  const [james, robert] = doctors;
-  const [john, michael, jake] = patients;
+  const [dharmesh, harish] = doctors;
+  const [suresh, rakesh, mahesh] = patients;
 
   const followUp = (
     id: string, who: Patient, doc: Doctor, dateKey: string,
@@ -72,16 +72,16 @@ export function buildMobileDemo(
     doctors,
     patients,
     bookings: [
-      booking("bk-1", michael, james, day(0), "10:00", "CONFIRMED", "Acne scar review"),
-      booking("bk-2", john, robert, day(0), "16:20", "CONFIRMED", "Knee pain after football"),
-      booking("bk-3", jake, james, day(0), "17:40", "REVIEW_REQUESTED", "Itchy rash on forearms"),
-      booking("bk-4", john, robert, day(1), "17:00", "REVIEW_REQUESTED", "Review of knee scan"),
-      booking("bk-5", michael, james, day(1), "11:20", "CONFIRMED", "Follow-up for acne medicine"),
+      booking("bk-1", rakesh, dharmesh, day(0), "10:00", "CONFIRMED", "Acne scar review"),
+      booking("bk-2", suresh, harish, day(0), "16:20", "CONFIRMED", "Knee pain after football"),
+      booking("bk-3", mahesh, dharmesh, day(0), "17:40", "REVIEW_REQUESTED", "Itchy rash on forearms"),
+      booking("bk-4", suresh, harish, day(1), "17:00", "REVIEW_REQUESTED", "Review of knee scan"),
+      booking("bk-5", rakesh, dharmesh, day(1), "11:20", "CONFIRMED", "Follow-up for acne medicine"),
     ],
     followUps: [
-      followUp("fu-1", john, robert, day(-2), "Check knee swelling has gone down", "PRIORITY"),
-      followUp("fu-2", michael, james, day(0), "Ask how the new cream is working", "ROUTINE"),
-      followUp("fu-3", jake, james, day(2), "Check rash after stopping soap", "ROUTINE"),
+      followUp("fu-1", suresh, harish, day(-2), "Check knee swelling has gone down", "PRIORITY"),
+      followUp("fu-2", rakesh, dharmesh, day(0), "Ask how the new cream is working", "ROUTINE"),
+      followUp("fu-3", mahesh, dharmesh, day(2), "Check rash after stopping soap", "ROUTINE"),
     ],
   };
 }

@@ -10,10 +10,10 @@ export type AppUser = {
 };
 
 export const SANDBOX_NAMES: Record<StaffRole, string> = {
-  ADMINISTRATOR: "Michael (Admin)",
-  DOCTOR: "Dr James Lee",
-  RECEPTIONIST: "Jake (Front desk)",
-  FOLLOWUP_STAFF: "John (Follow-ups)",
+  ADMINISTRATOR: "Akashdeep (Admin)",
+  DOCTOR: "Dr Dharmesh Shah",
+  RECEPTIONIST: "Anand (Front desk)",
+  FOLLOWUP_STAFF: "Dhanpal (Follow-ups)",
 };
 
 export function makeSandboxUser(input: {

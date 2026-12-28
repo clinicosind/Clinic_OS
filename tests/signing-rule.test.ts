@@ -10,7 +10,7 @@ import { canSignClinicalNote, formatRoleLabel } from "@saarthi/core/domain/permi
 import { clientFor, openClinic, openDatabase, signIn, type Person } from "./helpers/clinic-db.ts";
 
 const note = {
-  patientId: null, bookingId: null, patientName: "Jake", specialty: "DERMATOLOGY" as const,
+  patientId: null, bookingId: null, patientName: "Mahesh", specialty: "DERMATOLOGY" as const,
   chiefComplaint: "Itchy rash on both arms", workingDiagnosis: "Contact dermatitis", prescription: [],
   followUpDate: null, followUpReason: "", followUpPriority: "ROUTINE" as const,
 };
@@ -24,7 +24,7 @@ const clinicOf = async (person: Person) => {
 /** A signature sent straight to the database, without the app's own checks. */
 const signDirectly = async (db: Awaited<ReturnType<typeof openDatabase>>, id: string, clinicId: string) =>
   (await clientFor(db, id).from("consultation_notes").insert({
-    clinic_id: clinicId, patient_name_snapshot: "Jake", author_id: id, author_name_snapshot: id, specialty: "DERMATOLOGY",
+    clinic_id: clinicId, patient_name_snapshot: "Mahesh", author_id: id, author_name_snapshot: id, specialty: "DERMATOLOGY",
     note_state: "APPROVED_LOCKED", signed_by: id, approved_at: new Date().toISOString(), content_hash: "x",
   } as never)).error?.message ?? "signed";
 
@@ -98,10 +98,10 @@ test("an owner can't mark another administrator, and one clinic's owner has no s
     .eq("user_id", admin.actor.id)).error?.message ?? "", /permission denied/);
   assert.match(await signDirectly(db, admin.actor.id, clinicId), /row-level security/);
 
-  const other = signIn(db, "michael");
-  assert.ok((await other.createClinic({ clinicName: "Michael Bone Clinic", isDoctor: true })).ok);
-  assert.match((await mark(db, "michael", clinicId)).error?.message ?? "", /OWNER_ONLY/);
-  assert.match(await signDirectly(db, "michael", clinicId), /row-level security/);
+  const other = signIn(db, "rakesh");
+  assert.ok((await other.createClinic({ clinicName: "Rakesh Bone Clinic", isDoctor: true })).ok);
+  assert.match((await mark(db, "rakesh", clinicId)).error?.message ?? "", /OWNER_ONLY/);
+  assert.match(await signDirectly(db, "rakesh", clinicId), /row-level security/);
 });
 
 test("staff with the Doctor role still sign as before", async () => {
@@ -132,16 +132,16 @@ test("a clinic made before this change keeps working, with nobody marked", async
 test("administrators can rename the clinic, and other staff can't", async () => {
   const { db, owner, staff } = await openClinic("ADMINISTRATOR", "RECEPTIONIST", "FOLLOWUP_STAFF");
   assert.equal((await owner.repo.renameClinic(" ", owner.actor)).ok, false);
-  assert.ok((await owner.repo.renameClinic(" John and Michael Clinic ", owner.actor)).ok);
+  assert.ok((await owner.repo.renameClinic(" Suresh and Rakesh Clinic ", owner.actor)).ok);
   const seen = await signIn(db, "owner").loadAll();
   assert.ok(seen.ok);
-  assert.equal(seen.data.workspace.clinicName, "John and Michael Clinic");
-  assert.ok((await staff[0].repo.renameClinic("John Clinic", staff[0].actor)).ok);
+  assert.equal(seen.data.workspace.clinicName, "Suresh and Rakesh Clinic");
+  assert.ok((await staff[0].repo.renameClinic("Suresh Clinic", staff[0].actor)).ok);
   for (const person of staff.slice(1)) {
     assert.equal((await person.repo.renameClinic("Mine", { ...person.actor, role: "ADMINISTRATOR" })).ok, false);
     await clientFor(db, person.actor.id).from("clinics").update({ name: "Mine" } as never).eq("id", await clinicOf(owner));
   }
   const after = await signIn(db, "owner").loadAll();
   assert.ok(after.ok);
-  assert.equal(after.data.workspace.clinicName, "John Clinic");
+  assert.equal(after.data.workspace.clinicName, "Suresh Clinic");
 });

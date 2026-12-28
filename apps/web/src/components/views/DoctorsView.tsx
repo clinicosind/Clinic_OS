@@ -165,7 +165,7 @@ export function DoctorsView({
         <form className="panel add-doctor-form" onSubmit={handleAddDoctor}>
           <label>
             <span><T>Doctor name</T></span>
-            <input name="name" required placeholder="e.g. John" />
+            <input name="name" required placeholder="e.g. Suresh" />
           </label>
           <label>
             <span><T>Specialty</T></span>

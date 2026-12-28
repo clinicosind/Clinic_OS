@@ -4,8 +4,8 @@ import { signUp } from "./clerk-sign-up";
 // Everything this test saves carries this name, so it is easy to find and delete.
 const run = new Date().toISOString().replace(/\D/g, "").slice(2, 14);
 const clinic = `E2E test clinic ${run}`;
-const doctor = "John E2E";
-const patient = "Jake E2E";
+const doctor = "Suresh E2E";
+const patient = "Mahesh E2E";
 const reason = `E2E follow-up ${run}`;
 
 const open = (page: Page, name: string) => page.getByRole("navigation").getByRole("button", { name }).first().click();

@@ -121,7 +121,7 @@ export async function openClinic(...roles: StaffRole[]) {
     return { repo, actor: { id, name: `Name of ${id}`, role, isOwner, isDoctor } };
   };
   const ownerRepo = signIn(db, "owner");
-  assert.ok((await ownerRepo.createClinic({ clinicName: "John Skin Clinic", isDoctor: false })).ok);
+  assert.ok((await ownerRepo.createClinic({ clinicName: "Suresh Skin Clinic", isDoctor: false })).ok);
   const owner = await enter("owner", ownerRepo);
   const staff: Person[] = [];
   for (const role of roles) {

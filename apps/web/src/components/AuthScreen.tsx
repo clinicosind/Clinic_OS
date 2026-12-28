@@ -14,6 +14,14 @@ function Brand() {
   );
 }
 
+export function HeartbeatLine() {
+  return (
+    <svg className="auth-heartbeat" viewBox="0 0 200 44" aria-hidden="true">
+      <path pathLength="100" d="M2 24h58l8-8 8 8h10l8 14 12-34 10 28 6-8h76" />
+    </svg>
+  );
+}
+
 /** The two-part screen used for signing in, signing up and setting up a clinic. */
 export function AuthScreen({ title, text, points, children }: {
   title: string;
@@ -30,6 +38,10 @@ export function AuthScreen({ title, text, points, children }: {
           <p>{text}</p>
           {points && <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>}
         </div>
+        <svg className="auth-scope" viewBox="0 0 200 220" aria-hidden="true">
+          <path className="tube" d="M40 12c-22 4-26 24-22 48 4 26 16 44 34 44s30-18 34-44c4-24 0-44-22-48M52 104v36c0 30 20 50 48 50s46-18 46-44v-12" />
+          <circle className="chest" cx="146" cy="112" r="20" /><circle className="chest" cx="146" cy="112" r="6" />
+        </svg>
         <small>Early version. Please use made-up patients, not real ones.</small>
       </section>
       <section className="auth-panel"><div className="auth-form-wrap">{children}</div></section>

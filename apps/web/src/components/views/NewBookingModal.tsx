@@ -268,7 +268,7 @@ export function NewBookingModal({
                     required
                     value={manualName}
                     onChange={(event) => setManualName(event.target.value)}
-                    placeholder="e.g. Jake"
+                    placeholder="e.g. Mahesh"
                   />
                 </label>
                 <label>
