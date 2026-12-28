@@ -75,7 +75,7 @@ export function WaitlistForm({ open }: { open: boolean }) {
             />
           </label>
         ))}
-        <div className={styles.times} role="radiogroup" aria-labelledby="contact-time">
+        <div className={styles.contact} role="radiogroup" aria-labelledby="contact-time">
           <span id="contact-time">Best time to contact you</span>
           {CONTACT_TIMES.map((option) => (
             <label key={option.value}>
