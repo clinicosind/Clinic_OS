@@ -10,6 +10,7 @@ import {
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Doctor, DoctorStatus, StaffRole } from "@saarthi/core/types";
+import { ClinicDetails } from "@/src/components/views/ClinicDetails";
 import {
   DoctorAvatar,
   Modal,
@@ -36,7 +37,6 @@ export function DoctorsView({
   const { t } = useLanguage();
   const { pushToast } = useToast();
 
-  const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [editingDoctor, setEditingDoctor] = useState<Doctor | null>(null);
@@ -46,8 +46,9 @@ export function DoctorsView({
   const [inviteRole, setInviteRole] = useState<StaffRole>("RECEPTIONIST");
   const [inviting, setInviting] = useState(false);
 
-  const canEditDoctors = canManageDoctors(actor.role);
-  const canInvite = canInviteStaff(actor.role);
+  const canEditDoctors = canManageDoctors(actor.role, actor.isOwner);
+  const canInvite = canInviteStaff(actor.role, actor.isOwner);
+  const [showForm, setShowForm] = useState(canEditDoctors && doctors.length === 0);
   const todayKey = getIstDateKey();
 
   async function handleAddDoctor(event: React.FormEvent<HTMLFormElement>) {
@@ -156,7 +157,7 @@ export function DoctorsView({
           disabled={!canEditDoctors}
           onClick={() => setShowForm(true)}
         >
-          + Add doctor
+          <T>+ Add doctor</T>
         </button>
       </div>
 
@@ -164,13 +165,13 @@ export function DoctorsView({
         <form className="panel add-doctor-form" onSubmit={handleAddDoctor}>
           <label>
             <span><T>Doctor name</T></span>
-            <input name="name" required placeholder="e.g. Aditi Sharma" />
+            <input name="name" required placeholder="e.g. John" />
           </label>
           <label>
             <span><T>Specialty</T></span>
             <select name="specialty">
-              <option value="DERMATOLOGY">Dermatology</option>
-              <option value="ORTHOPAEDICS">Orthopaedics</option>
+              <option value="DERMATOLOGY"><T>Dermatology</T></option>
+              <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
             </select>
           </label>
           <label>
@@ -192,8 +193,9 @@ export function DoctorsView({
 
       {doctors.length === 0 ? (
         <div className="panel empty-state tall">
-          No doctors added yet. Click <strong>+ Add doctor</strong> to set up
-          your clinic schedule.
+          {canEditDoctors
+            ? "No doctors yet. Add the first one above, then you can take bookings."
+            : "No doctors yet. Ask your administrator or receptionist to add one."}
         </div>
       ) : (
         <section className="doctor-grid">
@@ -286,7 +288,7 @@ export function DoctorsView({
                   <div>
                     <dt><T>Appointments</T></dt>
                     <dd>
-                      {todayCount} scheduled today
+                      {todayCount} {t("scheduled today")}
                       {doctor.status === "ON_LEAVE" && todayCount > 0
                         ? " (needs reassign)"
                         : ""}
@@ -305,9 +307,9 @@ export function DoctorsView({
                       )
                     }
                   >
-                    <option value="ON_TIME">On time</option>
-                    <option value="RUNNING_LATE">Running late</option>
-                    <option value="ON_LEAVE">On leave</option>
+                    <option value="ON_TIME"><T>On time</T></option>
+                    <option value="RUNNING_LATE"><T>Running late</T></option>
+                    <option value="ON_LEAVE"><T>On leave</T></option>
                   </select>
                   <button
                     type="button"
@@ -324,17 +326,19 @@ export function DoctorsView({
         </section>
       )}
 
+      {canInvite && <ClinicDetails />}
+
       <section className="panel staff-invitations">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">TEAM & RBAC</p>
+            <p className="eyebrow"><T>YOUR TEAM</T></p>
             <h2><T>Team & invitations</T></h2>
           </div>
         </div>
         <p className="section-note">
           {canInvite
             ? t("Invite staff by email; they get the role you set once they sign up.")
-            : `Only Clinic Administrators can invite or revoke staff (current role: ${formatRoleLabel(actor.role)}).`}
+            : `Only administrators can add or remove staff. You are signed in as ${formatRoleLabel(actor.role)}.`}
         </p>
 
         {canInvite && (
@@ -362,7 +366,7 @@ export function DoctorsView({
               </select>
             </label>
             <button className="primary-button" type="submit" disabled={inviting}>
-              {inviting ? t("Sending…") : t("Send invite")}
+              {inviting ? t("Saving…") : t("Save invitation")}
             </button>
           </form>
         )}
@@ -405,18 +409,18 @@ export function DoctorsView({
           <form className="booking-modal-form" onSubmit={handleSaveEditDoctor}>
             <div className="patient-form-grid">
               <label className="wide">
-                <span>Doctor name</span>
+                <span><T>Doctor name</T></span>
                 <input name="name" required defaultValue={editingDoctor.displayName} />
               </label>
               <label>
-                <span>Specialty</span>
+                <span><T>Specialty</T></span>
                 <select name="specialty" defaultValue={editingDoctor.specialty}>
-                  <option value="DERMATOLOGY">Dermatology</option>
-                  <option value="ORTHOPAEDICS">Orthopaedics</option>
+                  <option value="DERMATOLOGY"><T>Dermatology</T></option>
+                  <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
                 </select>
               </label>
               <label>
-                <span>Today’s shift</span>
+                <span><T>Today’s shift</T></span>
                 <input name="shift" required defaultValue={editingDoctor.shiftLabel} />
               </label>
             </div>
@@ -426,7 +430,7 @@ export function DoctorsView({
                 className="secondary-button"
                 onClick={() => setEditingDoctor(null)}
               >
-                Cancel
+                <T>Cancel</T>
               </button>
               <button type="submit" className="primary-button" disabled={saving}>
                 {saving ? "Saving…" : "Save changes"}

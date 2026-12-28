@@ -13,9 +13,11 @@ import {
   isValidPhone,
   normalizeIndianPhone,
 } from "@saarthi/core/domain/ist-time";
+import { bookingTimeWarning, nextFreeSlot, parseShift } from "@saarthi/core/domain/shifts";
 import { canApproveBookings } from "@saarthi/core/domain/permissions";
+import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
-import type { VisitType } from "@saarthi/core/types";
+import type { Doctor, VisitType } from "@saarthi/core/types";
 import { Modal, useToast } from "@/src/components/ui/Primitives";
 
 export type NewBookingPrefill = {
@@ -70,11 +72,20 @@ export function NewBookingModal({
   const [manualName, setManualName] = useState(prefill?.patientName ?? "");
   const [manualPhone, setManualPhone] = useState(prefill?.patientPhone ?? "");
   const [doctorId, setDoctorId] = useState(firstAvailableDoctor?.id ?? "");
-  const [dateKey, setDateKey] = useState(prefill?.dateKey ?? getIstDateKey());
-  const [startTime, setStartTime] = useState(prefill?.startTime ?? "10:00");
   const [durationMinutes, setDurationMinutes] = useState(
     automationRules.defaultSlotMinutes || 20,
   );
+  const [openedAt] = useState(() => new Date());
+  // The next free time in the doctor's shift, until someone picks another one.
+  const freeTimeFor = (doctor: Doctor | null) =>
+    (doctor && nextFreeSlot({ doctor, durationMinutes, existingBookings: bookings, now: openedAt })) ||
+    { dateKey: getIstDateKey(openedAt), hhmm: "10:00" };
+  const [firstFree] = useState(() => freeTimeFor(firstAvailableDoctor));
+  const [dateKey, setDateKey] = useState(prefill?.dateKey ?? firstFree.dateKey);
+  const [startTime, setStartTime] = useState(
+    prefill?.startTime ?? (prefill?.dateKey && prefill.dateKey !== firstFree.dateKey ? "10:00" : firstFree.hhmm),
+  );
+  const [timeChosen, setTimeChosen] = useState(Boolean(prefill?.dateKey || prefill?.startTime));
   const [visitType, setVisitType] = useState<VisitType>(
     prefill?.visitType ?? "New patient",
   );
@@ -121,8 +132,13 @@ export function NewBookingModal({
       durationMinutes,
       existingBookings: bookings,
       count: 4,
+      ranges: parseShift(selectedDoctor.shiftLabel),
+      notBefore: openedAt,
     });
-  }, [bookings, dateKey, durationMinutes, liveSlotCheck.ok, selectedDoctor, startTime]);
+  }, [bookings, dateKey, durationMinutes, liveSlotCheck.ok, openedAt, selectedDoctor, startTime]);
+  const timeWarning = selectedDoctor && liveSlotCheck.ok
+    ? bookingTimeWarning({ doctor: selectedDoctor, startsAt, endsAt, now: openedAt })
+    : null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -219,13 +235,13 @@ export function NewBookingModal({
     >
       {doctors.length === 0 ? (
         <div className="empty-state">
-          Add at least one doctor in <strong>Doctors</strong> before scheduling appointments.
+          Add at least one doctor in <strong><T>Doctors</T></strong> before scheduling appointments.
         </div>
       ) : (
         <form className="booking-modal-form" onSubmit={handleSubmit}>
           <div className="patient-form-grid">
             <label className="wide">
-              <span>Patient</span>
+              <span><T>Patient</T></span>
               <select
                 value={selectedPatientId}
                 onChange={(event) => {
@@ -252,11 +268,11 @@ export function NewBookingModal({
                     required
                     value={manualName}
                     onChange={(event) => setManualName(event.target.value)}
-                    placeholder="e.g. Kavita Joshi"
+                    placeholder="e.g. Jake"
                   />
                 </label>
                 <label>
-                  <span>Mobile number</span>
+                  <span><T>Mobile number</T></span>
                   <input
                     required
                     type="tel"
@@ -269,10 +285,16 @@ export function NewBookingModal({
             )}
 
             <label>
-              <span>Doctor</span>
+              <span><T>Doctor</T></span>
               <select
                 value={doctorId}
-                onChange={(event) => setDoctorId(event.target.value)}
+                onChange={(event) => {
+                  setDoctorId(event.target.value);
+                  if (timeChosen) return;
+                  const free = freeTimeFor(doctors.find((d) => d.id === event.target.value) ?? null);
+                  setDateKey(free.dateKey);
+                  setStartTime(free.hhmm);
+                }}
                 required
               >
                 {doctors.map((doctor) => (
@@ -294,7 +316,7 @@ export function NewBookingModal({
                 type="date"
                 required
                 value={dateKey}
-                onChange={(event) => setDateKey(event.target.value)}
+                onChange={(event) => { setTimeChosen(true); setDateKey(event.target.value); }}
               />
             </label>
 
@@ -304,7 +326,7 @@ export function NewBookingModal({
                 type="time"
                 required
                 value={startTime}
-                onChange={(event) => setStartTime(event.target.value)}
+                onChange={(event) => { setTimeChosen(true); setStartTime(event.target.value); }}
               />
             </label>
 
@@ -327,11 +349,10 @@ export function NewBookingModal({
                 value={visitType}
                 onChange={(event) => setVisitType(event.target.value as VisitType)}
               >
-                <option value="New patient">New patient</option>
-                <option value="Follow-up">Follow-up</option>
-                <option value="Procedure review">Procedure review</option>
-                <option value="Walk-in">Walk-in</option>
-                <option value="AI draft">AI draft</option>
+                <option value="New patient"><T>New patient</T></option>
+                <option value="Follow-up"><T>Follow-up</T></option>
+                <option value="Procedure review"><T>Procedure review</T></option>
+                <option value="Walk-in"><T>Walk-in</T></option>
               </select>
             </label>
 
@@ -359,8 +380,8 @@ export function NewBookingModal({
                   setLanguage(event.target.value as "Hindi" | "English" | "Hinglish")
                 }
               >
-                <option value="Hindi">Hindi</option>
-                <option value="English">English</option>
+                <option value="Hindi"><T>Hindi</T></option>
+                <option value="English"><T>English</T></option>
                 <option value="Hinglish">Hinglish</option>
               </select>
             </label>
@@ -376,12 +397,14 @@ export function NewBookingModal({
           </div>
 
           <div
-            className={`slot-check-banner ${liveSlotCheck.ok ? "ok" : "conflict"}`}
+            className={`slot-check-banner ${!liveSlotCheck.ok ? "conflict" : timeWarning ? "warning" : "ok"}`}
             role={liveSlotCheck.ok ? "status" : "alert"}
           >
             <strong>
               {liveSlotCheck.ok
-                ? "✓ Slot available — no conflicts on shared calendar"
+                ? timeWarning
+                  ? `⚠ ${timeWarning} You can still book it.`
+                  : "✓ This time is free"
                 : `⚠ ${liveSlotCheck.error}`}
             </strong>
             {!liveSlotCheck.ok && suggestedSlots.length > 0 && (
@@ -392,7 +415,7 @@ export function NewBookingModal({
                     key={slot.hhmm}
                     type="button"
                     className="slot-chip"
-                    onClick={() => setStartTime(slot.hhmm)}
+                    onClick={() => { setTimeChosen(true); setStartTime(slot.hhmm); }}
                   >
                     {slot.label}
                   </button>
@@ -409,7 +432,7 @@ export function NewBookingModal({
 
           <div className="editor-actions">
             <button type="button" className="secondary-button" onClick={onClose}>
-              Cancel
+              <T>Cancel</T>
             </button>
             <button
               type="submit"

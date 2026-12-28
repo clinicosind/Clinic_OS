@@ -1,27 +1,11 @@
 // Runs the real migrations in an in-memory Postgres, signed in as different staff.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
 import test from "node:test";
-import { PGlite } from "@electric-sql/pglite";
-import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
-import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
-const migrations = path.resolve(import.meta.dirname, "..", "supabase", "migrations");
+import { openDatabase } from "./helpers/clinic-db.ts";
 
 async function setup() {
-  const db = new PGlite({ extensions: { btree_gist, pgcrypto } });
-  await db.exec(`
-    create role anon; create role authenticated; create schema auth;
-    grant usage on schema auth to authenticated;
-    create function auth.jwt() returns jsonb language sql stable
-      as $$ select nullif(current_setting('request.jwt', true), '')::jsonb $$;
-  `);
-  // The July beta migration predates Clerk and must not be applied; see supabase/README.md.
-  for (const file of fs.readdirSync(migrations).filter((f) => f >= "202612").sort()) {
-    await db.exec(fs.readFileSync(path.join(migrations, file), "utf8"));
-  }
-  await db.exec("set role authenticated");
+  const db = await openDatabase();
 
   const as = (id: string, email: string | null = `${id}@example.com`) =>
     db.query("select set_config('request.jwt', $1, false)", [
@@ -84,8 +68,10 @@ test("another clinic's staff can't see or change this clinic's records", async (
 test("a receptionist can't become an administrator or sign a clinical note", async () => {
   const { db, as, clinic } = await setup();
   await as("reception");
-  const res = await db.query("update clinic_memberships set role = 'ADMINISTRATOR' where user_id = 'reception'");
-  assert.equal(res.affectedRows, 0);
+  await assert.rejects(
+    db.query("update clinic_memberships set role = 'ADMINISTRATOR' where user_id = 'reception'"),
+    /permission denied/,
+  );
   await assert.rejects(
     db.query(
       `insert into consultation_notes(clinic_id, patient_name_snapshot, author_id, specialty, note_state,

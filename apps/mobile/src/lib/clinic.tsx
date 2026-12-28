@@ -16,7 +16,7 @@ const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? 
 const SANDBOX_KEY = "saarthi.clinic.sandbox.v1";
 
 type Clinic = ClinicSnapshot & {
-  mode: ClinicRepository["mode"];
+  mode: "supabase" | "sandbox";
   actor: ActorContext;
   loading: boolean;
   loadError: string | null;
@@ -48,7 +48,7 @@ export function ClinicProvider({ user, waiting, children }: {
   const { repo, sandbox } = useMemo(() => {
     const client = hasClerk ? createClerkSupabaseClient(supabaseUrl, supabaseKey, getToken) : null;
     if (client) {
-      const live = createSupabaseRepository(client, { fullName, email, clinicName, requestedRole });
+      const live = createSupabaseRepository(client, { fullName, email });
       return { repo: live as ClinicRepository, sandbox: null };
     }
     const local = createSandboxRepository({
@@ -72,7 +72,11 @@ export function ClinicProvider({ user, waiting, children }: {
         .loadAll()
         .then((result) => {
           if (result.ok) setSnapshot(result.data);
-          setLoadError(result.ok ? null : result.error);
+          setLoadError(
+            result.ok ? null
+              : result.code === "CLINIC_SETUP_NEEDED" ? "Set up your clinic on the Saarthi website first, then pull down to refresh."
+              : result.error,
+          );
         })
         .catch(() => setLoadError("Could not load the clinic. Check your internet connection."))
         .finally(() => setLoading(false)),
@@ -93,8 +97,8 @@ export function ClinicProvider({ user, waiting, children }: {
     return () => sub.remove();
   }, [load]);
 
-  const { role } = snapshot.workspace;
-  const actor = useMemo<ActorContext>(() => ({ id, name: fullName, role }), [fullName, id, role]);
+  const { role, isOwner, isDoctor } = snapshot.workspace;
+  const actor = useMemo<ActorContext>(() => ({ id, name: fullName, role, isOwner, isDoctor }), [fullName, id, isDoctor, isOwner, role]);
 
   const run = useCallback<Clinic["run"]>(
     async (action) => {
@@ -112,7 +116,7 @@ export function ClinicProvider({ user, waiting, children }: {
   const value = useMemo<Clinic>(
     () => ({
       ...snapshot,
-      mode: repo.mode,
+      mode: sandbox ? "sandbox" : "supabase",
       actor,
       loading,
       loadError,
@@ -120,7 +124,7 @@ export function ClinicProvider({ user, waiting, children }: {
       run,
       resetDemo: sandbox ? () => setSnapshot(sandbox.resetDemo()) : undefined,
     }),
-    [actor, loadError, loading, refresh, repo, run, sandbox, snapshot],
+    [actor, loadError, loading, refresh, run, sandbox, snapshot],
   );
   return (
     <ClinicContext.Provider value={value}>

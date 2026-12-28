@@ -18,10 +18,8 @@ import {
   validateBookingSlot,
 } from "../domain/bookings.ts";
 import {
-  addDaysToIstDate,
   addMinutesToIso,
   buildIstIso,
-  getIstDateKey,
   isValidPhone,
   normalizeIndianPhone,
 } from "../domain/ist-time.ts";
@@ -70,444 +68,6 @@ function makeId(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
-export function buildDemoSandboxSnapshot(
-  clinicName = "Saarthi Clinic",
-  role: StaffRole = "ADMINISTRATOR",
-): ClinicSnapshot {
-  const clinicId = "sandbox-clinic-1";
-  const today = getIstDateKey();
-  const tomorrow = addDaysToIstDate(today, 1);
-  const inTwoDays = addDaysToIstDate(today, 2);
-  const twoDaysAgo = addDaysToIstDate(today, -2);
-  const fourDaysAgo = addDaysToIstDate(today, -4);
-  const nowIso = new Date().toISOString();
-
-  const doctors: Doctor[] = [
-    {
-      id: "doc-meera",
-      clinicId,
-      displayName: "Dr Meera Kapoor",
-      initials: "MK",
-      specialty: "DERMATOLOGY",
-      shiftLabel: "10:00 AM – 2:00 PM",
-      status: "ON_TIME",
-      active: true,
-      accent: "mint",
-    },
-    {
-      id: "doc-vikram",
-      clinicId,
-      displayName: "Dr Vikram Rao",
-      initials: "VR",
-      specialty: "ORTHOPAEDICS",
-      shiftLabel: "4:00 PM – 8:00 PM",
-      status: "RUNNING_LATE",
-      active: true,
-      accent: "blue",
-    },
-    {
-      id: "doc-kabir",
-      clinicId,
-      displayName: "Dr Kabir Anand",
-      initials: "KA",
-      specialty: "DERMATOLOGY",
-      shiftLabel: "9:30 AM – 1:30 PM",
-      status: "ON_TIME",
-      active: true,
-      accent: "amber",
-    },
-    {
-      id: "doc-naina",
-      clinicId,
-      displayName: "Dr Naina Singh",
-      initials: "NS",
-      specialty: "ORTHOPAEDICS",
-      shiftLabel: "11:00 AM – 3:00 PM",
-      status: "ON_LEAVE",
-      active: true,
-      accent: "violet",
-    },
-    {
-      id: "doc-pranav",
-      clinicId,
-      displayName: "Dr Pranav Iyer",
-      initials: "PI",
-      specialty: "ORTHOPAEDICS",
-      shiftLabel: "5:00 PM – 9:00 PM",
-      status: "ON_TIME",
-      active: true,
-      accent: "rose",
-    },
-  ];
-
-  const patients: Patient[] = [
-    {
-      id: "pt-riya",
-      clinicId,
-      fullName: "Riya Sharma",
-      phoneE164: "+919820104312",
-      age: 29,
-      sex: "Female",
-      preferredLanguage: "Hindi",
-      primarySpecialty: "DERMATOLOGY",
-      allergies: "None reported",
-      whatsappConsent: true,
-      lastVisitAt: buildIstIso(twoDaysAgo, "11:00"),
-      createdAt: buildIstIso(fourDaysAgo, "09:30"),
-    },
-    {
-      id: "pt-arjun",
-      clinicId,
-      fullName: "Arjun Verma",
-      phoneE164: "+918765402091",
-      age: 34,
-      sex: "Male",
-      preferredLanguage: "English",
-      primarySpecialty: "ORTHOPAEDICS",
-      allergies: "Penicillin",
-      whatsappConsent: true,
-      lastVisitAt: buildIstIso(fourDaysAgo, "16:30"),
-      createdAt: buildIstIso(fourDaysAgo, "16:00"),
-    },
-    {
-      id: "pt-sunita",
-      clinicId,
-      fullName: "Sunita Yadav",
-      phoneE164: "+919911008864",
-      age: 42,
-      sex: "Female",
-      preferredLanguage: "Hindi",
-      primarySpecialty: "DERMATOLOGY",
-      allergies: "None reported",
-      whatsappConsent: false,
-      lastVisitAt: buildIstIso(fourDaysAgo, "10:15"),
-      createdAt: buildIstIso(fourDaysAgo, "10:00"),
-    },
-    {
-      id: "pt-dev",
-      clinicId,
-      fullName: "Dev Malhotra",
-      phoneE164: "+919811223344",
-      age: 46,
-      sex: "Male",
-      preferredLanguage: "Hinglish",
-      primarySpecialty: "ORTHOPAEDICS",
-      allergies: "NSAID gastritis",
-      whatsappConsent: true,
-      lastVisitAt: null,
-      createdAt: buildIstIso(twoDaysAgo, "12:00"),
-    },
-    {
-      id: "pt-anaya",
-      clinicId,
-      fullName: "Anaya Joshi",
-      phoneE164: "+919822334455",
-      age: 25,
-      sex: "Female",
-      preferredLanguage: "English",
-      primarySpecialty: "DERMATOLOGY",
-      allergies: "None reported",
-      whatsappConsent: true,
-      lastVisitAt: buildIstIso(twoDaysAgo, "09:30"),
-      createdAt: buildIstIso(fourDaysAgo, "09:00"),
-    },
-  ];
-
-  const bookings: Booking[] = [
-    {
-      id: "bk-1048",
-      clinicId,
-      patientId: "pt-riya",
-      doctorId: "doc-meera",
-      patientName: "Riya Sharma",
-      patientPhone: "+919820104312",
-      doctorName: "Dr Meera Kapoor",
-      specialty: "DERMATOLOGY",
-      startsAt: buildIstIso(today, "17:30"),
-      endsAt: buildIstIso(today, "17:50"),
-      state: "REVIEW_REQUESTED",
-      source: "VOICE_AI",
-      visitType: "AI draft",
-      language: "Hindi",
-      intent: "Itchy rash on forearms for three days",
-      confidence: 96,
-      checkedIn: false,
-      rejectionReason: null,
-      notificationStatus: "NOT_SENT",
-      reviewedBy: null,
-      reviewedAt: null,
-      createdAt: nowIso,
-    },
-    {
-      id: "bk-1047",
-      clinicId,
-      patientId: "pt-arjun",
-      doctorId: "doc-vikram",
-      patientName: "Arjun Verma",
-      patientPhone: "+918765402091",
-      doctorName: "Dr Vikram Rao",
-      specialty: "ORTHOPAEDICS",
-      startsAt: buildIstIso(today, "18:00"),
-      endsAt: buildIstIso(today, "18:20"),
-      state: "REVIEW_REQUESTED",
-      source: "VOICE_AI",
-      visitType: "AI draft",
-      language: "English",
-      intent: "Knee pain after a weekend football injury",
-      confidence: 91,
-      checkedIn: false,
-      rejectionReason: null,
-      notificationStatus: "NOT_SENT",
-      reviewedBy: null,
-      reviewedAt: null,
-      createdAt: nowIso,
-    },
-    {
-      id: "bk-1040",
-      clinicId,
-      patientId: "pt-anaya",
-      doctorId: "doc-kabir",
-      patientName: "Anaya Joshi",
-      patientPhone: "+919822334455",
-      doctorName: "Dr Kabir Anand",
-      specialty: "DERMATOLOGY",
-      startsAt: buildIstIso(today, "09:30"),
-      endsAt: buildIstIso(today, "09:50"),
-      state: "CONFIRMED",
-      source: "STAFF",
-      visitType: "Follow-up",
-      language: "English",
-      intent: "Acne scar review",
-      confidence: 100,
-      checkedIn: true,
-      rejectionReason: null,
-      notificationStatus: "QUEUED_SANDBOX",
-      reviewedBy: "sandbox_seed",
-      reviewedAt: nowIso,
-      createdAt: nowIso,
-    },
-    {
-      id: "bk-1041",
-      clinicId,
-      patientId: "pt-dev",
-      doctorId: "doc-naina",
-      patientName: "Dev Malhotra",
-      patientPhone: "+919811223344",
-      doctorName: "Dr Naina Singh",
-      specialty: "ORTHOPAEDICS",
-      startsAt: buildIstIso(today, "11:15"),
-      endsAt: buildIstIso(today, "11:45"),
-      state: "CONFIRMED",
-      source: "STAFF",
-      visitType: "New patient",
-      language: "Hinglish",
-      intent: "Chronic right knee stiffness",
-      confidence: 100,
-      checkedIn: false,
-      rejectionReason: null,
-      notificationStatus: "QUEUED_SANDBOX",
-      reviewedBy: "sandbox_seed",
-      reviewedAt: nowIso,
-      createdAt: nowIso,
-    },
-    {
-      id: "bk-1042",
-      clinicId,
-      patientId: "pt-sunita",
-      doctorId: "doc-kabir",
-      patientName: "Sunita Yadav",
-      patientPhone: "+919911008864",
-      doctorName: "Dr Kabir Anand",
-      specialty: "DERMATOLOGY",
-      startsAt: buildIstIso(tomorrow, "11:15"),
-      endsAt: buildIstIso(tomorrow, "11:35"),
-      state: "CONFIRMED",
-      source: "VOICE_AI",
-      visitType: "Follow-up",
-      language: "Hindi",
-      intent: "Follow-up for acne medication",
-      confidence: 98,
-      checkedIn: false,
-      rejectionReason: null,
-      notificationStatus: "QUEUED_SANDBOX",
-      reviewedBy: "sandbox_seed",
-      reviewedAt: nowIso,
-      createdAt: nowIso,
-    },
-    {
-      id: "bk-1043",
-      clinicId,
-      patientId: "pt-arjun",
-      doctorId: "doc-pranav",
-      patientName: "Arjun Verma",
-      patientPhone: "+918765402091",
-      doctorName: "Dr Pranav Iyer",
-      specialty: "ORTHOPAEDICS",
-      startsAt: buildIstIso(inTwoDays, "17:00"),
-      endsAt: buildIstIso(inTwoDays, "17:20"),
-      state: "CONFIRMED",
-      source: "STAFF",
-      visitType: "Procedure review",
-      language: "English",
-      intent: "MRI report walkthrough",
-      confidence: 100,
-      checkedIn: false,
-      rejectionReason: null,
-      notificationStatus: "QUEUED_SANDBOX",
-      reviewedBy: "sandbox_seed",
-      reviewedAt: nowIso,
-      createdAt: nowIso,
-    },
-  ];
-
-  const notes: ConsultationNote[] = [
-    {
-      id: "note-seed-1",
-      clinicId,
-      patientId: "pt-arjun",
-      bookingId: null,
-      patientName: "Arjun Verma",
-      authorId: "doc-vikram",
-      authorName: "Dr Vikram Rao",
-      specialty: "ORTHOPAEDICS",
-      noteState: "APPROVED_LOCKED",
-      chiefComplaint: "Medial right knee pain after twisting injury during football.",
-      workingDiagnosis: "Suspected Grade 1 MCL sprain",
-      prescription: [
-        {
-          id: "rx-seed-1",
-          medicine: "Aceclofenac 100 mg + Paracetamol 325 mg",
-          instruction: "Twice daily after meals",
-          duration: "5 days",
-        },
-        {
-          id: "rx-seed-2",
-          medicine: "Hinged knee brace + RICE protocol",
-          instruction: "Wear while walking",
-          duration: "14 days",
-        },
-      ],
-      followUpDate: addDaysToIstDate(today, 2),
-      followUpReason: "Review knee stability and MRI",
-      followUpPriority: "PRIORITY",
-      approvedAt: buildIstIso(fourDaysAgo, "17:05"),
-      signedBy: "doc-vikram",
-      contentHash: "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
-      createdAt: buildIstIso(fourDaysAgo, "16:40"),
-      updatedAt: buildIstIso(fourDaysAgo, "17:05"),
-    },
-  ];
-
-  const followUps: FollowUpTask[] = [
-    {
-      id: "fu-201",
-      clinicId,
-      patientId: "pt-riya",
-      doctorId: "doc-meera",
-      sourceNoteId: null,
-      patientName: "Riya Sharma",
-      patientPhone: "+919820104312",
-      doctorName: "Dr Meera Kapoor",
-      reason: "Dermatitis response check",
-      dueAt: buildIstIso(today, "10:00"),
-      state: "DUE",
-      priority: "ROUTINE",
-      channel: "WHATSAPP",
-      outreachNote: null,
-      lastContactedAt: null,
-      completedAt: null,
-      createdAt: buildIstIso(twoDaysAgo, "12:00"),
-    },
-    {
-      id: "fu-199",
-      clinicId,
-      patientId: "pt-arjun",
-      doctorId: "doc-vikram",
-      sourceNoteId: "note-seed-1",
-      patientName: "Arjun Verma",
-      patientPhone: "+918765402091",
-      doctorName: "Dr Vikram Rao",
-      reason: "Post-sprain knee stability & MRI check",
-      dueAt: buildIstIso(twoDaysAgo, "11:00"),
-      state: "DUE",
-      priority: "PRIORITY",
-      channel: "WHATSAPP",
-      outreachNote: null,
-      lastContactedAt: null,
-      completedAt: null,
-      createdAt: buildIstIso(fourDaysAgo, "17:05"),
-    },
-    {
-      id: "fu-198",
-      clinicId,
-      patientId: "pt-sunita",
-      doctorId: "doc-kabir",
-      sourceNoteId: null,
-      patientName: "Sunita Yadav",
-      patientPhone: "+919911008864",
-      doctorName: "Dr Kabir Anand",
-      reason: "Acne topical tolerance follow-up",
-      dueAt: buildIstIso(tomorrow, "11:00"),
-      state: "SCHEDULED",
-      priority: "ROUTINE",
-      channel: "SMS",
-      outreachNote: null,
-      lastContactedAt: null,
-      completedAt: null,
-      createdAt: buildIstIso(fourDaysAgo, "11:00"),
-    },
-    {
-      id: "fu-195",
-      clinicId,
-      patientId: "pt-anaya",
-      doctorId: "doc-kabir",
-      sourceNoteId: null,
-      patientName: "Anaya Joshi",
-      patientPhone: "+919822334455",
-      doctorName: "Dr Kabir Anand",
-      reason: "Peel post-care check-in",
-      dueAt: buildIstIso(twoDaysAgo, "15:00"),
-      state: "COMPLETED",
-      priority: "ROUTINE",
-      channel: "WHATSAPP",
-      outreachNote: "Patient confirmed improvement and booked review.",
-      lastContactedAt: buildIstIso(twoDaysAgo, "15:30"),
-      completedAt: buildIstIso(twoDaysAgo, "16:00"),
-      createdAt: buildIstIso(fourDaysAgo, "10:00"),
-    },
-  ];
-
-  return {
-    workspace: {
-      clinicId,
-      clinicName,
-      timezone: "Asia/Kolkata",
-      role,
-      isOwner: role === "ADMINISTRATOR",
-    },
-    doctors,
-    patients,
-    bookings,
-    notes,
-    followUps,
-    invitations: [],
-    auditLog: [
-      {
-        id: "aud-1",
-        clinicId,
-        actorId: "system",
-        actorName: "Preview Sandbox",
-        action: "sandbox.initialized",
-        entityType: "clinic",
-        entityId: clinicId,
-        metadata: { seed: "demo" },
-        occurredAt: nowIso,
-      },
-    ],
-    automationRules: { ...DEFAULT_AUTOMATION_RULES },
-  };
-}
-
 export function buildEmptySandboxSnapshot(
   clinicName = "Saarthi Clinic",
   role: StaffRole = "ADMINISTRATOR",
@@ -519,6 +79,7 @@ export function buildEmptySandboxSnapshot(
       timezone: "Asia/Kolkata",
       role,
       isOwner: role === "ADMINISTRATOR",
+      isDoctor: false,
     },
     doctors: [],
     patients: [],
@@ -538,19 +99,17 @@ export type SandboxStorage = {
 };
 
 export function createSandboxRepository(options?: {
-  seed?: "demo" | "empty" | typeof buildDemoSandboxSnapshot;
+  /** Builds the example clinic. Without it the clinic starts empty. */
+  seed?: typeof buildEmptySandboxSnapshot;
   storage?: SandboxStorage;
   storageKey?: string;
   clinicName?: string;
   role?: StaffRole;
 }): ClinicRepository & {
   resetDemo(): ClinicSnapshot;
-  clearToEmpty(): ClinicSnapshot;
-  syncRole(role: StaffRole, clinicName?: string): void;
 } {
   const { storage, storageKey } = options ?? {};
-  const buildDemo =
-    typeof options?.seed === "function" ? options.seed : buildDemoSandboxSnapshot;
+  const buildDemo = options?.seed ?? buildEmptySandboxSnapshot;
   const clinicName = options?.clinicName ?? "Saarthi Clinic";
   const initialRole = options?.role ?? "ADMINISTRATOR";
   const idempotencyMap = new Map<string, string>();
@@ -569,6 +128,7 @@ export function createSandboxRepository(options?: {
                 clinicName,
                 role: initialRole,
                 isOwner: initialRole === "ADMINISTRATOR",
+                isDoctor: false,
               },
             };
           }
@@ -577,9 +137,7 @@ export function createSandboxRepository(options?: {
         // fall through to fresh seed
       }
     }
-    return options?.seed === "empty"
-      ? buildEmptySandboxSnapshot(clinicName, initialRole)
-      : buildDemo(clinicName, initialRole);
+    return buildDemo(clinicName, initialRole);
   }
 
   let state: ClinicSnapshot = loadInitial();
@@ -615,34 +173,22 @@ export function createSandboxRepository(options?: {
   }
 
   return {
-    mode: "sandbox",
+    async createClinic() {
+      return { ok: true, data: structuredClone(state.workspace) };
+    },
 
-    syncRole(role: StaffRole, nextClinicName?: string) {
-      state = {
-        ...state,
-        workspace: {
-          ...state.workspace,
-          role,
-          isOwner: role === "ADMINISTRATOR",
-          clinicName: nextClinicName ?? state.workspace.clinicName,
-        },
-      };
-      persist();
+    // The phone's demo has no clinic settings.
+    async renameClinic() {
+      return { ok: false, error: "The demo clinic can't be renamed." };
+    },
+
+    async setOwnerIsDoctor() {
+      return { ok: false, error: "In the demo, choose the Doctor role to sign notes." };
     },
 
     resetDemo() {
       idempotencyMap.clear();
       state = buildDemo(
-        state.workspace.clinicName,
-        state.workspace.role,
-      );
-      persist();
-      return structuredClone(state);
-    },
-
-    clearToEmpty() {
-      idempotencyMap.clear();
-      state = buildEmptySandboxSnapshot(
         state.workspace.clinicName,
         state.workspace.role,
       );
@@ -696,8 +242,7 @@ export function createSandboxRepository(options?: {
         confidence: input.confidence ?? 100,
         checkedIn: false,
         rejectionReason: null,
-        notificationStatus:
-          input.state === "CONFIRMED" ? "QUEUED_SANDBOX" : "NOT_SENT",
+        notificationStatus: "NOT_SENT",
         reviewedBy: input.state === "CONFIRMED" ? actor.id : null,
         reviewedAt: input.state === "CONFIRMED" ? now : null,
         createdAt: now,
@@ -760,7 +305,7 @@ export function createSandboxRepository(options?: {
         rejectionReason: null,
         reviewedBy: actor.id,
         reviewedAt: now,
-        notificationStatus: "QUEUED_SANDBOX",
+        notificationStatus: "NOT_SENT",
       };
       state = {
         ...state,
@@ -883,9 +428,7 @@ export function createSandboxRepository(options?: {
         state: next.approve ? "CONFIRMED" : existing.state,
         reviewedBy: next.approve ? actor.id : existing.reviewedBy,
         reviewedAt: next.approve ? now : existing.reviewedAt,
-        notificationStatus: next.approve
-          ? "QUEUED_SANDBOX"
-          : existing.notificationStatus,
+        notificationStatus: existing.notificationStatus,
       };
       state = {
         ...state,
@@ -1106,6 +649,8 @@ export function createSandboxRepository(options?: {
     async approveAndLockNote(input: SaveNoteInput, actor: ActorContext) {
       const validation = validateNoteForSign({
         role: actor.role,
+        isOwner: actor.isOwner,
+        isDoctor: actor.isDoctor,
         patientName: input.patientName,
         chiefComplaint: input.chiefComplaint,
         workingDiagnosis: input.workingDiagnosis,
@@ -1316,7 +861,7 @@ export function createSandboxRepository(options?: {
       rules: ClinicAutomationRules,
       actor: ActorContext,
     ) {
-      if (!canManageAutomationRules(actor.role)) {
+      if (!canManageAutomationRules(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1339,7 +884,7 @@ export function createSandboxRepository(options?: {
       input: { displayName: string; specialty: Specialty; shiftLabel: string },
       actor: ActorContext,
     ) {
-      if (!canManageDoctors(actor.role)) {
+      if (!canManageDoctors(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1371,7 +916,7 @@ export function createSandboxRepository(options?: {
       patch: { displayName?: string; specialty?: Specialty; shiftLabel?: string },
       actor: ActorContext,
     ) {
-      if (!canManageDoctors(actor.role)) {
+      if (!canManageDoctors(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1410,7 +955,7 @@ export function createSandboxRepository(options?: {
       status: DoctorStatus,
       actor: ActorContext,
     ) {
-      if (!canManageDoctors(actor.role)) {
+      if (!canManageDoctors(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1432,7 +977,7 @@ export function createSandboxRepository(options?: {
     },
 
     async archiveDoctor(doctorId: string, actor: ActorContext) {
-      if (!canManageDoctors(actor.role)) {
+      if (!canManageDoctors(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1463,7 +1008,7 @@ export function createSandboxRepository(options?: {
     },
 
     async inviteStaff(email: string, role: StaffRole, actor: ActorContext) {
-      if (!canInviteStaff(actor.role)) {
+      if (!canInviteStaff(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",
@@ -1504,7 +1049,7 @@ export function createSandboxRepository(options?: {
     },
 
     async revokeInvitation(invitationId: string, actor: ActorContext) {
-      if (!canInviteStaff(actor.role)) {
+      if (!canInviteStaff(actor.role, actor.isOwner)) {
         return {
           ok: false,
           code: "FORBIDDEN_ROLE",

@@ -9,10 +9,8 @@ import {
   useState,
 } from "react";
 import { useAuth } from "@/src/components/AuthGate";
-import {
-  createClerkSupabaseClient,
-  isSupabaseConfigured,
-} from "@/src/lib/supabase";
+import { ClinicNotOpened, ClinicSetup } from "@/src/components/ClinicSetup";
+import { createClerkSupabaseClient } from "@/src/lib/supabase";
 import type {
   ActionResult,
   AuditEntry,
@@ -31,7 +29,6 @@ import type {
   StaffRole,
 } from "@saarthi/core/types";
 import {
-  DEFAULT_AUTOMATION_RULES,
   type ActorContext,
   type ClinicRepository,
   type ClinicSnapshot,
@@ -41,14 +38,9 @@ import {
   type SaveNoteInput,
   type SignedNoteResult,
 } from "@saarthi/core/store/clinic-repository";
-import {
-  createSandboxRepository,
-  type SandboxStorage,
-} from "@saarthi/core/store/sandbox-repository";
 import { createSupabaseRepository } from "@saarthi/core/store/supabase-repository";
 
 type ClinicStoreContextValue = {
-  storageMode: "supabase" | "sandbox";
   loading: boolean;
   loadError: string | null;
   workspace: ClinicWorkspace;
@@ -101,6 +93,8 @@ type ClinicStoreContextValue = {
     taskId: string,
     newDueAt: string,
   ) => Promise<ActionResult<FollowUpTask>>;
+  renameClinic: (name: string) => Promise<ActionResult<string>>;
+  setOwnerIsDoctor: (isDoctor: boolean) => Promise<ActionResult<boolean>>;
   updateAutomationRules: (
     rules: ClinicAutomationRules,
   ) => Promise<ActionResult<ClinicAutomationRules>>;
@@ -125,9 +119,6 @@ type ClinicStoreContextValue = {
     role: StaffRole,
   ) => Promise<ActionResult<StaffInvitation>>;
   revokeInvitation: (invitationId: string) => Promise<ActionResult<{ id: string }>>;
-
-  resetSandboxData?: () => void;
-  clearSandboxToEmpty?: () => void;
 };
 
 const ClinicStoreContext = createContext<ClinicStoreContextValue | null>(null);
@@ -138,124 +129,98 @@ export function useClinicStore(): ClinicStoreContextValue {
   return ctx;
 }
 
-const SANDBOX_STORAGE_KEY = "saarthi.clinic.sandbox.v2";
-
-// Looked up on each call: there is no window while the server renders, and the
-// sandbox treats storage errors as "nothing saved".
-const browserStorage: SandboxStorage = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-};
-
+/** Opens the clinic, or shows the step before it. No screen appears until the database has said who this person is. */
 export function ClinicStoreProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { mode: authMode, user, getSupabaseToken } = useAuth();
-  const useLiveSupabase = authMode === "clerk" && isSupabaseConfigured;
-
-  const sandboxRepo = useMemo(
-    () =>
-      createSandboxRepository({
-        seed: "demo",
-        storage: browserStorage,
-        storageKey: SANDBOX_STORAGE_KEY,
-        clinicName: user.clinicName,
-        role: user.requestedRole,
-      }),
-    // Recreate only when user switches away from sandbox or changes clinic name
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [useLiveSupabase, user.clinicName],
-  );
-
-  useEffect(() => {
-    if (!useLiveSupabase) {
-      sandboxRepo.syncRole(user.requestedRole, user.clinicName);
-    }
-  }, [sandboxRepo, useLiveSupabase, user.clinicName, user.requestedRole]);
-
-  const repo: ClinicRepository = useMemo(() => {
-    if (useLiveSupabase) {
-      const client = createClerkSupabaseClient(getSupabaseToken);
-      if (client) {
-        return createSupabaseRepository(client, {
-          fullName: user.fullName,
-          email: user.email,
-          clinicName: user.clinicName,
-          requestedRole: user.requestedRole,
-        });
-      }
-    }
-    return sandboxRepo;
-  }, [
-    getSupabaseToken,
-    sandboxRepo,
-    useLiveSupabase,
-    user.clinicName,
-    user.email,
-    user.fullName,
-    user.requestedRole,
-  ]);
-
-  const [snapshot, setSnapshot] = useState<ClinicSnapshot>({
-    workspace: {
-      clinicId: "",
-      clinicName: user.clinicName,
-      timezone: "Asia/Kolkata",
-      role: user.requestedRole,
-      isOwner: user.requestedRole === "ADMINISTRATOR",
-    },
-    doctors: [],
-    patients: [],
-    bookings: [],
-    notes: [],
-    followUps: [],
-    invitations: [],
-    auditLog: [],
-    automationRules: { ...DEFAULT_AUTOMATION_RULES },
-  });
+  const { user, getSupabaseToken } = useAuth();
+  const [snapshot, setSnapshot] = useState<ClinicSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ code?: string; error: string } | null>(null);
+
+  const repo = useMemo(() => {
+    const client = createClerkSupabaseClient(getSupabaseToken);
+    return client && createSupabaseRepository(client, { fullName: user.fullName, email: user.email });
+  }, [getSupabaseToken, user.email, user.fullName]);
+
+  const load = useCallback(
+    async (isCurrent: () => boolean = () => true) => {
+      const result = repo ? await repo.loadAll() : { ok: false as const, error: "Login isn't set up yet." };
+      if (!isCurrent()) return;
+      if (result.ok) setSnapshot(result.data);
+      setProblem(result.ok ? null : result);
+      setLoading(false);
+    },
+    [repo],
+  );
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setLoadError(null);
-    const result = await repo.loadAll();
-    if (result.ok) {
-      setSnapshot(result.data);
-    } else {
-      setLoadError(result.error);
-    }
-    setLoading(false);
-  }, [repo]);
+    await load();
+  }, [load]);
 
   useEffect(() => {
     let active = true;
-    async function loadInitial() {
-      const result = await repo.loadAll();
-      if (!active) return;
-      if (result.ok) {
-        setSnapshot(result.data);
-        setLoadError(null);
-      } else {
-        setLoadError(result.error);
-      }
-      setLoading(false);
-    }
-    void loadInitial();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set only after the database answers
+    void load(() => active);
     return () => {
       active = false;
     };
-  }, [repo, user.requestedRole]);
+  }, [load]);
+
+  if (snapshot && repo) {
+    return (
+      <OpenClinic snapshot={snapshot} repo={repo} loading={loading} loadError={problem?.error ?? null}
+        refresh={refresh} onSnapshot={setSnapshot}>
+        {children}
+      </OpenClinic>
+    );
+  }
+  if (loading) {
+    return (
+      <main className="auth-loading" role="status">
+        <span className="auth-brand-mark"><i /></span>
+        <strong>Opening your clinic…</strong>
+      </main>
+    );
+  }
+  if (problem?.code === "CLINIC_SETUP_NEEDED" && repo) {
+    return (
+      <ClinicSetup
+        onCheckAgain={refresh}
+        onCreate={async (input) => {
+          const made = await repo.createClinic(input);
+          if (made.ok) await load();
+          return made;
+        }}
+      />
+    );
+  }
+  return <ClinicNotOpened error={problem?.error ?? ""} onRetry={refresh} />;
+}
+
+function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, children }: {
+  snapshot: ClinicSnapshot;
+  repo: ClinicRepository;
+  loading: boolean;
+  loadError: string | null;
+  refresh: () => Promise<void>;
+  onSnapshot: (next: ClinicSnapshot) => void;
+  children: React.ReactNode;
+}) {
+  const { user } = useAuth();
 
   const actor = useMemo<ActorContext>(
     () => ({
       id: user.id,
       name: user.fullName,
       role: snapshot.workspace.role,
+      isOwner: snapshot.workspace.isOwner,
+      isDoctor: snapshot.workspace.isDoctor,
     }),
-    [snapshot.workspace.role, user.fullName, user.id],
+    [snapshot.workspace.isDoctor, snapshot.workspace.isOwner, snapshot.workspace.role, user.fullName, user.id],
   );
 
   const runAndSync = useCallback(
@@ -263,16 +228,15 @@ export function ClinicStoreProvider({
       const res = await action();
       if (res.ok) {
         const reloaded = await repo.loadAll();
-        if (reloaded.ok) setSnapshot(reloaded.data);
+        if (reloaded.ok) onSnapshot(reloaded.data);
       }
       return res;
     },
-    [repo],
+    [onSnapshot, repo],
   );
 
   const value = useMemo<ClinicStoreContextValue>(
     () => ({
-      storageMode: repo.mode,
       loading,
       loadError,
       workspace: snapshot.workspace,
@@ -315,6 +279,8 @@ export function ClinicStoreProvider({
         runAndSync(() => repo.updateFollowUpStatus(id, state, actor, note)),
       snoozeFollowUp: (id, newDueAt) =>
         runAndSync(() => repo.snoozeFollowUp(id, newDueAt, actor)),
+      renameClinic: (name) => runAndSync(() => repo.renameClinic(name, actor)),
+      setOwnerIsDoctor: (isDoctor) => runAndSync(() => repo.setOwnerIsDoctor(isDoctor, actor)),
       updateAutomationRules: (rules) =>
         runAndSync(() => repo.updateAutomationRules(rules, actor)),
 
@@ -329,23 +295,8 @@ export function ClinicStoreProvider({
         runAndSync(() => repo.inviteStaff(email, role, actor)),
       revokeInvitation: (id) =>
         runAndSync(() => repo.revokeInvitation(id, actor)),
-
-      resetSandboxData:
-        repo.mode === "sandbox"
-          ? () => {
-              const next = sandboxRepo.resetDemo();
-              setSnapshot(next);
-            }
-          : undefined,
-      clearSandboxToEmpty:
-        repo.mode === "sandbox"
-          ? () => {
-              const next = sandboxRepo.clearToEmpty();
-              setSnapshot(next);
-            }
-          : undefined,
     }),
-    [actor, loadError, loading, refresh, repo, runAndSync, sandboxRepo, snapshot],
+    [actor, loadError, loading, refresh, repo, runAndSync, snapshot],
   );
 
   return (

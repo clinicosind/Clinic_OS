@@ -3,13 +3,11 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { isClerkPublishableKeyValid } from "@saarthi/core/clerk-keys";
-import { ALL_STAFF_ROLES } from "@saarthi/core/domain/permissions";
-import type { StaffRole } from "@saarthi/core/types";
 import { phoneStorage } from "./phone";
 import { parseSandboxUser, type AppUser } from "./session";
 
 const clerkKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ?? "";
-/** Without a Clerk key the app is a labelled Preview Sandbox, the same as the website. */
+/** Without a Clerk key the app is a labelled Preview Sandbox. */
 export const hasClerk = isClerkPublishableKeyValid(clerkKey);
 
 const SESSION_KEY = "saarthi.sandbox.session.v1";
@@ -48,17 +46,14 @@ function ClerkAuth({ children }: { children: ReactNode }) {
   const value = useMemo<Auth>(() => {
     let appUser: AppUser | null = null;
     if (isSignedIn && user) {
-      // Only a request: the database decides the real role from the clinic's membership list.
-      const asked = String(user.publicMetadata?.role ?? user.unsafeMetadata?.requestedRole ?? "");
       const email = user.primaryEmailAddress?.emailAddress ?? "";
       appUser = {
         id: user.id,
         fullName: user.fullName || user.firstName || email.split("@")[0] || "Clinic staff",
         email,
-        requestedRole: ALL_STAFF_ROLES.includes(asked as StaffRole)
-          ? (asked as StaffRole)
-          : "ADMINISTRATOR",
-        clinicName: String(user.unsafeMetadata?.clinicName ?? "Saarthi Clinic"),
+        // The fewest rights, shown only until the database answers with the real role and clinic.
+        requestedRole: "FOLLOWUP_STAFF",
+        clinicName: "",
       };
     }
     return {

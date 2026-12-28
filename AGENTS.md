@@ -39,7 +39,7 @@ One backend, two front ends. Read the `AGENTS.md` inside an app before changing 
 
 ## Commands
 - Install: `npm ci`
-- Run the website: `npm run dev`. Run the phone app: `npm run mobile`. Without keys both start in Preview Sandbox mode.
+- Run the website: `npm run dev`. Run the phone app: `npm run mobile`. Without keys the website's `/app` says login isn't set up yet, and the phone app opens its labelled demo.
 - Test: `npm test`
 - Lint and types: `npm run lint`, `npm run typecheck`
 - Tests, types, lint and build: `npm run check`

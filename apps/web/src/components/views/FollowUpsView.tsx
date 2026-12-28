@@ -13,7 +13,7 @@ import {
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
 import { canManageAutomationRules } from "@saarthi/core/domain/permissions";
-import { T } from "@/src/lib/i18n";
+import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type {
   FollowUpChannel,
@@ -29,6 +29,7 @@ import {
 type FilterBucket = "all" | "overdue" | "due_today" | "upcoming" | "contacted" | "completed";
 
 export function FollowUpsView() {
+  const { t } = useLanguage();
   const {
     actor,
     patients,
@@ -73,7 +74,7 @@ export function FollowUpsView() {
     [filter, followUps],
   );
 
-  const canEditRules = canManageAutomationRules(actor.role);
+  const canEditRules = canManageAutomationRules(actor.role, actor.isOwner);
 
   async function handleQueueOutreach(task: FollowUpTask) {
     setBusyId(task.id);
@@ -186,11 +187,11 @@ export function FollowUpsView() {
         </div>
         <div>
           <span>{stats.completionRatePct}%</span>
-          <p>Completion rate</p>
+          <p><T>Completion rate</T></p>
         </div>
         <div>
           <span>{stats.contacted}</span>
-          <p>Outreach logged</p>
+          <p><T>Outreach logged</T></p>
         </div>
       </section>
 
@@ -212,7 +213,7 @@ export function FollowUpsView() {
               className={filter === key ? "active" : ""}
               onClick={() => setFilter(key)}
             >
-              {label}
+              {t(label)}
               <span>{count}</span>
             </button>
           ))}
@@ -239,7 +240,7 @@ export function FollowUpsView() {
               setNewTaskOpen(true);
             }}
           >
-            + New follow-up
+            <T>+ New follow-up</T>
           </button>
         </div>
       </div>
@@ -251,14 +252,13 @@ export function FollowUpsView() {
             <h2><T>Patient follow-ups</T></h2>
           </div>
           <small style={{ color: "var(--muted)" }}>
-            WhatsApp/SMS auto-dispatch activates after provider setup; outreach is tracked here now.
+            <T>Saarthi sends no messages yet. Contact the patient yourself, then mark it here.</T>
           </small>
         </div>
 
         {shown.length === 0 ? (
           <div className="empty-state tall">
-            No follow-up tasks in this view. Sign a consultation note with a
-            follow-up date or click <strong>+ New follow-up</strong>.
+            <T>No follow-ups in this view. Sign a note with a follow-up date, or use + New follow-up.</T>
           </div>
         ) : (
           <div className="followup-table">
@@ -268,7 +268,7 @@ export function FollowUpsView() {
               <span><T>Owner</T></span>
               <span><T>Channel</T></span>
               <span><T>Status</T></span>
-              <span>Actions</span>
+              <span><T>Actions</T></span>
             </div>
             {shown.map((item) => {
               const bucket = classifyFollowUpBucket(item);
@@ -323,7 +323,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           onClick={() =>
                             setBookingPrefill({
                               patientId: item.patientId ?? undefined,
@@ -340,7 +340,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           disabled={busyId === item.id}
                           onClick={() => handleSnooze(item, 3)}
                         >
@@ -348,7 +348,7 @@ export function FollowUpsView() {
                         </button>
                         <button
                           type="button"
-                          className="sandbox-pill-btn"
+                          className="pill-button"
                           disabled={busyId === item.id}
                           onClick={() => handleMarkDone(item)}
                         >
@@ -383,7 +383,7 @@ export function FollowUpsView() {
           <form className="booking-modal-form" onSubmit={handleCreateTask}>
             <div className="patient-form-grid">
               <label className="wide">
-                <span>Patient</span>
+                <span><T>Patient</T></span>
                 <select
                   value={newPatientId}
                   onChange={(event) => setNewPatientId(event.target.value)}
@@ -419,15 +419,15 @@ export function FollowUpsView() {
                 />
               </label>
               <label>
-                <span>Priority</span>
+                <span><T>Priority</T></span>
                 <select
                   value={newPriority}
                   onChange={(event) =>
                     setNewPriority(event.target.value as FollowUpPriority)
                   }
                 >
-                  <option value="ROUTINE">Routine</option>
-                  <option value="PRIORITY">Priority</option>
+                  <option value="ROUTINE"><T>Routine</T></option>
+                  <option value="PRIORITY"><T>Priority</T></option>
                 </select>
               </label>
               <label>
@@ -468,7 +468,7 @@ export function FollowUpsView() {
                 className="secondary-button"
                 onClick={() => setNewTaskOpen(false)}
               >
-                Cancel
+                <T>Cancel</T>
               </button>
               <button
                 type="submit"

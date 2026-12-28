@@ -5,7 +5,7 @@ import test from "node:test";
 
 import { computeSnoozedDueDate } from "@saarthi/core/domain/followups";
 import { buildIstIso } from "@saarthi/core/domain/ist-time";
-import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
+import { openClinic } from "./helpers/clinic-db.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -32,8 +32,7 @@ test("snooze adds days relative to max(today, existing dueDate) so future tasks 
 });
 
 test("createFollowUp rejects empty or whitespace-only reasons instead of silently substituting fallback", async () => {
-  const repo = createSandboxRepository({ seed: "empty" });
-  const admin = { id: "u-admin", name: "Admin", role: "ADMINISTRATOR" as const };
+  const { owner: { repo, actor: admin } } = await openClinic();
 
   const res = await repo.createFollowUp(
     {
@@ -41,7 +40,7 @@ test("createFollowUp rejects empty or whitespace-only reasons instead of silentl
       doctorId: null,
       patientName: "Riya Sharma",
       patientPhone: "+919820104312",
-      doctorName: "Dr Meera Kapoor",
+      doctorName: "Dr John",
       reason: "   ",
       dueAt: buildIstIso("2026-12-29", "10:00"),
       priority: "ROUTINE",

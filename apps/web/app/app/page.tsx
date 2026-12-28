@@ -7,7 +7,6 @@ import {
   Modal,
   StatusPill,
   ToastProvider,
-  useToast,
 } from "@/src/components/ui/Primitives";
 import { ApprovalsView } from "@/src/components/views/ApprovalsView";
 import { ClinicCalendarView } from "@/src/components/views/ClinicCalendarView";
@@ -16,11 +15,10 @@ import { ConsultationsView } from "@/src/components/views/ConsultationsView";
 import { DoctorsView } from "@/src/components/views/DoctorsView";
 import { FollowUpsView } from "@/src/components/views/FollowUpsView";
 import { PatientsView } from "@/src/components/views/PatientsView";
-import { VoiceDeskView } from "@/src/components/views/VoiceDeskView";
+import { FirstSteps } from "@/src/components/views/FirstSteps";
 import { formatIstDayHeader, formatIstShortDate, formatIstTime } from "@saarthi/core/domain/ist-time";
 import { computeClinicMetrics, type ClinicAlert } from "@saarthi/core/domain/metrics";
 import {
-  ALL_STAFF_ROLES,
   canViewAuditLog,
   formatRoleLabel,
 } from "@saarthi/core/domain/permissions";
@@ -29,7 +27,7 @@ import {
   ClinicStoreProvider,
   useClinicStore,
 } from "@/src/lib/store/ClinicStoreProvider";
-import type { AppView, StaffRole } from "@saarthi/core/types";
+import type { AppView } from "@saarthi/core/types";
 
 const NAVIGATION: { label: AppView; icon: string }[] = [
   { label: "Command centre", icon: "⌂" },
@@ -39,7 +37,6 @@ const NAVIGATION: { label: AppView; icon: string }[] = [
   { label: "Patients", icon: "◎" },
   { label: "Follow-ups", icon: "↻" },
   { label: "Doctors", icon: "♙" },
-  { label: "Voice desk", icon: "◖" },
 ];
 
 const VIEW_HEADERS: Record<AppView, { title: string; subtitle: string }> = {
@@ -70,10 +67,6 @@ const VIEW_HEADERS: Record<AppView, { title: string; subtitle: string }> = {
   Doctors: {
     title: "Doctor management",
     subtitle: "Manage doctors, shifts, leave status, and administrator-only staff invitations.",
-  },
-  "Voice desk": {
-    title: "Voice desk",
-    subtitle: "Scripted bilingual receptionist simulator wired into the live booking approval queue.",
   },
 };
 
@@ -202,7 +195,7 @@ function TopHeader({
           <span>{initials}</span>
           <div>
             <strong>{displayName}</strong>
-            <small>{formatRoleLabel(workspace.role)} · Sign out</small>
+            <small>{t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))} · <T>Sign out</T></small>
           </div>
         </button>
       </div>
@@ -211,9 +204,7 @@ function TopHeader({
 }
 
 function ClinicApp() {
-  const { mode: authMode, switchSandboxRole } = useAuth();
   const {
-    storageMode,
     loading,
     loadError,
     workspace,
@@ -225,11 +216,8 @@ function ClinicApp() {
     followUps,
     auditLog,
     refresh,
-    resetSandboxData,
-    clearSandboxToEmpty,
   } = useClinicStore();
-  const { pushToast } = useToast();
-
+  const { t } = useLanguage();
   const [view, setView] = useState<AppView>("Command centre");
   const [consultContext, setConsultContext] = useState<{
     patientId: string | null;
@@ -308,7 +296,7 @@ function ClinicApp() {
             <div>
               <strong>{workspace.clinicName}</strong>
               <small>
-                {workspace.timezone} · {formatRoleLabel(workspace.role)}
+                {workspace.timezone} · {t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))}
               </small>
             </div>
             <b>⌄</b>
@@ -334,70 +322,7 @@ function ClinicApp() {
                   ×
                 </button>
               </div>
-              <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--muted)" }}>
-                Auth: <strong>{authMode === "clerk" ? "Clerk Live" : "Preview Sandbox"}</strong>{" "}
-                · DB: <strong>{storageMode === "supabase" ? "Supabase RLS" : "Browser Sandbox"}</strong>
-              </p>
-
-              {authMode === "sandbox" && switchSandboxRole && (
-                <div style={{ marginBottom: 12 }}>
-                  <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}>
-                    <span style={{ fontWeight: 700 }}>Test RBAC as role</span>
-                    <select
-                      aria-label="Switch sandbox role"
-                      value={workspace.role}
-                      onChange={(event) => {
-                        const nextRole = event.target.value as StaffRole;
-                        switchSandboxRole(nextRole);
-                        pushToast(`Switched sandbox role to ${formatRoleLabel(nextRole)}.`, "info");
-                      }}
-                      style={{
-                        padding: "7px 10px",
-                        borderRadius: 9,
-                        border: "1px solid var(--line)",
-                        background: "var(--panel)",
-                      }}
-                    >
-                      {ALL_STAFF_ROLES.map((r) => (
-                        <option key={r} value={r}>
-                          {formatRoleLabel(r)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              )}
-
-              {storageMode === "sandbox" && (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    style={{ fontSize: 12, padding: "6px 10px" }}
-                    onClick={() => {
-                      resetSandboxData?.();
-                      setSwitcherOpen(false);
-                      pushToast("Reset Preview Sandbox to sample clinic data.", "info");
-                    }}
-                  >
-                    Reset sample data
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    style={{ fontSize: 12, padding: "6px 10px" }}
-                    onClick={() => {
-                      clearSandboxToEmpty?.();
-                      setSwitcherOpen(false);
-                      pushToast("Cleared Sandbox to empty clinic state.", "info");
-                    }}
-                  >
-                    Test empty clinic
-                  </button>
-                </div>
-              )}
-
-              {canViewAuditLog(actor.role) && (
+              {canViewAuditLog(actor.role, actor.isOwner) && (
                 <button
                   type="button"
                   className="popover-item"
@@ -406,7 +331,7 @@ function ClinicApp() {
                     setAuditOpen(true);
                   }}
                 >
-                  <strong style={{ fontSize: 12 }}>View clinic audit log ({auditLog.length})</strong>
+                  <strong style={{ fontSize: 13 }}>View activity record ({auditLog.length})</strong>
                   <small style={{ color: "var(--muted)" }}>
                     Inspect recent approvals, clinical signatures & staff changes
                   </small>
@@ -457,20 +382,6 @@ function ClinicApp() {
           </a>
         </nav>
 
-        <div className="system-health">
-          <div>
-            <span className="pulse-dot" />
-            <strong>
-              {storageMode === "supabase" ? "Live database active" : "Sandbox ready"}
-            </strong>
-          </div>
-          <small>
-            {authMode === "clerk" ? "Clerk auth live" : "Clerk auth ready"}
-            <br />
-            WhatsApp/SMS staged
-          </small>
-        </div>
-
         <button
           type="button"
           className="help-button"
@@ -479,43 +390,15 @@ function ClinicApp() {
           <span>?</span>
           <div>
             <strong><T>Need help?</T></strong>
-            <small><T>Open implementation guide</T></small>
+            <small><T>Who can do what</T></small>
           </div>
         </button>
       </aside>
 
       <section className="main-content">
-        <div
-          className={`backend-ribbon sandbox-banner-bar ${storageMode === "supabase" ? "connected" : "setup-needed"}`}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span />
-            {storageMode === "supabase"
-              ? `Clerk + Supabase live · ${workspace.clinicName} (${formatRoleLabel(workspace.role)})`
-              : `Preview Sandbox Mode (${formatRoleLabel(workspace.role)}) · Browser storage only — connect Clerk + Supabase keys for live clinic persistence`}
-          </div>
-          {storageMode === "sandbox" && switchSandboxRole && (
-            <div className="sandbox-banner-actions">
-              {ALL_STAFF_ROLES.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className="sandbox-pill-btn"
-                  style={
-                    workspace.role === r
-                      ? { background: "var(--nav)", color: "#fff", borderColor: "var(--nav)" }
-                      : undefined
-                  }
-                  onClick={() => {
-                    switchSandboxRole(r);
-                    pushToast(`Active sandbox role: ${formatRoleLabel(r)}`, "info");
-                  }}
-                >
-                  {formatRoleLabel(r)}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="backend-ribbon">
+          <strong>{workspace.clinicName}</strong>
+          {t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))} · <T>Early version: use made-up patients only</T>
         </div>
 
         <TopHeader
@@ -537,6 +420,8 @@ function ClinicApp() {
             </button>
           </div>
         )}
+
+        <FirstSteps onOpen={openView} />
 
         {loading ? (
           <div className="panel empty-state tall" role="status">
@@ -579,9 +464,6 @@ function ClinicApp() {
             {view === "Follow-ups" && <FollowUpsView />}
             {view === "Doctors" && (
               <DoctorsView onOpenCalendar={() => openView("Clinic calendar")} />
-            )}
-            {view === "Voice desk" && (
-              <VoiceDeskView onDraftCreated={() => openView("Approvals")} />
             )}
           </ErrorBoundary>
         )}
@@ -660,10 +542,10 @@ function ClinicApp() {
               setHelpOpen(true);
             }}
           >
-            <strong>? Implementation & Setup Guide</strong>
-            <small style={{ color: "var(--muted)" }}>Clerk + Supabase linking & RBAC guide</small>
+            <strong>? Help</strong>
+            <small style={{ color: "var(--muted)" }}>What each person can do, and how to add staff</small>
           </button>
-          {canViewAuditLog(actor.role) && (
+          {canViewAuditLog(actor.role, actor.isOwner) && (
             <button
               type="button"
               className="popover-item"
@@ -673,37 +555,9 @@ function ClinicApp() {
                 setAuditOpen(true);
               }}
             >
-              <strong>Clinic Audit Log ({auditLog.length})</strong>
-              <small style={{ color: "var(--muted)" }}>Immutable activity trail</small>
+              <strong>Activity record ({auditLog.length})</strong>
+              <small style={{ color: "var(--muted)" }}>Who changed what, and when</small>
             </button>
-          )}
-          {storageMode === "sandbox" && (
-            <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="secondary-button"
-                style={{ fontSize: 12, padding: "7px 10px" }}
-                onClick={() => {
-                  resetSandboxData?.();
-                  setMobileMoreOpen(false);
-                  pushToast("Reset Preview Sandbox to sample clinic data.", "info");
-                }}
-              >
-                Reset sample data
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                style={{ fontSize: 12, padding: "7px 10px" }}
-                onClick={() => {
-                  clearSandboxToEmpty?.();
-                  setMobileMoreOpen(false);
-                  pushToast("Cleared Sandbox to empty clinic state.", "info");
-                }}
-              >
-                Test empty clinic
-              </button>
-            </div>
           )}
         </div>
       </Modal>
@@ -711,45 +565,36 @@ function ClinicApp() {
       <Modal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
-        eyebrow="IMPLEMENTATION & SETUP GUIDE"
-        title="Saarthi ClinicOS — Clerk + Supabase Readiness"
+        eyebrow="HELP"
+        title="Using Saarthi in your clinic"
         wide
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: 13 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: 14 }}>
           <div className="timeline-card">
-            <strong>1. Link Clerk Authentication</strong>
+            <strong>Start here</strong>
+            <p>Add a doctor in Doctors, then a patient in Patients, then make a booking.</p>
+          </div>
+          <div className="timeline-card">
+            <strong>Add your staff</strong>
             <p>
-              Create a Clerk application, enable Email/Password, Google OAuth, and Phone OTP,
-              then activate the <strong>Supabase integration</strong> in Clerk Dashboard and copy your
-              Clerk Domain.
+              In Doctors, enter their email address and choose what they do. Saarthi doesn&apos;t send
+              the invitation, so tell them to sign up with that same address.
             </p>
           </div>
           <div className="timeline-card">
-            <strong>2. Link Supabase Database & Hardened RLS</strong>
-            <p>
-              In Supabase Dashboard → Authentication → Third-Party Auth, add Clerk with your Clerk Domain.
-              Then apply the migrations listed in <code>supabase/README.md</code>, in order, in SQL Editor.
-            </p>
+            <strong>What each person can do</strong>
+            <p><strong>Doctor:</strong> signs visit notes and approves bookings.</p>
+            <p><strong>Administrator:</strong> adds staff, changes clinic rules and sees the activity record.</p>
+            <p><strong>Receptionist:</strong> handles bookings, approvals and doctors&apos; shifts.</p>
+            <p><strong>Follow-up staff:</strong> contacts patients and requests bookings.</p>
+            <p><strong>Owner</strong> (who created the clinic): everything an administrator can do. An owner who is a doctor can choose that in Doctors, and then sign notes too.</p>
           </div>
           <div className="timeline-card">
-            <strong>3. Add 4 Environment Variables in Vercel</strong>
-            <p>
-              <code>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</code>, <code>CLERK_SECRET_KEY</code>,{" "}
-              <code>NEXT_PUBLIC_SUPABASE_URL</code>, and{" "}
-              <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.
-            </p>
-          </div>
-          <div className="timeline-card">
-            <strong>Role-Based Access Control (RBAC)</strong>
-            <p>
-              <strong>Doctor:</strong> can sign & lock clinical notes.{" "}
-              <strong>Administrator:</strong> can invite/revoke staff, edit automation rules, and view audit logs.{" "}
-              <strong>Receptionist:</strong> can manage bookings, approvals, calendar, and doctor shifts.{" "}
-              <strong>Follow-up staff:</strong> manages follow-up tasks and patient outreach.
-            </p>
+            <strong>Messages to patients</strong>
+            <p>Saarthi doesn&apos;t send WhatsApp messages or SMS yet. Please call or write to patients yourself.</p>
           </div>
           <div className="detail-actions">
-            {canViewAuditLog(actor.role) && (
+            {canViewAuditLog(actor.role, actor.isOwner) && (
               <button
                 type="button"
                 className="secondary-button"
@@ -758,7 +603,7 @@ function ClinicApp() {
                   setAuditOpen(true);
                 }}
               >
-                Open Audit Log ({auditLog.length})
+                Open activity record ({auditLog.length})
               </button>
             )}
             <a
@@ -787,21 +632,21 @@ function ClinicApp() {
           setAuditOpen(false);
           setShowAllAudit(false);
         }}
-        eyebrow="IMMUTABLE AUDIT TRAIL"
-        title={`Clinic audit log (${auditLog.length})`}
+        eyebrow="ACTIVITY RECORD"
+        title={`Activity in your clinic (${auditLog.length})`}
         wide
       >
         {auditLog.length === 0 ? (
-          <div className="empty-state">No audit events recorded yet.</div>
+          <div className="empty-state">Nothing recorded yet.</div>
         ) : (
           <>
             {auditLog.length > 30 && !showAllAudit && (
-              <div className="sandbox-banner-bar" style={{ marginBottom: 10, fontSize: 12, color: "var(--muted)" }}>
+              <div className="split-bar" style={{ marginBottom: 10, fontSize: 13, color: "var(--muted)" }}>
                 <span>Showing latest 30 of {auditLog.length} events</span>
                 <button
                   type="button"
                   className="secondary-button"
-                  style={{ fontSize: 12, padding: "5px 10px" }}
+                  style={{ fontSize: 13, padding: "5px 10px" }}
                   onClick={() => setShowAllAudit(true)}
                 >
                   Show all ({auditLog.length})

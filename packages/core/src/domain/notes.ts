@@ -7,16 +7,18 @@ export type NoteValidationResult =
 
 export function validateNoteForSign(input: {
   role: StaffRole;
+  isOwner?: boolean;
+  isDoctor?: boolean;
   patientName: string;
   chiefComplaint: string;
   workingDiagnosis: string;
 }): NoteValidationResult {
-  if (!canSignClinicalNote(input.role)) {
+  if (!canSignClinicalNote(input)) {
     return {
       ok: false,
       code: "FORBIDDEN_ROLE",
       error:
-        "Only an authenticated Doctor can approve, sign, and lock a clinical note.",
+        "Only a doctor can sign a note.",
     };
   }
   if (!input.patientName.trim()) {
