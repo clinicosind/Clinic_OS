@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { computeClinicMetrics } from "../src/lib/domain/metrics.ts";
-import { buildIstIso } from "../src/lib/domain/ist-time.ts";
-import { buildDemoSandboxSnapshot, buildEmptySandboxSnapshot } from "../src/lib/store/sandbox-repository.ts";
+import { computeClinicMetrics } from "@saarthi/core/domain/metrics";
+import { buildIstIso } from "@saarthi/core/domain/ist-time";
+import { buildDemoSandboxSnapshot, buildEmptySandboxSnapshot } from "@saarthi/core/store/sandbox-repository";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -57,7 +57,7 @@ test("populated clinic computes real today counts, leave-reassignment alerts, an
 });
 
 test("app/app/page.tsx has zero hardcoded fake metrics or stale placeholder dates", () => {
-  const pageSrc = fs.readFileSync(path.join(root, "app", "app", "page.tsx"), "utf8");
+  const pageSrc = fs.readFileSync(path.join(root, "apps", "web", "app", "app", "page.tsx"), "utf8");
   assert.doesNotMatch(pageSrc, /THURSDAY,\s*24\s*JULY/i);
   assert.doesNotMatch(pageSrc, /₹18\.5k/);
   assert.doesNotMatch(pageSrc, /Allergic contact dermatitis/);

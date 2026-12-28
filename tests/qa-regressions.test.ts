@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { computeSnoozedDueDate } from "../src/lib/domain/followups.ts";
-import { buildIstIso } from "../src/lib/domain/ist-time.ts";
-import { createSandboxRepository } from "../src/lib/store/sandbox-repository.ts";
+import { computeSnoozedDueDate } from "@saarthi/core/domain/followups";
+import { buildIstIso } from "@saarthi/core/domain/ist-time";
+import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
 
 const root = path.resolve(import.meta.dirname, "..");
 

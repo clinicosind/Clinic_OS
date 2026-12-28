@@ -11,12 +11,12 @@ test("repository hygiene: zip archive and duplicate HTML are removed", () => {
     fs.existsSync(path.join(root, "index-69af40515d8c4d048b9259ad67185bd0.html")),
     false,
   );
-  assert.equal(fs.existsSync(path.join(root, "public", "policy-assistant.html")), true);
+  assert.equal(fs.existsSync(path.join(root, "apps", "web", "public", "policy-assistant.html")), true);
 });
 
 test("no hardcoded dead Supabase project URL remains in source code", () => {
   const supabaseFile = fs.readFileSync(
-    path.join(root, "src", "lib", "supabase.ts"),
+    path.join(root, "apps", "web", "src", "lib", "supabase.ts"),
     "utf8",
   );
   assert.doesNotMatch(supabaseFile, /lonrewrntcyuvnmyhunn\.supabase\.co/);

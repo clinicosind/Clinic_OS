@@ -9,8 +9,8 @@ import {
   canManageDoctors,
   canManageMemberships,
   canSignClinicalNote,
-} from "../src/lib/domain/permissions.ts";
-import { isClerkPublishableKeyValid } from "../src/lib/clerk-config.ts";
+} from "@saarthi/core/domain/permissions";
+import { isClerkPublishableKeyValid } from "@saarthi/core/clerk-keys";
 
 const root = path.resolve(import.meta.dirname, "..");
 
