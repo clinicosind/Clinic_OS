@@ -34,6 +34,7 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - Follow-ups and bookings showed the number saved with them, even after the patient's number changed. Both apps now show the patient's current number.
 - Editing a patient sent the whole form, so an old screen could undo a colleague's change, such as a new allergy. Only the changed fields are saved now.
 - The website removed a recorded allergy without asking.
+- Phone app: autocorrect could change a medicine, allergy or name while typing. It is off in every field.
 - A follow-up made by signing was marked for WhatsApp even when the patient had not agreed to it.
 - Every new clinic was named "Saarthi Clinic" without asking.
 - An invited administrator could give themselves the Doctor role by calling the database directly. Closed by the new migration.

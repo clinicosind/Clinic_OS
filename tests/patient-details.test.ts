@@ -95,3 +95,8 @@ test("a patient can't be given another patient's number, live or in the phone de
     assert.ok((await repo.updatePatient(second.data.id, { phoneE164: "9000000002" }, actor)).ok, "its own number is fine");
   }
 });
+
+test("the phone keyboard never autocorrects medicines, allergies or names", () => {
+  const ui = fs.readFileSync("apps/mobile/src/components/ui.tsx", "utf8");
+  assert.match(ui, /<TextInput[^>]*autoCorrect=\{false\}[^>]*\{\.\.\.input\}/);
+});
