@@ -6,6 +6,7 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Phone app: "Edit details" on a patient, for the name, number, allergies, age and the rest. It asks before removing a recorded allergy.
 - First login asks for the clinic's name and whether you are a doctor. A new clinic then shows what to do first: add a doctor, a patient, a booking. Administrators can rename the clinic.
 - An owner who is a doctor can sign notes, after marking themselves as one in Doctors. Needs the migration `202612280003_owner_doctor_signing.sql`.
 - A browser test of a clinic's first day (`npm run e2e`) and a manual checklist (`docs/END_TO_END_TEST.md`).
@@ -29,6 +30,11 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - The old repository got a notice that new code is in this one ([#16](https://github.com/anandabhi25/Clinic_OS/pull/16), released in [#17](https://github.com/anandabhi25/Clinic_OS/pull/17)).
 
 ### Fixed
+- A follow-up made by signing a note showed a long code instead of the patient's phone number. This also corrects follow-ups already saved.
+- Follow-ups and bookings showed the number saved with them, even after the patient's number changed. Both apps now show the patient's current number.
+- Editing a patient sent the whole form, so an old screen could undo a colleague's change, such as a new allergy. Only the changed fields are saved now.
+- The website removed a recorded allergy without asking.
+- A follow-up made by signing was marked for WhatsApp even when the patient had not agreed to it.
 - Every new clinic was named "Saarthi Clinic" without asking.
 - An invited administrator could give themselves the Doctor role by calling the database directly. Closed by the new migration.
 - The browser guessed a person's role, as administrator, until the database answered. No screen opens before the answer now.

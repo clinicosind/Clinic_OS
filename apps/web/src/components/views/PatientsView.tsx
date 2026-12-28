@@ -6,6 +6,7 @@ import {
   formatIstTime,
 } from "@saarthi/core/domain/ist-time";
 import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
+import { clearsAllergies, patientChanges, patientProblem } from "@saarthi/core/domain/patients";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Patient, Specialty } from "@saarthi/core/types";
@@ -39,7 +40,8 @@ export function PatientsView({
 
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [bookingPrefill, setBookingPrefill] = useState<NewBookingPrefill | null>(null);
-  const [editingProfile, setEditingProfile] = useState(false);
+  /** The record as it looked when editing began, so only this person's changes are saved. */
+  const [editing, setEditing] = useState<Patient | null>(null);
 
   // Debounce search (~250ms)
   useEffect(() => {
@@ -106,24 +108,41 @@ export function PatientsView({
 
   async function handleUpdateProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedPatient) return;
+    if (!selectedPatient || !editing) return;
     const form = new FormData(event.currentTarget);
-    setSubmitting(true);
-    const res = await updatePatient(selectedPatient.id, {
-      fullName: String(form.get("name") ?? selectedPatient.fullName),
-      phoneE164: String(form.get("phone") ?? selectedPatient.phoneE164),
-      allergies: String(form.get("allergies") ?? selectedPatient.allergies),
-      preferredLanguage: String(
-        form.get("language") ?? selectedPatient.preferredLanguage,
-      ) as Patient["preferredLanguage"],
+    const edited: Patient = {
+      ...editing,
+      fullName: String(form.get("name") ?? ""),
+      phoneE164: String(form.get("phone") ?? ""),
+      allergies: String(form.get("allergies") ?? ""),
+      preferredLanguage: String(form.get("language")) as Patient["preferredLanguage"],
       whatsappConsent: form.get("whatsappConsent") === "on",
-    });
+    };
+    const problem = patientProblem({ fullName: edited.fullName, phone: edited.phoneE164, age: "" });
+    if (problem) {
+      pushToast(problem, "error");
+      return;
+    }
+    const changes = patientChanges(editing, edited);
+    if (Object.keys(changes).length === 0) {
+      setEditing(null);
+      return;
+    }
+    if (
+      changes.allergies !== undefined &&
+      clearsAllergies(selectedPatient.allergies, changes.allergies) &&
+      !window.confirm(`Remove the recorded allergy (${selectedPatient.allergies})? No allergy warning will be shown.`)
+    ) {
+      return;
+    }
+    setSubmitting(true);
+    const res = await updatePatient(selectedPatient.id, changes);
     setSubmitting(false);
     if (!res.ok) {
       pushToast(res.error, "error");
       return;
     }
-    setEditingProfile(false);
+    setEditing(null);
     pushToast("Patient record updated.", "success");
   }
 
@@ -306,7 +325,7 @@ export function PatientsView({
                 type="button"
                 className="patient-open"
                 onClick={() => {
-                  setEditingProfile(false);
+                  setEditing(null);
                   setSelectedPatientId(patient.id);
                 }}
               >
@@ -345,7 +364,7 @@ export function PatientsView({
                 : `⚠ Allergies: ${selectedPatient.allergies}`}
             </div>
 
-            {editingProfile ? (
+            {editing ? (
               <form className="booking-modal-form" onSubmit={handleUpdateProfile}>
                 <div className="patient-form-grid">
                   <label>
@@ -382,7 +401,7 @@ export function PatientsView({
                   <button
                     type="button"
                     className="secondary-button"
-                    onClick={() => setEditingProfile(false)}
+                    onClick={() => setEditing(null)}
                   >
                     <T>Cancel</T>
                   </button>
@@ -451,7 +470,7 @@ export function PatientsView({
                   <button
                     type="button"
                     className="secondary-button"
-                    onClick={() => setEditingProfile(true)}
+                    onClick={() => setEditing(selectedPatient)}
                   >
                     Edit demographics
                   </button>

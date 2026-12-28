@@ -86,6 +86,7 @@ const dictionary: Record<string, string> = {
   "Other": "अन्य",
   "Prefer not to say": "बताना नहीं चाहते",
   "Mobile number": "मोबाइल नंबर",
+  "No number saved": "नंबर सेव नहीं है",
   "Preferred language": "पसंदीदा भाषा",
   "Primary specialty": "मुख्य विशेषज्ञता",
   "Known allergies": "ज्ञात एलर्जी",

@@ -1028,11 +1028,14 @@ export function createSupabaseRepository(
           .update({ state: "COMPLETED", updated_at: now })
           .eq("id", input.bookingId);
       }
+      let patient: { phone_e164?: string; whatsapp_consent?: boolean } | null = null;
       if (input.patientId) {
-        await client
+        ({ data: patient } = await client
           .from("patients")
           .update({ last_visit_at: now, updated_at: now })
-          .eq("id", input.patientId);
+          .eq("id", input.patientId)
+          .select("phone_e164, whatsapp_consent")
+          .maybeSingle());
       }
 
       let createdFollowUp: FollowUpTask | null = null;
@@ -1045,13 +1048,14 @@ export function createSupabaseRepository(
             patient_id: input.patientId,
             source_note_id: note.id,
             patient_name_snapshot: note.patientName,
+            patient_phone_snapshot: patient?.phone_e164 ?? "",
             doctor_name_snapshot: actor.name,
             reason:
               note.followUpReason || `Follow-up: ${note.workingDiagnosis}`,
             due_at: buildIstIso(input.followUpDate, "10:00"),
             state: "SCHEDULED",
             priority: note.followUpPriority,
-            channel: "WHATSAPP",
+            channel: patient?.whatsapp_consent ? "WHATSAPP" : "SMS",
             deduplication_key: `note:${note.id}`,
             created_by: actor.id,
           })
