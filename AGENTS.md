@@ -15,3 +15,49 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Saarthi ClinicOS: guide for AI agents
+
+Everything below is specific to this repo. The owner's shared agent rules live in a private repo (`kadeep47/agents-workflow`); read them if you have access (`gh api repos/kadeep47/agents-workflow/contents/AGENTS.md -H "Accept: application/vnd.github.raw"`). This file wins on conflicts.
+
+## What this is
+A bilingual (English and Hindi) clinic operations app for dermatology and orthopaedics clinics in India: bookings, approvals, calendar, consultations, patients, follow-ups and doctors. It also serves a standalone policy assistant. Staff approve every booking and doctors sign every note.
+
+**Stage:** MVP
+
+## Layout
+This is the layout today. A restructure into `apps/web`, `apps/mobile` and `packages/core` is in progress on another branch; update this section when it merges.
+
+- `app/`: Next.js pages and API routes (landing page at `/`, clinic app at `/app`)
+- `src/`: components, domain logic, data stores, integration adapters
+- `supabase/`: migrations and setup steps
+- `tests/`: tests run by `npm test`
+- `scripts/`: local checks
+- `docs/`: `decisions.md`, `prompts/`, product and design documents
+- `TODO.md`: open work
+
+## Commands
+- Install: `npm ci`
+- Run: `npm run dev` (without keys it starts in Preview Sandbox mode)
+- Test: `npm test`
+- Lint and types: `npm run lint`, `npm run typecheck`
+- Tests, types, lint and build: `npm run check`
+- All repo checks: `bash scripts/check-all.sh`
+- Push: `bash scripts/push.sh` (runs the checks first)
+
+## Services
+Clerk (sign-in), Supabase (database), Vercel (hosting). Setup: `supabase/README.md`. Variable names: `.env.example`. No MCP servers are part of this repo.
+
+## Repo rules
+1. `main` and `dev` always exist. Never delete them.
+2. Every change goes by PR into `dev`, then by PR from `dev` into `main`. Never commit or push directly to either, so each change can be reviewed and undone. An urgent production fix may PR into `main`, then `main` is merged back into `dev`.
+3. Branch names: `<type>/<YYYY-MM-DD>_<base>/<short-description>`, cut from `dev`. Conventional commits.
+4. Merge with merge commits, so history is kept. Delete merged feature branches.
+5. Tests first: write the failing test, then the change.
+6. Every change updates `CHANGELOG.md` and `docs/prompts/`, and `docs/decisions.md` when a decision was made.
+7. No GitHub Actions. Checks run locally.
+8. No secrets or personal details in git. This repo is public, prompt logs included.
+9. Say only what the app does. For example, do not say a message was sent when nothing is sent.
+
+## TODO
+Check `TODO.md` before starting work, and keep it current.
