@@ -1,0 +1,64 @@
+# Changelog
+
+Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `docs/decisions.md`.
+
+Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
+
+## 2026-12-28
+### Added
+- Phone app for clinic staff (`apps/mobile`, Expo, for Android and iPhone): today's appointments and check-in, booking approvals, new bookings from free times only, patients with allergy warnings, follow-ups, and consultation notes that a doctor signs and locks. Until Clerk and Supabase keys are added it opens as a labelled Preview Sandbox with example patients. It sends no WhatsApp or SMS and says so.
+- Public pages: how it works, features, pricing (no price set yet), roadmap, questions, about, contact, privacy policy and terms, all linked from a new footer. Also a "Page not found" page, `sitemap.xml` and `robots.txt`.
+- The waiting list form links to the privacy policy.
+- Project records: agent guide, changelog, decision log, prompt log and local check scripts.
+- Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
+
+### Changed
+- The code is split into `apps/web`, `apps/mobile` and `packages/core`, which holds the clinic rules both apps use. Website addresses are unchanged. Vercel needs Root Directory set to `apps/web`, and local website keys move to `apps/web/.env.local`.
+- React 19.2.6 to 19.3.0 on the website, to match the phone app.
+- The browser title no longer says "AI clinic operations", because no AI service is connected.
+- The clinic app moved from `/` to `/app` ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14)).
+- Next.js 16.2.6 to 16.5.3, for critical security alerts ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).
+- The app now says the patient was not messaged, instead of saying a reminder was queued ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).
+- The old repository got a notice that new code is in this one ([#16](https://github.com/anandabhi25/Clinic_OS/pull/16), released in [#17](https://github.com/anandabhi25/Clinic_OS/pull/17)).
+
+### Fixed
+Released to `main` in [#13](https://github.com/anandabhi25/Clinic_OS/pull/13). All from [#12](https://github.com/anandabhi25/Clinic_OS/pull/12).
+- A signed-in person could use someone else's staff invitation.
+- Moving a booking could double-book a doctor.
+- Follow-up staff could approve or reject bookings directly in the database.
+- A clinic with more than 250 bookings would stop seeing new ones.
+- Some allergy entries showed as "no known allergies".
+- A follow-up that failed to save after signing a note was hidden.
+
+## 2026-12-26
+Released to `main` in [#11](https://github.com/anandabhi25/Clinic_OS/pull/11).
+
+### Added
+- Clerk sign-in, a hardened Supabase migration with row level security, and Preview Sandbox mode without keys ([#4](https://github.com/anandabhi25/Clinic_OS/pull/4)).
+- Clash-checked calendar, approvals queue and a data store that keeps sample data apart from real data ([#5](https://github.com/anandabhi25/Clinic_OS/pull/5)).
+- Consultations, patient records, follow-ups and doctor actions ([#6](https://github.com/anandabhi25/Clinic_OS/pull/6)).
+- Live dashboard figures, alerts, audit log, help, mobile menu and a link to the policy assistant ([#7](https://github.com/anandabhi25/Clinic_OS/pull/7)).
+
+### Changed
+- The ClinicOS app was unpacked from a zip file into source; the policy assistant moved to `/policy-assistant.html` ([#3](https://github.com/anandabhi25/Clinic_OS/pull/3)).
+
+### Fixed
+- Calendar alignment and overlapping cards, form inputs and mobile alerts ([#8](https://github.com/anandabhi25/Clinic_OS/pull/8)).
+- Follow-ups layout on narrower screens and the alerts popover on phones ([#9](https://github.com/anandabhi25/Clinic_OS/pull/9)).
+- 12 bugs from break-testing; security and sign-in documents updated ([#10](https://github.com/anandabhi25/Clinic_OS/pull/10)).
+
+### Removed
+- The public zip file, a duplicate HTML file, unused starter code and a hardcoded Supabase address and key ([#3](https://github.com/anandabhi25/Clinic_OS/pull/3)).
+
+## 2026-12-23
+### Added
+- Client requirements, architecture plan, dashboard and integration documents, and a longer README ([commit 56b251b](https://github.com/anandabhi25/Clinic_OS/commit/56b251bfd227c624ac487750c92df50f8803f2d1)).
+
+## 2026-12-09
+### Added
+- Standalone policy and compliance assistant with synthetic sample data ([#1](https://github.com/anandabhi25/Clinic_OS/pull/1)).
+- A second copy of the same page under another file name ([#2](https://github.com/anandabhi25/Clinic_OS/pull/2)).
+
+## 2026-08-21
+### Added
+- Repository created, and the app uploaded as a zip file ([commit 7c183e7](https://github.com/anandabhi25/Clinic_OS/commit/7c183e77d51ff463de26d46fe95b190ce5c31726)).

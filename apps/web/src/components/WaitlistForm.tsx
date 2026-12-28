@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import styles from "@/app/landing.module.css";
 import { CONTACT_TIMES, parseWaitlistEntry, type WaitlistField } from "@saarthi/core/domain/waitlist";
@@ -86,7 +87,7 @@ export function WaitlistForm({ open }: { open: boolean }) {
         {problem && <p id="waitlist-problem" className={styles.problem} role="alert">{problem.error}</p>}
         <button type="submit">{status === "sending" ? "Saving…" : "Join the waiting list"}</button>
       </fieldset>
-      <small>We use these details only to contact you about Saarthi.</small>
+      <small>We use these details only to contact you about Saarthi. <Link href="/privacy">Privacy policy</Link></small>
     </form>
   );
 }
