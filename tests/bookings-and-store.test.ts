@@ -26,7 +26,7 @@ import type { Booking, Doctor, FollowUpTask } from "@saarthi/core/types";
 const sampleDoctor: Doctor = {
   id: "doc-1",
   clinicId: "clinic-1",
-  displayName: "Dr John",
+  displayName: "Dr Suresh",
   initials: "J",
   specialty: "DERMATOLOGY",
   shiftLabel: "10:00 AM – 2:00 PM",
@@ -38,7 +38,7 @@ const sampleDoctor: Doctor = {
 const leaveDoctor: Doctor = {
   ...sampleDoctor,
   id: "doc-leave",
-  displayName: "Dr Michael",
+  displayName: "Dr Rakesh",
   status: "ON_LEAVE",
 };
 
@@ -50,7 +50,7 @@ function makeBooking(overrides: Partial<Booking>): Booking {
     doctorId: "doc-1",
     patientName: "Asha Devi",
     patientPhone: "+919876543210",
-    doctorName: "Dr John",
+    doctorName: "Dr Suresh",
     specialty: "DERMATOLOGY",
     startsAt: buildIstIso("2026-12-26", "10:00"),
     endsAt: buildIstIso("2026-12-26", "10:20"),
@@ -293,7 +293,7 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
 
   // Add doctor & register patient
   const docRes = await owner.repo.addDoctor(
-    { displayName: "Dr John", specialty: "DERMATOLOGY", shiftLabel: "10:00 AM – 2:00 PM" },
+    { displayName: "Dr Suresh", specialty: "DERMATOLOGY", shiftLabel: "10:00 AM – 2:00 PM" },
     owner.actor,
   );
   assert.equal(docRes.ok, true);

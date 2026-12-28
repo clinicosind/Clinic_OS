@@ -17,7 +17,7 @@ export async function signUp(page: Page, email: string) {
   }
   // Which boxes appear depends on the Clerk settings.
   await page.locator("input[name=emailAddress]").fill(email);
-  for (const [name, value] of [["firstName", "John"], ["lastName", "Test"], ["password", `Aa1-${randomUUID()}`]]) {
+  for (const [name, value] of [["firstName", "Suresh"], ["lastName", "Test"], ["password", `Aa1-${randomUUID()}`]]) {
     const box = page.locator(`input[name=${name}]`);
     if (await box.isVisible()) await box.fill(value);
   }

@@ -6,6 +6,7 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Animations on the landing page: a doctor who waves and blinks, a running heartbeat line, a booking being approved, and a note being signed. They can be paused, and they stay still for people who ask their device for less motion. The login page has a stethoscope, and loading screens draw a heartbeat.
 - Phone app: "Edit details" on a patient, for the name, number, allergies, age and the rest. It asks before removing a recorded allergy.
 - First login asks for the clinic's name and whether you are a doctor. A new clinic then shows what to do first: add a doctor, a patient, a booking. Administrators can rename the clinic.
 - An owner who is a doctor can sign notes, after marking themselves as one in Doctors. Needs the migration `202612280003_owner_doctor_signing.sql`.
@@ -17,6 +18,8 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
 
 ### Changed
+- New colours on the public pages, login screens and phone app: navy, mint, cream and soft yellow, with violet buttons for logging in. They now match the clinic app.
+- Example doctors, patients and staff have Indian names.
 - New design for the landing page, public pages and login screens, led by a picture of a clinic day. Android says a test version is being tried; iPhone is planned.
 - Public pages now describe real accounts with data saved in Mumbai, and still ask people not to enter real patients.
 - The app uses plain words, no text smaller than 13px, and stronger contrast. The dashboard, statuses and main buttons are now in Hindi too.

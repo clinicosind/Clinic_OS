@@ -2,7 +2,7 @@
 
 import { SignIn, useAuth as useClerkAuth, useClerk, useSession, useUser } from "@clerk/nextjs";
 import { createContext, Fragment, useCallback, useContext, useMemo } from "react";
-import { accountsReady, LoginNotReady, SignInScreen } from "@/src/components/AuthScreen";
+import { accountsReady, HeartbeatLine, LoginNotReady, SignInScreen } from "@/src/components/AuthScreen";
 import { clerkJwtTemplateName } from "@/src/lib/clerk-config";
 
 /** Who is signed in. Their clinic and role come only from the database. */
@@ -50,7 +50,7 @@ function SignedInGate({ children }: { children: React.ReactNode }) {
   if (!isLoaded) {
     return (
       <main className="auth-loading" role="status">
-        <span className="auth-brand-mark"><i /></span>
+        <HeartbeatLine />
         <strong>Opening Saarthi…</strong>
       </main>
     );

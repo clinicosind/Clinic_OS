@@ -8,12 +8,12 @@ import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository"
 import { buildMobileDemo } from "../apps/mobile/src/lib/demo.ts";
 import { openClinic } from "./helpers/clinic-db.ts";
 
-const jake = {
-  fullName: "Jake Test", phoneE164: "9000000001", age: 34, sex: "Male", preferredLanguage: "Hindi" as const,
+const mahesh = {
+  fullName: "Mahesh Test", phoneE164: "9000000001", age: 34, sex: "Male", preferredLanguage: "Hindi" as const,
   primarySpecialty: "DERMATOLOGY" as const, allergies: "Penicillin", whatsappConsent: false,
 };
 const noteFor = (patientId: string) => ({
-  patientId, bookingId: null, patientName: "Jake Test", specialty: "DERMATOLOGY" as const,
+  patientId, bookingId: null, patientName: "Mahesh Test", specialty: "DERMATOLOGY" as const,
   chiefComplaint: "Itchy rash on both arms", workingDiagnosis: "Contact dermatitis", prescription: [],
   followUpDate: "2027-01-11", followUpReason: "Check the rash", followUpPriority: "ROUTINE" as const,
 });
@@ -21,7 +21,7 @@ const noteFor = (patientId: string) => ({
 test("a follow-up made by signing a note has the patient's number, and WhatsApp only with consent", async () => {
   const { staff: [reception, doctor] } = await openClinic("RECEPTIONIST", "DOCTOR");
   for (const [phoneE164, whatsappConsent, channel] of [["9000000001", false, "SMS"], ["9000000002", true, "WHATSAPP"]] as const) {
-    const saved = await reception.repo.registerPatient({ ...jake, phoneE164, whatsappConsent }, reception.actor);
+    const saved = await reception.repo.registerPatient({ ...mahesh, phoneE164, whatsappConsent }, reception.actor);
     assert.ok(saved.ok);
     const signed = await doctor.repo.approveAndLockNote(noteFor(saved.data.id), doctor.actor);
     assert.ok(signed.ok, signed.ok ? "" : signed.error);
@@ -45,7 +45,7 @@ test("no website screen shows a record's code where a number belongs", () => {
 
 test("saving an old copy of the form keeps an allergy a colleague added meanwhile", async () => {
   const { owner, staff: [reception, followUp] } = await openClinic("RECEPTIONIST", "FOLLOWUP_STAFF");
-  const saved = await reception.repo.registerPatient(jake, reception.actor);
+  const saved = await reception.repo.registerPatient(mahesh, reception.actor);
   assert.ok(saved.ok);
   const opened = saved.data;
   assert.ok((await owner.repo.updatePatient(opened.id, { allergies: "Penicillin, Ibuprofen" }, owner.actor)).ok);
@@ -75,7 +75,7 @@ test("removing a recorded allergy is noticed, so the app can ask first", () => {
 });
 
 test("a patient needs a name, a real mobile number and a sensible age", () => {
-  const ok = { fullName: "Jake", phone: "90000 00001", age: "" };
+  const ok = { fullName: "Mahesh", phone: "90000 00001", age: "" };
   assert.equal(patientProblem(ok), null);
   assert.match(patientProblem({ ...ok, fullName: " " })!, /name/);
   assert.match(patientProblem({ ...ok, phone: "12345" })!, /mobile number/);
@@ -86,10 +86,10 @@ test("a patient can't be given another patient's number, live or in the phone de
   const { owner } = await openClinic();
   const demo = createSandboxRepository({ seed: buildMobileDemo });
   for (const { repo, actor } of [owner, { repo: demo, actor: owner.actor }]) {
-    const first = await repo.registerPatient(jake, actor);
-    const second = await repo.registerPatient({ ...jake, fullName: "John Test", phoneE164: "9000000002" }, actor);
+    const first = await repo.registerPatient(mahesh, actor);
+    const second = await repo.registerPatient({ ...mahesh, fullName: "Suresh Test", phoneE164: "9000000002" }, actor);
     assert.ok(first.ok && second.ok);
-    const res = await repo.updatePatient(second.data.id, { phoneE164: jake.phoneE164 }, actor);
+    const res = await repo.updatePatient(second.data.id, { phoneE164: mahesh.phoneE164 }, actor);
     assert.equal(res.ok, false);
     assert.equal(res.ok ? "" : res.code, "DUPLICATE_PATIENT");
     assert.ok((await repo.updatePatient(second.data.id, { phoneE164: "9000000002" }, actor)).ok, "its own number is fine");

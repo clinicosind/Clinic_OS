@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useAuth } from "@/src/components/AuthGate";
+import { HeartbeatLine } from "@/src/components/AuthScreen";
 import { ClinicNotOpened, ClinicSetup } from "@/src/components/ClinicSetup";
 import { createClerkSupabaseClient } from "@/src/lib/supabase";
 import type {
@@ -181,7 +182,7 @@ export function ClinicStoreProvider({
   if (loading) {
     return (
       <main className="auth-loading" role="status">
-        <span className="auth-brand-mark"><i /></span>
+        <HeartbeatLine />
         <strong>Opening your clinic…</strong>
       </main>
     );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClinicDayPicture } from "@/src/components/ClinicDayPicture";
+import { DoctorScene } from "@/src/components/DoctorScene";
 import { SiteFrame } from "@/src/components/SiteFrame";
 import { WaitlistForm } from "@/src/components/WaitlistForm";
 import { ANDROID_APP_URL } from "@/src/lib/site-pages";
@@ -13,8 +14,8 @@ export default function LandingPage() {
   return (
     <SiteFrame>
       <section className={styles.hero}>
-        <h1>Run your clinic&apos;s day from one calendar</h1>
         <div>
+          <h1>Run your clinic&apos;s day from one calendar</h1>
           <p>
             Bookings, visit notes and follow-ups for skin and orthopaedics clinics in India.
             Your staff approve every booking, and doctors sign every note.
@@ -24,13 +25,14 @@ export default function LandingPage() {
             <Link className={styles.ghost} href="/app">Log in</Link>
           </div>
         </div>
+        <DoctorScene />
         <ClinicDayPicture />
       </section>
 
       <section className={styles.parts} aria-label="What Saarthi does">
         <article>
           <div className={styles.clash} aria-hidden="true">
-            <p><b>10:40 is taken</b>Dr Michael already has a visit then.</p>
+            <p><b>10:40 is taken</b>Dr Rakesh already has a visit then.</p>
             <p>Next free times</p>
             <div><span>11:00</span><span>11:40</span><span>12:00</span></div>
           </div>
@@ -41,16 +43,19 @@ export default function LandingPage() {
           <div className={styles.note} aria-hidden="true">
             <p><b>Contact dermatitis</b></p>
             <p>Itchy rash on both arms for three days. Started after a new soap.</p>
-            <p>Signed by Dr John, 10:18</p>
+            <svg className={styles.signature} viewBox="0 0 130 34">
+              <path pathLength="100" d="M6 24c8-20 16-22 14-10s-12 14-6 14 12-16 16-14-6 14 0 12 8-12 12-10-4 12 2 10 8-14 12-12-2 12 4 10 10-20 14-18-8 20-2 18 10-12 14-8 4 8 10 4h22" />
+            </svg>
+            <p>Signed by Dr Suresh, 10:18</p>
           </div>
           <h2>Notes the doctor signs</h2>
           <p>A note can be edited until the doctor signs it. After that it is locked, and nobody can change it.</p>
         </article>
         <article>
           <ul className={styles.tasks} aria-hidden="true">
-            <li data-late><b>Jake</b>Check the rash<i>2 days late</i></li>
-            <li><b>Michael</b>Knee review<i>Today</i></li>
-            <li><b>John</b>Remove stitches<i>Friday</i></li>
+            <li data-late><b>Dhanpal</b>Check the rash<i>2 days late</i></li>
+            <li><b>Ramesh</b>Knee review<i>Today</i></li>
+            <li><b>Mahesh</b>Remove stitches<i>Friday</i></li>
           </ul>
           <h2>Follow-ups that stay on the list</h2>
           <p>Set the next visit while signing the note. It stays on your team&apos;s list until someone marks it done.</p>
