@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildIstIso, addDaysToIstDate, getIstDateKey } from "../src/lib/domain/ist-time.ts";
-import { createSandboxRepository } from "../src/lib/store/sandbox-repository.ts";
+import { buildIstIso, addDaysToIstDate, getIstDateKey } from "@saarthi/core/domain/ist-time";
+import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
 
 test("patient registration validates phone, blocks duplicates, and persists profile updates", async () => {
   const repo = createSandboxRepository({ seed: "empty" });

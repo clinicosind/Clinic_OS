@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { FOOTER_LINKS, HEADER_LINKS, SITE_PAGES } from "../src/lib/site-pages.ts";
+import { FOOTER_LINKS, HEADER_LINKS, SITE_PAGES } from "../apps/web/src/lib/site-pages.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const textOf = (slug: string) => JSON.stringify(SITE_PAGES.find((p) => p.slug === slug));

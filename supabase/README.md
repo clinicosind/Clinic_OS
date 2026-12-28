@@ -26,7 +26,7 @@ No shared JWT secrets or custom password flows are required.
 
 ## 3. Set Environment Variables (Local & Vercel)
 
-Add these four variables to `.env.local` (for local development) and **Vercel -> Project Settings -> Environment Variables** (for Preview & Production):
+Add these four variables to `apps/web/.env.local` (for local development) and **Vercel -> Project Settings -> Environment Variables** (for Preview & Production):
 
 ```env
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
@@ -34,6 +34,8 @@ CLERK_SECRET_KEY=sk_...
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+The phone app uses the same project through three public variables, listed in `apps/mobile/.env.example`. In Clerk, also turn on **Native applications -> Native API**. Never give the phone app a secret key.
 
 ## Security Guarantees Enforced in SQL
 

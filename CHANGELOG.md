@@ -6,12 +6,15 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Phone app for clinic staff (`apps/mobile`, Expo, for Android and iPhone): today's appointments and check-in, booking approvals, new bookings from free times only, patients with allergy warnings, follow-ups, and consultation notes that a doctor signs and locks. Until Clerk and Supabase keys are added it opens as a labelled Preview Sandbox with example patients. It sends no WhatsApp or SMS and says so.
 - Public pages: how it works, features, pricing (no price set yet), roadmap, questions, about, contact, privacy policy and terms, all linked from a new footer. Also a "Page not found" page, `sitemap.xml` and `robots.txt`.
 - The waiting list form links to the privacy policy.
 - Project records: agent guide, changelog, decision log, prompt log and local check scripts.
 - Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
 
 ### Changed
+- The code is split into `apps/web`, `apps/mobile` and `packages/core`, which holds the clinic rules both apps use. Website addresses are unchanged. Vercel needs Root Directory set to `apps/web`, and local website keys move to `apps/web/.env.local`.
+- React 19.2.6 to 19.3.0 on the website, to match the phone app.
 - The browser title no longer says "AI clinic operations", because no AI service is connected.
 - The clinic app moved from `/` to `/app` ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14)).
 - Next.js 16.2.6 to 16.5.3, for critical security alerts ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).
@@ -19,6 +22,13 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - The old repository got a notice that new code is in this one ([#16](https://github.com/anandabhi25/Clinic_OS/pull/16), released in [#17](https://github.com/anandabhi25/Clinic_OS/pull/17)).
 
 ### Fixed
+Phone app, found in review before its first release:
+- Changing a booking's time reset its length to the clinic's default. It now keeps its length.
+- An app left open overnight kept showing yesterday's appointments.
+- A slow or failed first load looked like an empty clinic. It now shows a loading screen, or the error with "Try again".
+- Follow-ups made by signing a note had no "Call" button with live data.
+- "Call" could dial an example patient's made-up number. Calling is off in the Preview Sandbox.
+
 Released to `main` in [#13](https://github.com/anandabhi25/Clinic_OS/pull/13). All from [#12](https://github.com/anandabhi25/Clinic_OS/pull/12).
 - A signed-in person could use someone else's staff invitation.
 - Moving a booking could double-book a doctor.
