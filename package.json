@@ -25,6 +25,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@clerk/testing": "2.3.22",
     "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.66.1",

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS" "x.dtd">
+<!-- A made-up paper for tests only. Nothing in it is real. -->
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML" article-type="research-article">
+<front><journal-meta><journal-title-group><journal-title>Journal of Made-up Tests</journal-title></journal-title-group></journal-meta>
+<article-meta><title-group><article-title>MADE-UP TEST PAPER: test cream for a <italic>test</italic> rash</article-title></title-group>
+<contrib-group><contrib contrib-type="author"><name><surname>Example</surname><given-names>John</given-names></name><xref ref-type="aff">1</xref></contrib>
+<contrib contrib-type="author"><name><surname>Example</surname><given-names>Jake</given-names></name></contrib>
+<contrib contrib-type="editor"><name><surname>Else</surname><given-names>Someone</given-names></name></contrib></contrib-group>
+<pub-date pub-type="epub"><year>2026</year></pub-date>
+<permissions><license xlink:href="http://creativecommons.org/licenses/by/4.0/"><license-p>Made-up open access.</license-p></license></permissions>
+<abstract><p>The rash is common.<sup><xref ref-type="bibr" rid="r1">1</xref>,<xref ref-type="bibr" rid="r2">2</xref></sup> It affects 5.2%<sup><xref ref-type="bibr" rid="r1">12</xref></sup> of people [<xref ref-type="bibr" rid="r1">1</xref>].</p></abstract>
+<abstract abstract-type="graphical"><p>Skip this picture.</p></abstract></article-meta></front>
+<body><sec><title>Introduction</title><p>We grew 10<sup>6</sup> cells (p &lt; 0.05 &amp; n = 120).</p></sec>
+<sec><title>Methods</title><p>People used one of these:<list><list-item><p>Test cream 5 mg daily</p></list-item><list-item><p>Plain cream</p></list-item></list></p>
+<p>We used <inline-formula><mml:math><mml:msup><mml:mi>x</mml:mi><mml:mn>2</mml:mn></mml:msup></mml:math></inline-formula>.</p></sec>
+<sec><title>Results</title>
+<fig><label>Figure 1</label><caption><p>The made-up rash.</p></caption><graphic xlink:href="f1"/></fig>
+<table-wrap><label>Table 1</label><caption><p>Results</p></caption><table>
+<thead><tr><th rowspan="2">Group</th><th colspan="2">Improved</th></tr><tr><th>Week 4</th><th>Week 12</th></tr></thead>
+<tbody><tr><td>Test cream</td><td>30%</td><td>45%</td></tr><tr><td>Plain cream</td><td>10%</td><td>20%</td></tr></tbody></table></table-wrap></sec></body>
+<back><fn-group><fn fn-type="COI-statement"><p>This study was made up by the maker of the test cream.</p></fn></fn-group>
+<ref-list><ref id="r1"><mixed-citation>Someone Else. Another paper.</mixed-citation></ref></ref-list></back></article>

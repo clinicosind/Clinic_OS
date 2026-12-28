@@ -198,4 +198,5 @@ export type AppView =
   | "Consultations"
   | "Patients"
   | "Follow-ups"
-  | "Doctors";
+  | "Doctors"
+  | "Research papers";

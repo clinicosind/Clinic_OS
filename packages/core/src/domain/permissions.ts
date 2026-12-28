@@ -14,6 +14,20 @@ export function canSignClinicalNote(who: { role: StaffRole; isOwner?: boolean; i
   return who.role === "DOCTOR" || (who.isOwner === true && who.isDoctor === true);
 }
 
+/**
+ * Research papers are for doctors, but stay open to all clinic staff while the feature is built.
+ * The database decides (can_read_research); this only keeps the menu in step with it.
+ * To switch, follow supabase/later/research_doctors_only.sql.
+ */
+export const RESEARCH_DOCTORS_ONLY: boolean = false;
+
+export function canReadResearch(
+  who: { role: StaffRole; isOwner?: boolean; isDoctor?: boolean },
+  doctorsOnly = RESEARCH_DOCTORS_ONLY,
+): boolean {
+  return !doctorsOnly || canSignClinicalNote(who);
+}
+
 export function canDraftClinicalNote(role: StaffRole): boolean {
   return role === "DOCTOR" || role === "ADMINISTRATOR";
 }
