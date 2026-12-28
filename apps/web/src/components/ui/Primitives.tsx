@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/src/lib/i18n";
 import React, {
   createContext,
   useCallback,
@@ -17,7 +18,8 @@ export function StatusPill({
   children: React.ReactNode;
   tone?: "neutral" | "active" | "warning" | "danger" | "lavender";
 }) {
-  return <span className={`status-pill ${tone}`}>{children}</span>;
+  const { t } = useLanguage();
+  return <span className={`status-pill ${tone}`}>{typeof children === "string" ? t(children) : children}</span>;
 }
 
 export function DoctorAvatar({ doctor }: { doctor: Doctor }) {

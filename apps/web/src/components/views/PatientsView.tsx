@@ -147,8 +147,8 @@ export function PatientsView({
             }
           >
             <option value="ALL">All specialties ({patients.length})</option>
-            <option value="DERMATOLOGY">Dermatology</option>
-            <option value="ORTHOPAEDICS">Orthopaedics</option>
+            <option value="DERMATOLOGY"><T>Dermatology</T></option>
+            <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
           </select>
           <button
             type="button"
@@ -158,7 +158,7 @@ export function PatientsView({
               setShowRegisterForm(true);
             }}
           >
-            + Register patient
+            <T>+ Register patient</T>
           </button>
         </div>
       </div>
@@ -195,25 +195,25 @@ export function PatientsView({
             <label>
               <span><T>Sex</T></span>
               <select name="sex">
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-                <option value="Other">Other</option>
-                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Female"><T>Female</T></option>
+                <option value="Male"><T>Male</T></option>
+                <option value="Other"><T>Other</T></option>
+                <option value="Prefer not to say"><T>Prefer not to say</T></option>
               </select>
             </label>
             <label>
               <span><T>Preferred language</T></span>
               <select name="language">
-                <option value="Hindi">Hindi</option>
-                <option value="English">English</option>
+                <option value="Hindi"><T>Hindi</T></option>
+                <option value="English"><T>English</T></option>
                 <option value="Hinglish">Hinglish</option>
               </select>
             </label>
             <label>
               <span><T>Primary specialty</T></span>
               <select name="specialty">
-                <option value="DERMATOLOGY">Dermatology</option>
-                <option value="ORTHOPAEDICS">Orthopaedics</option>
+                <option value="DERMATOLOGY"><T>Dermatology</T></option>
+                <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
               </select>
             </label>
             <label className="wide">
@@ -222,7 +222,7 @@ export function PatientsView({
             </label>
             <label className="wide" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
               <input type="checkbox" name="whatsappConsent" style={{ width: 18, height: 18 }} />
-              <span>The patient agrees to get reminders on WhatsApp</span>
+              <span><T>The patient agrees to get reminders on WhatsApp</T></span>
             </label>
           </div>
 
@@ -349,23 +349,23 @@ export function PatientsView({
               <form className="booking-modal-form" onSubmit={handleUpdateProfile}>
                 <div className="patient-form-grid">
                   <label>
-                    <span>Full name</span>
+                    <span><T>Full name</T></span>
                     <input name="name" required defaultValue={selectedPatient.fullName} />
                   </label>
                   <label>
-                    <span>Mobile number</span>
+                    <span><T>Mobile number</T></span>
                     <input name="phone" required defaultValue={selectedPatient.phoneE164} />
                   </label>
                   <label>
-                    <span>Preferred language</span>
+                    <span><T>Preferred language</T></span>
                     <select name="language" defaultValue={selectedPatient.preferredLanguage}>
-                      <option value="Hindi">Hindi</option>
-                      <option value="English">English</option>
+                      <option value="Hindi"><T>Hindi</T></option>
+                      <option value="English"><T>English</T></option>
                       <option value="Hinglish">Hinglish</option>
                     </select>
                   </label>
                   <label>
-                    <span>Allergies</span>
+                    <span><T>Allergies</T></span>
                     <input name="allergies" defaultValue={selectedPatient.allergies} />
                   </label>
                   <label className="wide" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -384,7 +384,7 @@ export function PatientsView({
                     className="secondary-button"
                     onClick={() => setEditingProfile(false)}
                   >
-                    Cancel
+                    <T>Cancel</T>
                   </button>
                   <button type="submit" className="primary-button" disabled={submitting}>
                     Save changes
@@ -406,7 +406,7 @@ export function PatientsView({
                     </dd>
                   </div>
                   <div>
-                    <dt>Primary specialty</dt>
+                    <dt><T>Primary specialty</T></dt>
                     <dd>
                       {selectedPatient.primarySpecialty === "ORTHOPAEDICS"
                         ? "Orthopaedics"

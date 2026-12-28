@@ -9,7 +9,7 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { canSignClinicalNote, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
-import { T } from "@/src/lib/i18n";
+import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type {
   FollowUpPriority,
@@ -34,6 +34,7 @@ export function ConsultationsView({
   initialPatientId?: string | null;
   initialBookingId?: string | null;
 }) {
+  const { t } = useLanguage();
   const {
     actor,
     patients,
@@ -235,8 +236,8 @@ export function ConsultationsView({
         <article className="panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">ACTIVE PATIENT & ENCOUNTER</p>
-              <h2>Select patient</h2>
+              <p className="eyebrow"><T>CURRENT PATIENT</T></p>
+              <h2><T>Select patient</T></h2>
             </div>
             {selectedPatient && (
               <StatusPill tone={specialty === "DERMATOLOGY" ? "active" : "lavender"}>
@@ -248,12 +249,12 @@ export function ConsultationsView({
           {patients.length === 0 ? (
             <div className="empty-state">
               No patients registered yet. Register a patient in the{" "}
-              <strong>Patients</strong> screen first.
+              <strong><T>Patients</T></strong> screen first.
             </div>
           ) : (
             <div className="patient-form-grid">
               <label className="wide">
-                <span>Patient</span>
+                <span><T>Patient</T></span>
                 <select
                   aria-label="Select patient for consultation"
                   value={selectedPatientId}
@@ -269,7 +270,7 @@ export function ConsultationsView({
               </label>
 
               <label className="wide">
-                <span>Linked appointment (optional)</span>
+                <span><T>Linked appointment (optional)</T></span>
                 <select
                   aria-label="Linked appointment"
                   value={selectedBookingId}
@@ -310,7 +311,7 @@ export function ConsultationsView({
         <article className="panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">SAVED DRAFTS & SIGNED NOTES</p>
+              <p className="eyebrow"><T>SAVED DRAFTS & SIGNED NOTES</T></p>
               <h2>{selectedPatient ? `${selectedPatient.fullName}'s notes` : "Patient history"}</h2>
             </div>
             <span className="count-badge">{patientNotes.length}</span>
@@ -343,7 +344,7 @@ export function ConsultationsView({
           <p className="eyebrow">SIGNED & LOCKED NOTES ({lockedNotes.length})</p>
           {lockedNotes.length === 0 ? (
             <div className="empty-state">
-              No signed consultation notes for this patient yet.
+              <T>No signed consultation notes for this patient yet.</T>
             </div>
           ) : (
             <div className="timeline-list">
@@ -351,7 +352,7 @@ export function ConsultationsView({
                 <div className="timeline-card" key={item.id}>
                   <div className="timeline-card-head">
                     <strong>{item.workingDiagnosis}</strong>
-                    <StatusPill tone="active">Signed</StatusPill>
+                    <StatusPill tone="active"><T>Signed</T></StatusPill>
                   </div>
                   <p>{item.chiefComplaint}</p>
                   {item.prescription.length > 0 && (
@@ -385,12 +386,12 @@ export function ConsultationsView({
         <div className="panel-heading">
           <div>
             <p className="eyebrow">
-              {activeDraftId ? "EDITING A SAVED DRAFT" : "NEW CLINICAL NOTE"}
+              {activeDraftId ? t("EDITING A SAVED DRAFT") : t("NEW CLINICAL NOTE")}
             </p>
             <h2><T>Visit summary</T></h2>
           </div>
           <StatusPill tone={canSign ? "warning" : "neutral"}>
-            {canSign ? "Doctor signature ready" : `Draft only (${formatRoleLabel(actor.role)})`}
+            {canSign ? "You can sign notes" : `Draft only (${formatRoleLabel(actor.role)})`}
           </StatusPill>
         </div>
 
@@ -400,8 +401,8 @@ export function ConsultationsView({
             value={specialty}
             onChange={(event) => setSpecialty(event.target.value as Specialty)}
           >
-            <option value="DERMATOLOGY">Dermatology</option>
-            <option value="ORTHOPAEDICS">Orthopaedics</option>
+            <option value="DERMATOLOGY"><T>Dermatology</T></option>
+            <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
           </select>
         </label>
 
@@ -426,13 +427,13 @@ export function ConsultationsView({
 
         <div>
           <div className="panel-heading" style={{ marginBottom: 8 }}>
-            <span style={{ fontWeight: 700, fontSize: 13 }}>Prescription</span>
+            <span style={{ fontWeight: 700, fontSize: 13 }}><T>Prescription</T></span>
             <button
               type="button"
               className="secondary-button"
               onClick={() => setPrescription((cur) => [...cur, makeRxItem()])}
             >
-              + Add medicine
+              <T>+ Add medicine</T>
             </button>
           </div>
           <div className="rx-editor">
@@ -501,7 +502,7 @@ export function ConsultationsView({
 
         <div className="note-fields">
           <label>
-            <span>Follow-up date (auto-creates task on sign)</span>
+            <span><T>Follow-up date</T></span>
             <input
               type="date"
               value={followUpDate}
@@ -509,21 +510,21 @@ export function ConsultationsView({
             />
           </label>
           <label>
-            <span>Follow-up priority</span>
+            <span><T>Follow-up priority</T></span>
             <select
               value={followUpPriority}
               onChange={(event) =>
                 setFollowUpPriority(event.target.value as FollowUpPriority)
               }
             >
-              <option value="ROUTINE">Routine</option>
-              <option value="PRIORITY">Priority</option>
+              <option value="ROUTINE"><T>Routine</T></option>
+              <option value="PRIORITY"><T>Priority</T></option>
             </select>
           </label>
         </div>
 
         <div className="slot-suggestions" style={{ marginTop: -4 }}>
-          <span>Quick follow-up:</span>
+          <span><T>Quick follow-up:</T></span>
           {[7, 14, 30].map((days) => (
             <button
               key={days}
@@ -541,12 +542,12 @@ export function ConsultationsView({
             className="slot-chip"
             onClick={() => setFollowUpDate("")}
           >
-            None
+            <T>None</T>
           </button>
         </div>
 
         <label>
-          <span>Follow-up care reason</span>
+          <span><T>Follow-up care reason</T></span>
           <input
             value={followUpReason}
             onChange={(event) => setFollowUpReason(event.target.value)}
@@ -560,7 +561,7 @@ export function ConsultationsView({
             <strong><T>Clinical safety checkpoint</T></strong>
             <br />
             {canSign
-              ? "Signing locks this note for good. If a follow-up date is set, it also creates the follow-up."
+              ? t("Signing locks this note for good. If a follow-up date is set, it also creates the follow-up.")
               : `Only doctors can sign notes. You are signed in as ${formatRoleLabel(actor.role)}, so you can save a draft of your own.${actor.isOwner ? " If you are a doctor, say so in Doctors, under Your clinic." : ""}`}
           </p>
         </div>
@@ -578,7 +579,7 @@ export function ConsultationsView({
             disabled={busyMode !== "idle" || !selectedPatient}
             onClick={handleSaveDraft}
           >
-            {busyMode === "draft" ? "Saving draft…" : "Save draft"}
+            {busyMode === "draft" ? t("Saving draft…") : t("Save draft")}
           </button>
           <button
             type="button"
@@ -587,8 +588,8 @@ export function ConsultationsView({
             onClick={handleSignAndLock}
           >
             {busyMode === "sign"
-              ? "Signing & locking…"
-              : "Approve, sign & schedule follow-up"}
+              ? t("Signing & locking…")
+              : t("Approve, sign & schedule follow-up")}
           </button>
         </div>
       </article>

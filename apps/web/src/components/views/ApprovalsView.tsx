@@ -13,7 +13,7 @@ import {
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
 import { canApproveBookings, formatRoleLabel } from "@saarthi/core/domain/permissions";
-import { T } from "@/src/lib/i18n";
+import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Booking } from "@saarthi/core/types";
 import { Modal, StatusPill, useToast } from "@/src/components/ui/Primitives";
@@ -41,6 +41,7 @@ export function ApprovalsView({
 }: {
   onOpenCalendar: () => void;
 }) {
+  const { t } = useLanguage();
   const {
     actor,
     doctors,
@@ -123,7 +124,7 @@ export function ApprovalsView({
               className={filter === tab ? "active" : ""}
               onClick={() => setFilter(tab)}
             >
-              {tab}
+              {t(tab)}
               <span>
                 {tab === "All"
                   ? bookings.length
@@ -134,14 +135,14 @@ export function ApprovalsView({
         </div>
         <div className="approvals-bar-actions">
           <button type="button" className="secondary-button" onClick={onOpenCalendar}>
-            View calendar
+            <T>View calendar</T>
           </button>
           <button
             type="button"
             className="primary-button"
             onClick={() => setNewHoldOpen(true)}
           >
-            + New hold request
+            <T>+ New hold request</T>
           </button>
         </div>
       </div>
@@ -201,13 +202,13 @@ export function ApprovalsView({
                     </StatusPill>
                     {bucket === "Approved" && booking.notificationStatus === "NOT_SENT" && (
                       <StatusPill tone="lavender">
-                        Please tell the patient: Saarthi sends no messages
+                        <T>Please tell the patient: Saarthi sends no messages</T>
                       </StatusPill>
                     )}
                   </div>
                   <p>
                     {booking.patientPhone || "Phone on file"} · {booking.language} ·{" "}
-                    {booking.visitType}
+                    {t(booking.visitType)}
                   </p>
                   <blockquote>“{booking.intent || "Clinic consultation"}”</blockquote>
                   {!slotCheck.ok && (
@@ -228,7 +229,7 @@ export function ApprovalsView({
                 <strong>{formatRelativeDayLabel(booking.startsAt)}</strong>
                 <span>{booking.doctorName}</span>
                 <small>
-                  {booking.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology"} ·{" "}
+                  {t(booking.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")} ·{" "}
                   {booking.visitType}
                 </small>
               </div>
@@ -254,7 +255,7 @@ export function ApprovalsView({
                           className="secondary-button"
                           onClick={() => setRejectingId(null)}
                         >
-                          Cancel
+                          <T>Cancel</T>
                         </button>
                         <button
                           type="button"
@@ -262,7 +263,7 @@ export function ApprovalsView({
                           disabled={busyId === booking.id}
                           onClick={() => handleRejectConfirm(booking)}
                         >
-                          Confirm reject
+                          <T>Confirm reject</T>
                         </button>
                       </div>
                     </div>
@@ -286,7 +287,7 @@ export function ApprovalsView({
                           disabled={!canAct || busyId === booking.id}
                           onClick={() => setRescheduleBookingItem(booking)}
                         >
-                          Reschedule & approve
+                          <T>Reschedule & approve</T>
                         </button>
                       ) : (
                         <button
@@ -295,7 +296,7 @@ export function ApprovalsView({
                           disabled={!canAct || busyId === booking.id}
                           onClick={() => handleApprove(booking)}
                         >
-                          {busyId === booking.id ? "Saving…" : "Approve & confirm"}
+                          {busyId === booking.id ? t("Saving…") : t("Approve & confirm")}
                         </button>
                       )}
                     </>
@@ -310,7 +311,7 @@ export function ApprovalsView({
                     <T>Return to review</T>
                   </button>
                 ) : (
-                  <span className="completed-tag">Visit completed</span>
+                  <span className="completed-tag"><T>Visit completed</T></span>
                 )}
               </div>
             </article>
@@ -422,7 +423,7 @@ function RescheduleAndApproveModal({
     >
       <div className="patient-form-grid">
         <label className="wide">
-          <span>Doctor</span>
+          <span><T>Doctor</T></span>
           <select
             value={doctorId}
             onChange={(event) => setDoctorId(event.target.value)}
@@ -480,7 +481,7 @@ function RescheduleAndApproveModal({
 
       <div className="editor-actions">
         <button type="button" className="secondary-button" onClick={onClose}>
-          Cancel
+          <T>Cancel</T>
         </button>
         <button
           type="button"

@@ -15,8 +15,8 @@ import {
   getIstDateKey,
   getIstMinutesSinceMidnight,
 } from "@saarthi/core/domain/ist-time";
+import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
-import { T } from "@/src/lib/i18n";
 import type { Booking, Specialty } from "@saarthi/core/types";
 import {
   DoctorAvatar,
@@ -51,6 +51,7 @@ export function ClinicCalendarView({
   const todayKey = getIstDateKey();
   const tomorrowKey = addDaysToIstDate(todayKey, 1);
 
+  const { t } = useLanguage();
   const [rangeMode, setRangeMode] = useState<"Today" | "Tomorrow" | "Week">("Today");
   const [specialtyFilter, setSpecialtyFilter] = useState<"ALL" | Specialty>("ALL");
   const [newBookingPrefill, setNewBookingPrefill] = useState<NewBookingPrefill | null>(null);
@@ -222,7 +223,7 @@ export function ClinicCalendarView({
                 className={rangeMode === item ? "selected" : ""}
                 onClick={() => setRangeMode(item)}
               >
-                {item}
+                {t(item)}
               </button>
             ))}
           </div>
@@ -236,13 +237,13 @@ export function ClinicCalendarView({
               }
             >
               <option value="ALL">All specialties</option>
-              <option value="DERMATOLOGY">Dermatology</option>
-              <option value="ORTHOPAEDICS">Orthopaedics</option>
+              <option value="DERMATOLOGY"><T>Dermatology</T></option>
+              <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
             </select>
             <div className="calendar-legend">
-              <span><i className="derm" /> Dermatology</span>
-              <span><i className="ortho" /> Orthopaedics</span>
-              <span><i className="hold" /> AI hold</span>
+              <span><i className="derm" /> <T>Dermatology</T></span>
+              <span><i className="ortho" /> <T>Orthopaedics</T></span>
+              <span><i className="hold" /> <T>Waiting</T></span>
             </div>
           </div>
 
@@ -256,7 +257,7 @@ export function ClinicCalendarView({
               })
             }
           >
-            + New appointment
+            <T>+ New appointment</T>
           </button>
         </div>
 
@@ -388,7 +389,7 @@ export function ClinicCalendarView({
                     <span>
                       <strong>{doctor.displayName.replace(/^Dr\s+/, "")}</strong>
                       <small>
-                        {doctor.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology"}
+                        {t(doctor.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")}
                         {doctor.status === "RUNNING_LATE" ? " · Late" : ""}
                       </small>
                     </span>
@@ -421,7 +422,7 @@ export function ClinicCalendarView({
                           <small>
                             {formatIstTime(item.startsAt)} · {item.visitType}
                             {item.state === "REVIEW_REQUESTED"
-                              ? " · Hold"
+                              ? " · Waiting"
                               : needsReassign
                                 ? " · Needs reassign"
                                 : ""}
@@ -465,7 +466,7 @@ export function ClinicCalendarView({
               >
                 {activeBooking.state.replaceAll("_", " ")}
               </StatusPill>
-              {activeBooking.checkedIn && <StatusPill tone="active">Checked in</StatusPill>}
+              {activeBooking.checkedIn && <StatusPill tone="active"><T>Checked in</T></StatusPill>}
               {doctors.find((d) => d.id === activeBooking.doctorId)?.status === "ON_LEAVE" && (
                 <StatusPill tone="danger">Doctor on leave — reassign</StatusPill>
               )}
@@ -480,7 +481,7 @@ export function ClinicCalendarView({
                 </dd>
               </div>
               <div>
-                <dt>Doctor</dt>
+                <dt><T>Doctor</T></dt>
                 <dd>{activeBooking.doctorName}</dd>
               </div>
               <div>
@@ -504,7 +505,7 @@ export function ClinicCalendarView({
                 <p className="eyebrow">RESCHEDULE OR REASSIGN DOCTOR</p>
                 <div className="patient-form-grid">
                   <label>
-                    <span>Doctor</span>
+                    <span><T>Doctor</T></span>
                     <select
                       value={rescheduleDoctorId}
                       onChange={(event) => setRescheduleDoctorId(event.target.value)}
@@ -602,7 +603,7 @@ export function ClinicCalendarView({
                       }
                     }}
                   >
-                    Approve & confirm
+                    <T>Approve & confirm</T>
                   </button>
                 )}
 

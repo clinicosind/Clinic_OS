@@ -9,7 +9,7 @@ One backend, two front ends:
 | Folder | What it is |
 |---|---|
 | `supabase/` | The backend: database tables and the rules that protect them, used by both apps |
-| `packages/core/` | Shared TypeScript: types, clinic rules, validation, and the sandbox and Supabase storage |
+| `packages/core/` | Shared TypeScript: types, clinic rules, validation, and the Supabase storage (plus the phone app's demo storage) |
 | `apps/web/` | The website (Next.js) |
 | `apps/mobile/` | The Android and iPhone app (Expo) |
 | `tests/` | Tests for all of the above |
@@ -52,8 +52,9 @@ npm run dev
 
 Open `http://localhost:3000` for the landing page, `/app` for the clinic workspace (and `/policy-assistant.html` for the standalone policy handbook assistant).
 
-- **Without keys configured:** the app boots cleanly in an explicit **Preview Sandbox Mode** so you can inspect and test all workflows without mixing fake data into a real database.
-- **With Clerk + Supabase keys configured:** real Clerk authentication and Supabase RLS-protected persistence activate automatically. See `supabase/README.md` for one-time setup.
+- **Without keys:** the public pages work, and `/app` says login isn't set up yet.
+- **With Clerk and Supabase keys:** people sign up, name their clinic and save data. See `supabase/README.md` for the setup.
+- Accounts are for testing. Please don't enter real patients yet.
 
 ## Phone app
 
@@ -76,6 +77,8 @@ EAS builds don't read `.env.local`. When the Clerk and Supabase **public** keys 
 ```bash
 npm run check   # typecheck + lint + tests + production build
 ```
+
+To walk through a clinic's first day in a real browser, see [docs/END_TO_END_TEST.md](./docs/END_TO_END_TEST.md).
 
 Individual commands:
 

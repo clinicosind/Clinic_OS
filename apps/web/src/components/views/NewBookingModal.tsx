@@ -15,6 +15,7 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { bookingTimeWarning, nextFreeSlot, parseShift } from "@saarthi/core/domain/shifts";
 import { canApproveBookings } from "@saarthi/core/domain/permissions";
+import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Doctor, VisitType } from "@saarthi/core/types";
 import { Modal, useToast } from "@/src/components/ui/Primitives";
@@ -234,13 +235,13 @@ export function NewBookingModal({
     >
       {doctors.length === 0 ? (
         <div className="empty-state">
-          Add at least one doctor in <strong>Doctors</strong> before scheduling appointments.
+          Add at least one doctor in <strong><T>Doctors</T></strong> before scheduling appointments.
         </div>
       ) : (
         <form className="booking-modal-form" onSubmit={handleSubmit}>
           <div className="patient-form-grid">
             <label className="wide">
-              <span>Patient</span>
+              <span><T>Patient</T></span>
               <select
                 value={selectedPatientId}
                 onChange={(event) => {
@@ -271,7 +272,7 @@ export function NewBookingModal({
                   />
                 </label>
                 <label>
-                  <span>Mobile number</span>
+                  <span><T>Mobile number</T></span>
                   <input
                     required
                     type="tel"
@@ -284,7 +285,7 @@ export function NewBookingModal({
             )}
 
             <label>
-              <span>Doctor</span>
+              <span><T>Doctor</T></span>
               <select
                 value={doctorId}
                 onChange={(event) => {
@@ -348,10 +349,10 @@ export function NewBookingModal({
                 value={visitType}
                 onChange={(event) => setVisitType(event.target.value as VisitType)}
               >
-                <option value="New patient">New patient</option>
-                <option value="Follow-up">Follow-up</option>
-                <option value="Procedure review">Procedure review</option>
-                <option value="Walk-in">Walk-in</option>
+                <option value="New patient"><T>New patient</T></option>
+                <option value="Follow-up"><T>Follow-up</T></option>
+                <option value="Procedure review"><T>Procedure review</T></option>
+                <option value="Walk-in"><T>Walk-in</T></option>
               </select>
             </label>
 
@@ -379,8 +380,8 @@ export function NewBookingModal({
                   setLanguage(event.target.value as "Hindi" | "English" | "Hinglish")
                 }
               >
-                <option value="Hindi">Hindi</option>
-                <option value="English">English</option>
+                <option value="Hindi"><T>Hindi</T></option>
+                <option value="English"><T>English</T></option>
                 <option value="Hinglish">Hinglish</option>
               </select>
             </label>
@@ -431,7 +432,7 @@ export function NewBookingModal({
 
           <div className="editor-actions">
             <button type="button" className="secondary-button" onClick={onClose}>
-              Cancel
+              <T>Cancel</T>
             </button>
             <button
               type="submit"

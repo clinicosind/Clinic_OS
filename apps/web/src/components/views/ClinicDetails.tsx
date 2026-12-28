@@ -23,7 +23,7 @@ export function ClinicDetails() {
     <section className="panel staff-invitations">
       <h2><T>Your clinic</T></h2>
       <form
-        className="invite-form"
+        className="invite-form clinic-name"
         onSubmit={(event) => {
           event.preventDefault();
           const name = String(new FormData(event.currentTarget).get("clinicName") ?? "");
@@ -49,7 +49,7 @@ export function ClinicDetails() {
           />
           <span>
             <strong><T>I am a doctor and I sign notes</T></strong>
-            <small><T>Only you, the owner, can choose this. It is saved in the activity record, and notes already signed don't change.</T></small>
+            <small><T>Only you, the owner, can choose this. It is saved in the activity record, and notes already signed don’t change.</T></small>
           </span>
         </label>
       )}

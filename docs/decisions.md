@@ -4,6 +4,30 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Doctors and doctor-owners can sign notes
+- **Status:** changed
+- **Context:** A doctor who owns their clinic is its administrator, and administrators can't sign. With one account they were stuck.
+- **Options considered:** Let every administrator sign; ask the owner to use a second account; let the owner mark themselves as a doctor.
+- **Decision:** The project owner chose: "Doctors and doctor-owners: An owner marked as a doctor can sign too; other administrators can't." The database decides who the owner is, from the mark set when the clinic was created. Only the owner can set the doctor mark, for themselves, and each change is logged. Direct writes to memberships are closed.
+- **Why:** It solves the one-person clinic without giving signing to anyone else. `clinics.created_by` is not used, because administrators can edit that table.
+- **Revisit when:** Clinics need several owners, or doctor registration numbers are checked.
+
+## 2026-12-28: The website has no sandbox
+- **Status:** removed
+- **Context:** Clerk and Supabase are connected, and the owner wants to test with real accounts.
+- **Options considered:** Keep the sandbox beside the login; keep it only without keys; remove it.
+- **Decision:** Removed from the website, with the scripted voice demo. Without keys, `/app` says login isn't set up yet. The phone app keeps its demo until its build has keys.
+- **Why:** A pretend clinic with a role switch hides real problems, and a missing key could silently save data only in the browser.
+- **Revisit when:** The phone build has keys; then remove its demo too.
+
+## 2026-12-28: Times outside a shift warn, but don't block
+- **Status:** added
+- **Context:** A 5 pm booking was called available for a doctor working 10 am to 2 pm.
+- **Options considered:** Refuse it; warn.
+- **Decision:** Warn. Shifts are free text, so an unclear one gives no warning.
+- **Why:** Clinics do see patients outside a shift, and a wrong shift must not stop work.
+- **Revisit when:** Shifts are stored as real times for each weekday.
+
 ## 2026-12-28: The phone app starts as a labelled sandbox
 - **Status:** added
 - **Context:** The Clerk and Supabase keys for the phone app were not available when it was built.

@@ -18,7 +18,7 @@
   --amber-soft: #fff3d7;
   --violet: #7658cf;
   --violet-soft: #f0ebff;
-  --danger: #c94c5b;
+  --danger: #b53a47;
   --danger-soft: #ffebee;
   --shadow: 0 8px 28px rgba(27, 52, 70, 0.07);
 }
@@ -254,7 +254,7 @@ select:focus-visible {
 }
 
 .sidebar nav button b {
-  background: #d6646e;
+  background: #b53a47;
   border-radius: 999px;
   color: white;
   font-size: 13px;
@@ -314,7 +314,7 @@ select:focus-visible {
 }
 
 .eyebrow {
-  color: #82909e;
+  color: #5b6878;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1.65px;
@@ -354,7 +354,7 @@ select:focus-visible {
   background: none;
   border: none;
   border-radius: 7px;
-  color: #758196;
+  color: #5b6878;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -382,7 +382,7 @@ select:focus-visible {
 
 .icon-button b {
   align-items: center;
-  background: #d75866;
+  background: #b53a47;
   border: 2px solid white;
   border-radius: 50%;
   color: white;
@@ -408,7 +408,7 @@ select:focus-visible {
   align-items: center;
   background: #dcefea;
   border-radius: 50%;
-  color: #167964;
+  color: #0b5f4f;
   display: flex;
   font-size: 13px;
   font-weight: 800;
@@ -474,12 +474,12 @@ select:focus-visible {
 }
 
 .metric-icon.teal { background: var(--teal-soft); color: var(--teal-dark); }
-.metric-icon.blue { background: var(--blue-soft); color: var(--blue); }
-.metric-icon.amber { background: var(--amber-soft); color: var(--amber); }
-.metric-icon.violet { background: var(--violet-soft); color: var(--violet); }
+.metric-icon.blue { background: var(--blue-soft); color: #3a55b8; }
+.metric-icon.amber { background: #fff3d7; color: #7a4d00; }
+.metric-icon.violet { background: var(--violet-soft); color: #5a46bd; }
 
 .trend {
-  color: #1c9a73;
+  color: #0b6b55;
   font-size: 13px;
   font-weight: 700;
 }
@@ -667,7 +667,7 @@ select:focus-visible {
   align-items: center;
   background: var(--blue-soft);
   border-radius: 8px;
-  color: var(--blue);
+  color: #3a55b8;
   display: flex;
   font-size: 13px;
   font-weight: 800;
@@ -1411,7 +1411,7 @@ select:focus-visible {
 
 .safety-banner > span {
   align-items: center;
-  background: #db9a2e;
+  background: #8f5c00;
   border-radius: 50%;
   color: white;
   display: flex;
@@ -1820,7 +1820,7 @@ select:focus-visible {
   --panel: #fffdf9;
   --nav: #0d1729;
   --teal: #22b6a0;
-  --teal-dark: #087d6d;
+  --teal-dark: #076b5e;
   --teal-soft: #dff7f1;
   --blue: #607de4;
   --blue-soft: #edf0ff;
@@ -3100,3 +3100,40 @@ body {
 .owner-doctor { align-items: flex-start; border-top: 1px solid var(--line); display: flex; gap: 12px; margin-top: 18px; padding-top: 18px; }
 .owner-doctor input { accent-color: var(--teal-dark); flex: none; height: 22px; width: 22px; }
 .owner-doctor small { color: var(--muted); display: block; font-size: 14px; }
+
+.main-content h1, .main-content h2, .modal h2 { font-weight: 700; }
+.panel > h2 { font-size: 17px; margin: 0 0 14px; }
+.clinic-name { grid-template-columns: minmax(0, 1fr) auto; }
+
+.segmented {
+  background: #eef3f3;
+  border-radius: 10px;
+  display: flex;
+  margin: 24px 0 16px;
+  padding: 4px;
+}
+
+.segmented button {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #536279;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 19px;
+}
+
+.segmented button.selected {
+  background: white;
+  box-shadow: 0 2px 8px rgba(30, 54, 69, 0.1);
+  color: var(--ink);
+}
+
+.segmented.compact {
+  margin: 0;
+}
+
+.segmented.compact button {
+  padding: 7px 12px;
+}

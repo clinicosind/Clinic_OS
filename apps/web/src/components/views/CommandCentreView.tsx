@@ -7,7 +7,7 @@ import {
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
 import { computeClinicMetrics } from "@saarthi/core/domain/metrics";
-import { T } from "@/src/lib/i18n";
+import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { AppView, Booking } from "@saarthi/core/types";
 import { DoctorAvatar, StatusPill } from "@/src/components/ui/Primitives";
@@ -50,6 +50,7 @@ export function CommandCentreView({
   onStartConsultation: (booking: Booking) => void;
 }) {
   const { bookings, doctors, patients, notes, followUps } = useClinicStore();
+  const { t } = useLanguage();
   const [newBookingOpen, setNewBookingOpen] = useState(false);
 
   const metrics = useMemo(
@@ -72,42 +73,42 @@ export function CommandCentreView({
 
   return (
     <>
-      <section className="metric-grid" aria-label="Live clinic performance">
+      <section className="metric-grid" aria-label={t("Today in numbers")}>
         <MetricCard
-          label="Appointments today"
+          label={t("Appointments today")}
           value={String(metrics.appointmentsTodayCount)}
-          note={`${metrics.confirmedTodayCount} confirmed · ${metrics.checkedInTodayCount} checked in`}
+          note={`${metrics.confirmedTodayCount} ${t("confirmed")} · ${metrics.checkedInTodayCount} ${t("checked in")}`}
           tone="teal"
           onClick={() => onNavigate("Clinic calendar")}
         />
         <MetricCard
-          label="Pending approvals"
+          label={t("Pending approvals")}
           value={String(metrics.pendingApprovalsCount)}
           note={
             metrics.approvedTotalCount + metrics.rejectedTotalCount > 0
-              ? `${metrics.approvedTotalCount} confirmed · ${metrics.rejectedTotalCount} rejected`
-              : "Review queue"
+              ? `${metrics.approvedTotalCount} ${t("confirmed")} · ${metrics.rejectedTotalCount} ${t("rejected")}`
+              : t("Review queue")
           }
           tone="blue"
           onClick={() => onNavigate("Approvals")}
         />
         <MetricCard
-          label="Active doctors"
+          label={t("Active doctors")}
           value={`${metrics.activeDoctorsCount}/${doctors.length}`}
           note={
             metrics.onLeaveDoctorsCount > 0
-              ? `${metrics.onLeaveDoctorsCount} on leave`
-              : "All scheduled"
+              ? `${metrics.onLeaveDoctorsCount} ${t("on leave")}`
+              : t("All scheduled")
           }
           tone="amber"
           onClick={() => onNavigate("Doctors")}
         />
         <MetricCard
-          label="Follow-ups due"
+          label={t("Follow-ups due")}
           value={String(
             metrics.followUpStats.dueToday + metrics.followUpStats.overdue,
           )}
-          note={`${metrics.followUpStats.overdue} overdue · ${metrics.followUpStats.completionRatePct}% done`}
+          note={`${metrics.followUpStats.overdue} ${t("overdue")} · ${metrics.followUpStats.completionRatePct}% ${t("done")}`}
           tone="violet"
           onClick={() => onNavigate("Follow-ups")}
         />
@@ -126,7 +127,7 @@ export function CommandCentreView({
                 className="secondary-button"
                 onClick={() => setNewBookingOpen(true)}
               >
-                + New booking
+                <T>+ New booking</T>
               </button>
               <button
                 type="button"
@@ -140,8 +141,7 @@ export function CommandCentreView({
 
           {metrics.todayBookings.length === 0 ? (
             <div className="empty-state">
-              No appointments scheduled for today yet. Click{" "}
-              <strong>+ New booking</strong> to add the first visit.
+              <T>No appointments today yet. Use + New booking to add the first visit.</T>
             </div>
           ) : (
             <div className="queue-list">
@@ -151,7 +151,7 @@ export function CommandCentreView({
                 const pillLabel = needsReassign
                   ? "Needs reassign"
                   : item.state === "REVIEW_REQUESTED"
-                    ? "Soft hold"
+                    ? "Needs approval"
                     : item.state === "COMPLETED"
                       ? "Completed"
                       : item.checkedIn
@@ -187,7 +187,7 @@ export function CommandCentreView({
                     <div>
                       <strong>{item.patientName}</strong>
                       <small>
-                        {item.visitType} · {item.doctorName}
+                        {t(item.visitType)} · {item.doctorName}
                       </small>
                     </div>
                     <StatusPill tone={pillTone}>{pillLabel}</StatusPill>
@@ -250,8 +250,7 @@ export function CommandCentreView({
           </div>
           {doctors.length === 0 ? (
             <div className="empty-state">
-              No doctors configured yet. Open <strong>Doctors</strong> to add your
-              team.
+              <T>No doctors yet. Open Doctors to add your team.</T>
             </div>
           ) : (
             <div className="doctor-cards">
@@ -269,10 +268,7 @@ export function CommandCentreView({
                     <div>
                       <strong>{doctor.displayName}</strong>
                       <small>
-                        {doctor.specialty === "ORTHOPAEDICS"
-                          ? "Orthopaedics"
-                          : "Dermatology"}{" "}
-                        · {docToday} today
+                        {t(doctor.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")} · {docToday} {t("today")}
                       </small>
                     </div>
                     <StatusPill
@@ -325,16 +321,16 @@ export function CommandCentreView({
             </div>
             <div className="followup-legend">
               <p>
-                <i className="complete" /> {metrics.followUpStats.completed} completed
+                <i className="complete" /> {metrics.followUpStats.completed} {t("completed")}
               </p>
               <p>
-                <i className="due" /> {metrics.followUpStats.dueToday} due today
+                <i className="due" /> {metrics.followUpStats.dueToday} {t("due today")}
               </p>
               <p>
-                <i className="overdue" /> {metrics.followUpStats.overdue} overdue
+                <i className="overdue" /> {metrics.followUpStats.overdue} {t("overdue")}
               </p>
               <p style={{ color: "var(--muted)", fontSize: 13 }}>
-                {metrics.patientsCount} patients · {metrics.signedNotesCount} signed notes
+                {metrics.patientsCount} {t("patients")} · {metrics.signedNotesCount} {t("signed notes")}
               </p>
             </div>
           </div>

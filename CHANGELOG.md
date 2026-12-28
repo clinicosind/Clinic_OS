@@ -6,6 +6,9 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- First login asks for the clinic's name and whether you are a doctor. A new clinic then shows what to do first: add a doctor, a patient, a booking. Administrators can rename the clinic.
+- An owner who is a doctor can sign notes, after marking themselves as one in Doctors. Needs the migration `202612280003_owner_doctor_signing.sql`.
+- A browser test of a clinic's first day (`npm run e2e`) and a manual checklist (`docs/END_TO_END_TEST.md`).
 - Phone app for clinic staff (`apps/mobile`, Expo, for Android and iPhone): today's appointments and check-in, booking approvals, new bookings from free times only, patients with allergy warnings, follow-ups, and consultation notes that a doctor signs and locks. Until Clerk and Supabase keys are added it opens as a labelled Preview Sandbox with example patients. It sends no WhatsApp or SMS and says so.
 - Public pages: how it works, features, pricing (no price set yet), roadmap, questions, about, contact, privacy policy and terms, all linked from a new footer. Also a "Page not found" page, `sitemap.xml` and `robots.txt`.
 - The waiting list form links to the privacy policy.
@@ -13,6 +16,10 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
 
 ### Changed
+- New design for the landing page, public pages and login screens, led by a picture of a clinic day. Android says a test version is being tried; iPhone is planned.
+- Public pages now describe real accounts with data saved in Mumbai, and still ask people not to enter real patients.
+- The app uses plain words, no text smaller than 13px, and stronger contrast. The dashboard, statuses and main buttons are now in Hindi too.
+- A new booking opens on the doctor's next free time and warns when a time is outside the shift or has passed.
 - The code is split into `apps/web`, `apps/mobile` and `packages/core`, which holds the clinic rules both apps use. Website addresses are unchanged. Vercel needs Root Directory set to `apps/web`, and local website keys move to `apps/web/.env.local`.
 - React 19.2.6 to 19.3.0 on the website, to match the phone app.
 - The browser title no longer says "AI clinic operations", because no AI service is connected.
@@ -22,6 +29,13 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - The old repository got a notice that new code is in this one ([#16](https://github.com/anandabhi25/Clinic_OS/pull/16), released in [#17](https://github.com/anandabhi25/Clinic_OS/pull/17)).
 
 ### Fixed
+- Every new clinic was named "Saarthi Clinic" without asking.
+- An invited administrator could give themselves the Doctor role by calling the database directly. Closed by the new migration.
+- The browser guessed a person's role, as administrator, until the database answered. No screen opens before the answer now.
+- The WhatsApp consent box was ticked by default.
+- Raw database errors were shown for a duplicate patient and for editing a signed note.
+- A doctor could be removed while a booking made by someone else was still open.
+
 Phone app, found in review before its first release:
 - Changing a booking's time reset its length to the clinic's default. It now keeps its length.
 - An app left open overnight kept showing yesterday's appointments.
@@ -36,6 +50,9 @@ Released to `main` in [#13](https://github.com/anandabhi25/Clinic_OS/pull/13). A
 - A clinic with more than 250 bookings would stop seeing new ones.
 - Some allergy entries showed as "no known allergies".
 - A follow-up that failed to save after signing a note was hidden.
+
+### Removed
+- The website's Preview Sandbox, role switcher and example clinic, plus the scripted Voice desk and the video panel, which were not real features.
 
 ## 2026-12-26
 Released to `main` in [#11](https://github.com/anandabhi25/Clinic_OS/pull/11).

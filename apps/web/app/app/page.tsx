@@ -195,7 +195,7 @@ function TopHeader({
           <span>{initials}</span>
           <div>
             <strong>{displayName}</strong>
-            <small>{formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)} · Sign out</small>
+            <small>{t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))} · <T>Sign out</T></small>
           </div>
         </button>
       </div>
@@ -217,6 +217,7 @@ function ClinicApp() {
     auditLog,
     refresh,
   } = useClinicStore();
+  const { t } = useLanguage();
   const [view, setView] = useState<AppView>("Command centre");
   const [consultContext, setConsultContext] = useState<{
     patientId: string | null;
@@ -295,7 +296,7 @@ function ClinicApp() {
             <div>
               <strong>{workspace.clinicName}</strong>
               <small>
-                {workspace.timezone} · {formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)}
+                {workspace.timezone} · {t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))}
               </small>
             </div>
             <b>⌄</b>
@@ -397,7 +398,7 @@ function ClinicApp() {
       <section className="main-content">
         <div className="backend-ribbon">
           <strong>{workspace.clinicName}</strong>
-          {formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)} · Early version: use made-up patients only
+          {t(formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor))} · <T>Early version: use made-up patients only</T>
         </div>
 
         <TopHeader

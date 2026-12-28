@@ -157,7 +157,7 @@ export function DoctorsView({
           disabled={!canEditDoctors}
           onClick={() => setShowForm(true)}
         >
-          + Add doctor
+          <T>+ Add doctor</T>
         </button>
       </div>
 
@@ -170,8 +170,8 @@ export function DoctorsView({
           <label>
             <span><T>Specialty</T></span>
             <select name="specialty">
-              <option value="DERMATOLOGY">Dermatology</option>
-              <option value="ORTHOPAEDICS">Orthopaedics</option>
+              <option value="DERMATOLOGY"><T>Dermatology</T></option>
+              <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
             </select>
           </label>
           <label>
@@ -288,7 +288,7 @@ export function DoctorsView({
                   <div>
                     <dt><T>Appointments</T></dt>
                     <dd>
-                      {todayCount} scheduled today
+                      {todayCount} {t("scheduled today")}
                       {doctor.status === "ON_LEAVE" && todayCount > 0
                         ? " (needs reassign)"
                         : ""}
@@ -307,9 +307,9 @@ export function DoctorsView({
                       )
                     }
                   >
-                    <option value="ON_TIME">On time</option>
-                    <option value="RUNNING_LATE">Running late</option>
-                    <option value="ON_LEAVE">On leave</option>
+                    <option value="ON_TIME"><T>On time</T></option>
+                    <option value="RUNNING_LATE"><T>Running late</T></option>
+                    <option value="ON_LEAVE"><T>On leave</T></option>
                   </select>
                   <button
                     type="button"
@@ -331,7 +331,7 @@ export function DoctorsView({
       <section className="panel staff-invitations">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">YOUR TEAM</p>
+            <p className="eyebrow"><T>YOUR TEAM</T></p>
             <h2><T>Team & invitations</T></h2>
           </div>
         </div>
@@ -409,18 +409,18 @@ export function DoctorsView({
           <form className="booking-modal-form" onSubmit={handleSaveEditDoctor}>
             <div className="patient-form-grid">
               <label className="wide">
-                <span>Doctor name</span>
+                <span><T>Doctor name</T></span>
                 <input name="name" required defaultValue={editingDoctor.displayName} />
               </label>
               <label>
-                <span>Specialty</span>
+                <span><T>Specialty</T></span>
                 <select name="specialty" defaultValue={editingDoctor.specialty}>
-                  <option value="DERMATOLOGY">Dermatology</option>
-                  <option value="ORTHOPAEDICS">Orthopaedics</option>
+                  <option value="DERMATOLOGY"><T>Dermatology</T></option>
+                  <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
                 </select>
               </label>
               <label>
-                <span>Today’s shift</span>
+                <span><T>Today’s shift</T></span>
                 <input name="shift" required defaultValue={editingDoctor.shiftLabel} />
               </label>
             </div>
@@ -430,7 +430,7 @@ export function DoctorsView({
                 className="secondary-button"
                 onClick={() => setEditingDoctor(null)}
               >
-                Cancel
+                <T>Cancel</T>
               </button>
               <button type="submit" className="primary-button" disabled={saving}>
                 {saving ? "Saving…" : "Save changes"}
