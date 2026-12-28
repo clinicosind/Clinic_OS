@@ -16,3 +16,5 @@
 - [ ] **Legal check of the privacy policy and terms** by someone qualified, before clinics store real patient data. Add the legal name of whoever runs Saarthi, and a named contact for complaints if the law requires one.
 - [ ] **Set prices** and replace the text in `apps/web/src/lib/site-pages.ts` (`pricing`). Add a refunds page before taking payment.
 - [ ] **Account deletion page** (`/delete-account`) before the phone app goes to a store.
+- [ ] **Research papers: agree the plan, then build it.** Doctors with little time read a 5 to 30 minute version of a paper. Plan and open decisions: `docs/research-papers.md`.
+- [ ] **Research papers: doctors only (must do before it is finished).** It stays open to all clinic staff, receptionists included, only while it is being built. Then allow the Doctor role and owners marked as doctors, in the database function `can_read_research()` and in `canReadResearch()`, not just by hiding the menu item.
