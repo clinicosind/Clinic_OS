@@ -22,6 +22,13 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - The old repository got a notice that new code is in this one ([#16](https://github.com/anandabhi25/Clinic_OS/pull/16), released in [#17](https://github.com/anandabhi25/Clinic_OS/pull/17)).
 
 ### Fixed
+Phone app, found in review before its first release:
+- Changing a booking's time reset its length to the clinic's default. It now keeps its length.
+- An app left open overnight kept showing yesterday's appointments.
+- A slow or failed first load looked like an empty clinic. It now shows a loading screen, or the error with "Try again".
+- Follow-ups made by signing a note had no "Call" button with live data.
+- "Call" could dial an example patient's made-up number. Calling is off in the Preview Sandbox.
+
 Released to `main` in [#13](https://github.com/anandabhi25/Clinic_OS/pull/13). All from [#12](https://github.com/anandabhi25/Clinic_OS/pull/12).
 - A signed-in person could use someone else's staff invitation.
 - Moving a booking could double-book a doctor.

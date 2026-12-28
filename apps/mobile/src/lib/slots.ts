@@ -18,3 +18,14 @@ export function bookableSlots(
     (slot) => input.dateKey > getIstDateKey(now) || slot.hhmm > formatIst24Hour(now.toISOString()),
   );
 }
+
+/** How long a booking is, so moving it keeps its length. */
+export function bookingMinutes(booking: Pick<Booking, "startsAt" | "endsAt">): number {
+  return Math.round((Date.parse(booking.endsAt) - Date.parse(booking.startsAt)) / 60_000);
+}
+
+/** The day to show: a day that has passed, as after leaving the app open overnight, becomes today. */
+export function currentDay(chosen: string, now: Date = new Date()): string {
+  const today = getIstDateKey(now);
+  return chosen < today ? today : chosen;
+}

@@ -7,19 +7,20 @@ import { canApproveBookings } from "@saarthi/core/domain/permissions";
 import { SlotPicker, type SlotChoice } from "../../components/clinic-parts";
 import { Button, Card, Empty, Notice, Screen, s } from "../../components/ui";
 import { useClinic } from "../../lib/clinic";
+import { bookingMinutes } from "../../lib/slots";
 
 /** Moves a waiting booking to a free time and approves it. */
 export default function ChangeTime() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { actor, bookings, automationRules, run } = useClinic();
+  const { actor, bookings, run } = useClinic();
   const booking = bookings.find((b) => b.id === id);
   const [slot, setSlot] = useState<SlotChoice>({
     doctorId: booking?.doctorId ?? "",
     dateKey: booking && getIstDateKey(new Date(booking.startsAt)) > getIstDateKey()
       ? getIstDateKey(new Date(booking.startsAt))
       : getIstDateKey(),
-    minutes: automationRules.defaultSlotMinutes,
+    minutes: booking ? bookingMinutes(booking) : 20,
     startsAt: "",
     endsAt: "",
   });

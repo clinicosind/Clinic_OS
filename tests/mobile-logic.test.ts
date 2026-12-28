@@ -6,8 +6,9 @@ import { addDaysToIstDate, buildIstIso, getIstDateKey } from "@saarthi/core/doma
 import { ALL_STAFF_ROLES } from "@saarthi/core/domain/permissions";
 import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
 import { buildMobileDemo } from "../apps/mobile/src/lib/demo.ts";
+import { dialUrl, followUpPhone } from "../apps/mobile/src/lib/contact.ts";
 import { installDigest } from "../apps/mobile/src/lib/digest.ts";
-import { bookableSlots } from "../apps/mobile/src/lib/slots.ts";
+import { bookableSlots, bookingMinutes, currentDay } from "../apps/mobile/src/lib/slots.ts";
 import { makeSandboxUser, parseSandboxUser } from "../apps/mobile/src/lib/session.ts";
 
 /** Stands in for the phone's storage: it outlives a repository, as the disk outlives the app. */
@@ -106,4 +107,28 @@ test("the phone only offers free times that have not passed yet", () => {
   assert.equal(times(at("21:00"), addDaysToIstDate(today, 1))[0], "09:00");
   assert.deepEqual(times(at("08:00"), addDaysToIstDate(today, -1)), []);
   assert.deepEqual(bookableSlots({ ...base, doctor: demo.doctors[2], dateKey: today }, at("08:00")), [], "on leave");
+});
+
+test("moving a booking keeps its length", () => {
+  assert.equal(bookingMinutes({ startsAt: "2026-12-28T10:00:00+05:30", endsAt: "2026-12-28T10:45:00+05:30" }), 45);
+  assert.equal(bookingMinutes({ startsAt: "2026-12-28T04:30:00Z", endsAt: "2026-12-28T10:20:00+05:30" }), 20);
+});
+
+test("an app left open overnight shows the new day, not yesterday", () => {
+  const now = new Date(buildIstIso("2026-12-29", "00:05"));
+  assert.equal(currentDay("2026-12-28", now), "2026-12-29");
+  assert.equal(currentDay("2026-12-29", now), "2026-12-29");
+  assert.equal(currentDay("2026-12-31", now), "2026-12-31");
+});
+
+test("a follow-up saved without a number can still be called on the patient's own", () => {
+  const { followUps: [task], patients } = buildMobileDemo();
+  assert.equal(followUpPhone({ ...task, patientPhone: "" }, patients), patients.find((p) => p.id === task.patientId)!.phoneE164);
+  assert.equal(followUpPhone({ ...task, patientPhone: "+919800000999" }, patients), "+919800000999");
+  assert.equal(followUpPhone({ ...task, patientId: null, patientPhone: "" }, patients), "");
+});
+
+test("example numbers in the sandbox are never dialled", () => {
+  assert.equal(dialUrl("+919800000101", "sandbox"), null);
+  assert.equal(dialUrl("+919800000101", "supabase"), "tel:+919800000101");
 });

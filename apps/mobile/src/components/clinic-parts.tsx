@@ -51,7 +51,7 @@ export function SlotPicker({ value, onChange, ignoreBookingId }: {
       <Chips label="Doctor" options={doctors.map((d) => ({ value: d.id, label: doctorLabel(d) }))}
         value={value.doctorId} onChange={(doctorId) => change({ doctorId })} />
       <DayChips label="Day" days={14} value={value.dateKey} onChange={(dateKey) => change({ dateKey })} />
-      <Chips label="Length" options={[15, 20, 30, 45].map((m) => ({ value: String(m), label: `${m} min` }))}
+      <Chips label="Length" options={[...new Set([15, 20, 30, 45, value.minutes])].sort((a, b) => a - b).map((m) => ({ value: String(m), label: `${m} min` }))}
         value={String(value.minutes)} onChange={(m) => change({ minutes: Number(m) })} />
       {doctor?.status === "ON_LEAVE" ? (
         <Notice tone="warn">{doctor.displayName} is on leave. Choose another doctor.</Notice>

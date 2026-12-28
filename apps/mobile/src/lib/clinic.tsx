@@ -36,7 +36,12 @@ export function useClinic(): Clinic {
   return clinic;
 }
 
-export function ClinicProvider({ user, children }: { user: AppUser; children: ReactNode }) {
+export function ClinicProvider({ user, waiting, children }: {
+  user: AppUser;
+  /** Shown until the first load works, so a slow or failed load never looks like an empty clinic. */
+  waiting: (error: string | null, retry: () => void, loading: boolean) => ReactNode;
+  children: ReactNode;
+}) {
   const { getToken } = useAuth();
   const { id, fullName, email, clinicName, requestedRole } = user;
 
@@ -56,7 +61,8 @@ export function ClinicProvider({ user, children }: { user: AppUser; children: Re
     return { repo: local as ClinicRepository, sandbox: local };
   }, [clinicName, email, fullName, getToken, requestedRole]);
 
-  const [snapshot, setSnapshot] = useState(() => buildEmptySandboxSnapshot(clinicName, requestedRole));
+  const [blank] = useState(() => buildEmptySandboxSnapshot(clinicName, requestedRole));
+  const [snapshot, setSnapshot] = useState(blank);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -116,5 +122,9 @@ export function ClinicProvider({ user, children }: { user: AppUser; children: Re
     }),
     [actor, loadError, loading, refresh, repo, run, sandbox, snapshot],
   );
-  return <ClinicContext.Provider value={value}>{children}</ClinicContext.Provider>;
+  return (
+    <ClinicContext.Provider value={value}>
+      {snapshot === blank ? waiting(loadError, () => void refresh(), loading) : children}
+    </ClinicContext.Provider>
+  );
 }
