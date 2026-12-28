@@ -143,7 +143,7 @@ export function parsePaper(xml: string): ParsedPaper {
     year: years.length ? Math.min(...years) : null,
     licenceLink: (licenceLink ?? "").trim().replace(/^http:/, "https:").replace("//www.", "//"),
     blocks: [
-      ...(abstract ? [{ kind: "heading" as const, text: "Abstract" }, ...blocksOf(abstract)] : []),
+      ...(abstract ? [{ kind: "heading" as const, text: "Abstract" }, ...blocksOf(abstract).filter((b) => b.kind !== "heading" || !/^abstract$/i.test(b.text))] : []),
       ...(body ? blocksOf(body) : []),
       ...(money.length ? [{ kind: "heading" as const, text: "Funding and conflicts of interest" }, ...money.map((text) => ({ kind: "paragraph" as const, text }))] : []),
     ],

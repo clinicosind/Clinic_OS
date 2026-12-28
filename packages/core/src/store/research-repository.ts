@@ -31,6 +31,8 @@ export type ResearchRequest = {
 export type ResearchLibrary = { papers: ResearchPaper[]; requests: ResearchRequest[]; isReviewer: boolean };
 
 export type OpenedText = {
+  /** Null for the complete paper. */
+  versionId: string | null;
   blocks: ResearchBlock[];
   place: number;
   /** Null for the complete paper, which no AI has touched. */
@@ -130,7 +132,7 @@ export function createResearchRepository(client: SupabaseClient): ResearchReposi
     async open(paperId, minutes) {
       const text = minutes === COMPLETE
         ? client.from("research_papers").select("blocks").eq("id", paperId).maybeSingle()
-        : client.from("research_versions").select("blocks, model, created_at, reviewed_by_name")
+        : client.from("research_versions").select("id, blocks, model, created_at, reviewed_by_name")
             .eq("paper_id", paperId).eq("minutes", minutes).eq("review_state", "APPROVED").maybeSingle();
       const [found, place] = (await Promise.all([
         text,
@@ -146,6 +148,7 @@ export function createResearchRepository(client: SupabaseClient): ResearchReposi
         data: {
           blocks,
           place: nearestPlace(Number((place.data as Row | null)?.block ?? 0), blocks.length),
+          versionId: minutes === COMPLETE ? null : String(row.id),
           model: minutes === COMPLETE ? null : String(row.model),
           madeAt: minutes === COMPLETE ? null : String(row.created_at),
           reviewedByName: minutes === COMPLETE ? null : String(row.reviewed_by_name ?? ""),

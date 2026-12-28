@@ -100,6 +100,7 @@ test("an AI version stays hidden until a listed doctor approves it", async () =>
   assert.equal(opened.blocks.length, 6);
 
   // A mistake found later can be taken down.
+  assert.equal(opened.versionId, five);
   await ok(repoFor(db, "doctor").review(five, false, "The dose is wrong"));
   assert.deepEqual(await minutes("receptionist"), []);
 });
