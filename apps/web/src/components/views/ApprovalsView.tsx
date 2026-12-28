@@ -207,9 +207,7 @@ export function ApprovalsView({
                   </div>
                   <p>
                     {booking.patientPhone || "Phone on file"} · {booking.language} ·{" "}
-                    {booking.source === "VOICE_AI"
-                      ? `AI confidence ${booking.confidence}%`
-                      : `Source: ${booking.source}`}
+                    {booking.visitType}
                   </p>
                   <blockquote>“{booking.intent || "Clinic consultation"}”</blockquote>
                   {!slotCheck.ok && (
@@ -329,7 +327,7 @@ export function ApprovalsView({
       {newHoldOpen && (
         <NewBookingModal
           open
-          prefill={{ defaultState: "REVIEW_REQUESTED", visitType: "AI draft" }}
+          prefill={{ defaultState: "REVIEW_REQUESTED" }}
           onClose={() => setNewHoldOpen(false)}
         />
       )}

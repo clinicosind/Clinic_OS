@@ -333,7 +333,7 @@ export function CommandCentreView({
               <p>
                 <i className="overdue" /> {metrics.followUpStats.overdue} overdue
               </p>
-              <p style={{ color: "var(--muted)", fontSize: 12 }}>
+              <p style={{ color: "var(--muted)", fontSize: 13 }}>
                 {metrics.patientsCount} patients · {metrics.signedNotesCount} signed notes
               </p>
             </div>

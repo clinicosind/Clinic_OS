@@ -13,9 +13,10 @@ import {
   isValidPhone,
   normalizeIndianPhone,
 } from "@saarthi/core/domain/ist-time";
+import { bookingTimeWarning, nextFreeSlot, parseShift } from "@saarthi/core/domain/shifts";
 import { canApproveBookings } from "@saarthi/core/domain/permissions";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
-import type { VisitType } from "@saarthi/core/types";
+import type { Doctor, VisitType } from "@saarthi/core/types";
 import { Modal, useToast } from "@/src/components/ui/Primitives";
 
 export type NewBookingPrefill = {
@@ -70,11 +71,20 @@ export function NewBookingModal({
   const [manualName, setManualName] = useState(prefill?.patientName ?? "");
   const [manualPhone, setManualPhone] = useState(prefill?.patientPhone ?? "");
   const [doctorId, setDoctorId] = useState(firstAvailableDoctor?.id ?? "");
-  const [dateKey, setDateKey] = useState(prefill?.dateKey ?? getIstDateKey());
-  const [startTime, setStartTime] = useState(prefill?.startTime ?? "10:00");
   const [durationMinutes, setDurationMinutes] = useState(
     automationRules.defaultSlotMinutes || 20,
   );
+  const [openedAt] = useState(() => new Date());
+  // The next free time in the doctor's shift, until someone picks another one.
+  const freeTimeFor = (doctor: Doctor | null) =>
+    (doctor && nextFreeSlot({ doctor, durationMinutes, existingBookings: bookings, now: openedAt })) ||
+    { dateKey: getIstDateKey(openedAt), hhmm: "10:00" };
+  const [firstFree] = useState(() => freeTimeFor(firstAvailableDoctor));
+  const [dateKey, setDateKey] = useState(prefill?.dateKey ?? firstFree.dateKey);
+  const [startTime, setStartTime] = useState(
+    prefill?.startTime ?? (prefill?.dateKey && prefill.dateKey !== firstFree.dateKey ? "10:00" : firstFree.hhmm),
+  );
+  const [timeChosen, setTimeChosen] = useState(Boolean(prefill?.dateKey || prefill?.startTime));
   const [visitType, setVisitType] = useState<VisitType>(
     prefill?.visitType ?? "New patient",
   );
@@ -121,8 +131,13 @@ export function NewBookingModal({
       durationMinutes,
       existingBookings: bookings,
       count: 4,
+      ranges: parseShift(selectedDoctor.shiftLabel),
+      notBefore: openedAt,
     });
-  }, [bookings, dateKey, durationMinutes, liveSlotCheck.ok, selectedDoctor, startTime]);
+  }, [bookings, dateKey, durationMinutes, liveSlotCheck.ok, openedAt, selectedDoctor, startTime]);
+  const timeWarning = selectedDoctor && liveSlotCheck.ok
+    ? bookingTimeWarning({ doctor: selectedDoctor, startsAt, endsAt, now: openedAt })
+    : null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -272,7 +287,13 @@ export function NewBookingModal({
               <span>Doctor</span>
               <select
                 value={doctorId}
-                onChange={(event) => setDoctorId(event.target.value)}
+                onChange={(event) => {
+                  setDoctorId(event.target.value);
+                  if (timeChosen) return;
+                  const free = freeTimeFor(doctors.find((d) => d.id === event.target.value) ?? null);
+                  setDateKey(free.dateKey);
+                  setStartTime(free.hhmm);
+                }}
                 required
               >
                 {doctors.map((doctor) => (
@@ -294,7 +315,7 @@ export function NewBookingModal({
                 type="date"
                 required
                 value={dateKey}
-                onChange={(event) => setDateKey(event.target.value)}
+                onChange={(event) => { setTimeChosen(true); setDateKey(event.target.value); }}
               />
             </label>
 
@@ -304,7 +325,7 @@ export function NewBookingModal({
                 type="time"
                 required
                 value={startTime}
-                onChange={(event) => setStartTime(event.target.value)}
+                onChange={(event) => { setTimeChosen(true); setStartTime(event.target.value); }}
               />
             </label>
 
@@ -375,12 +396,14 @@ export function NewBookingModal({
           </div>
 
           <div
-            className={`slot-check-banner ${liveSlotCheck.ok ? "ok" : "conflict"}`}
+            className={`slot-check-banner ${!liveSlotCheck.ok ? "conflict" : timeWarning ? "warning" : "ok"}`}
             role={liveSlotCheck.ok ? "status" : "alert"}
           >
             <strong>
               {liveSlotCheck.ok
-                ? "✓ Slot available — no conflicts on shared calendar"
+                ? timeWarning
+                  ? `⚠ ${timeWarning} You can still book it.`
+                  : "✓ This time is free"
                 : `⚠ ${liveSlotCheck.error}`}
             </strong>
             {!liveSlotCheck.ok && suggestedSlots.length > 0 && (
@@ -391,7 +414,7 @@ export function NewBookingModal({
                     key={slot.hhmm}
                     type="button"
                     className="slot-chip"
-                    onClick={() => setStartTime(slot.hhmm)}
+                    onClick={() => { setTimeChosen(true); setStartTime(slot.hhmm); }}
                   >
                     {slot.label}
                   </button>

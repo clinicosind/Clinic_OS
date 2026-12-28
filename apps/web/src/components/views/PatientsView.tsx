@@ -221,8 +221,8 @@ export function PatientsView({
               <input name="allergies" placeholder="None reported" />
             </label>
             <label className="wide" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <input type="checkbox" name="whatsappConsent" defaultChecked style={{ width: 18, height: 18 }} />
-              <span>Patient consented to WhatsApp appointment & follow-up reminders</span>
+              <input type="checkbox" name="whatsappConsent" style={{ width: 18, height: 18 }} />
+              <span>The patient agrees to get reminders on WhatsApp</span>
             </label>
           </div>
 

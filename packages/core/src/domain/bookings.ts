@@ -86,6 +86,9 @@ export function validateBookingSlot(input: {
   return { ok: true };
 }
 
+/** Minutes after midnight. */
+export type MinuteRange = { from: number; to: number };
+
 export type SuggestedSlot = {
   hhmm: string;
   startsAt: string;
@@ -101,25 +104,33 @@ export function findNextAvailableSlots(input: {
   existingBookings: readonly Booking[];
   ignoreBookingId?: string;
   count?: number;
+  /** The doctor's working hours. Without them, any time from 9 am to 8 pm. */
+  ranges?: readonly MinuteRange[];
+  notBefore?: Date;
 }): SuggestedSlot[] {
   if (input.doctor.status === "ON_LEAVE") return [];
   const duration = input.durationMinutes ?? 20;
   const maxCount = input.count ?? 4;
   const [fromH, fromM] = (input.fromTime ?? "09:00").split(":").map(Number);
-  const startMinuteOfDay = Math.max(9 * 60, (fromH || 9) * 60 + (fromM || 0));
-  const endMinuteOfDay = 20 * 60;
+  const fromMinute = (fromH || 0) * 60 + (fromM || 0);
+  const ranges = input.ranges?.length ? input.ranges : [{ from: 9 * 60, to: 20 * 60 }];
   const step = duration >= 30 ? 30 : 20;
   const slots: SuggestedSlot[] = [];
 
-  for (
-    let mins = startMinuteOfDay;
-    mins + duration <= endMinuteOfDay && slots.length < maxCount;
-    mins += step
-  ) {
+  const starts = ranges.flatMap(({ from, to }) => {
+    const all: number[] = [];
+    // A time asked for inside the range is the first one tried.
+    for (let mins = Math.max(from, input.fromTime ? fromMinute : 0); mins + duration <= to; mins += step) all.push(mins);
+    return all;
+  });
+
+  for (const mins of starts) {
+    if (slots.length >= maxCount) break;
     const hh = String(Math.floor(mins / 60)).padStart(2, "0");
     const mm = String(mins % 60).padStart(2, "0");
     const hhmm = `${hh}:${mm}`;
     const startsAt = buildIstIso(input.dateKey, hhmm);
+    if (input.notBefore && new Date(startsAt) < input.notBefore) continue;
     const endsAt = addMinutesToIso(startsAt, duration);
     const check = validateBookingSlot({
       doctor: input.doctor,

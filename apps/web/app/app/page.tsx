@@ -195,7 +195,7 @@ function TopHeader({
           <span>{initials}</span>
           <div>
             <strong>{displayName}</strong>
-            <small>{formatRoleLabel(workspace.role, workspace.isOwner)} · Sign out</small>
+            <small>{formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)} · Sign out</small>
           </div>
         </button>
       </div>
@@ -295,7 +295,7 @@ function ClinicApp() {
             <div>
               <strong>{workspace.clinicName}</strong>
               <small>
-                {workspace.timezone} · {formatRoleLabel(workspace.role, workspace.isOwner)}
+                {workspace.timezone} · {formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)}
               </small>
             </div>
             <b>⌄</b>
@@ -330,7 +330,7 @@ function ClinicApp() {
                     setAuditOpen(true);
                   }}
                 >
-                  <strong style={{ fontSize: 12 }}>View activity record ({auditLog.length})</strong>
+                  <strong style={{ fontSize: 13 }}>View activity record ({auditLog.length})</strong>
                   <small style={{ color: "var(--muted)" }}>
                     Inspect recent approvals, clinical signatures & staff changes
                   </small>
@@ -397,7 +397,7 @@ function ClinicApp() {
       <section className="main-content">
         <div className="backend-ribbon">
           <strong>{workspace.clinicName}</strong>
-          {formatRoleLabel(workspace.role, workspace.isOwner)} · Early version: use made-up patients only
+          {formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)} · Early version: use made-up patients only
         </div>
 
         <TopHeader
@@ -586,7 +586,7 @@ function ClinicApp() {
             <p><strong>Administrator:</strong> adds staff, changes clinic rules and sees the activity record.</p>
             <p><strong>Receptionist:</strong> handles bookings, approvals and doctors&apos; shifts.</p>
             <p><strong>Follow-up staff:</strong> contacts patients and requests bookings.</p>
-            <p>The person who created the clinic can also do everything an administrator can.</p>
+            <p><strong>Owner</strong> (who created the clinic): everything an administrator can do. An owner who is a doctor can choose that in Doctors, and then sign notes too.</p>
           </div>
           <div className="timeline-card">
             <strong>Messages to patients</strong>
@@ -640,12 +640,12 @@ function ClinicApp() {
         ) : (
           <>
             {auditLog.length > 30 && !showAllAudit && (
-              <div className="split-bar" style={{ marginBottom: 10, fontSize: 12, color: "var(--muted)" }}>
+              <div className="split-bar" style={{ marginBottom: 10, fontSize: 13, color: "var(--muted)" }}>
                 <span>Showing latest 30 of {auditLog.length} events</span>
                 <button
                   type="button"
                   className="secondary-button"
-                  style={{ fontSize: 12, padding: "5px 10px" }}
+                  style={{ fontSize: 13, padding: "5px 10px" }}
                   onClick={() => setShowAllAudit(true)}
                 >
                   Show all ({auditLog.length})
