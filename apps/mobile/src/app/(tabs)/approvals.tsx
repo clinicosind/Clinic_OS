@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 
 import { formatRelativeDayLabel } from "@saarthi/core/domain/ist-time";
+import { contactPhone } from "@saarthi/core/domain/patients";
 import { canApproveBookings, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import type { Booking } from "@saarthi/core/types";
 import { Button, CallButton, Card, Empty, Field, Notice, Screen, s } from "../../components/ui";
@@ -27,7 +28,8 @@ export default function Approvals() {
 
 function Request({ booking, canAct }: { booking: Booking; canAct: boolean }) {
   const router = useRouter();
-  const { run } = useClinic();
+  const { patients, run } = useClinic();
+  const phone = contactPhone(booking, patients);
   const [busy, setBusy] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -52,7 +54,7 @@ function Request({ booking, canAct }: { booking: Booking; canAct: boolean }) {
       <Text style={s.strong}>{booking.patientName}</Text>
       <Text style={s.body}>{formatRelativeDayLabel(booking.startsAt)} with {booking.doctorName}</Text>
       <Text style={s.body}>{booking.intent}</Text>
-      <Text style={s.small}>{booking.patientPhone} · {booking.language}</Text>
+      <Text style={s.small}>{phone} · {booking.language}</Text>
       {error ? <Notice tone="bad">{error}</Notice> : null}
       {rejecting ? (
         <>
@@ -72,7 +74,7 @@ function Request({ booking, canAct }: { booking: Booking; canAct: boolean }) {
               <Button kind="danger" title="Reject" disabled={busy} onPress={() => setRejecting(true)} />
             </>
           )}
-          <CallButton phone={booking.patientPhone} />
+          <CallButton phone={phone} />
         </View>
       )}
     </Card>

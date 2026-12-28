@@ -6,7 +6,7 @@ import { addDaysToIstDate, buildIstIso, getIstDateKey } from "@saarthi/core/doma
 import { ALL_STAFF_ROLES } from "@saarthi/core/domain/permissions";
 import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
 import { buildMobileDemo } from "../apps/mobile/src/lib/demo.ts";
-import { dialUrl, followUpPhone } from "../apps/mobile/src/lib/contact.ts";
+import { dialUrl } from "../apps/mobile/src/lib/contact.ts";
 import { installDigest } from "../apps/mobile/src/lib/digest.ts";
 import { bookableSlots, bookingMinutes, currentDay } from "../apps/mobile/src/lib/slots.ts";
 import { makeSandboxUser, parseSandboxUser } from "../apps/mobile/src/lib/session.ts";
@@ -119,13 +119,6 @@ test("an app left open overnight shows the new day, not yesterday", () => {
   assert.equal(currentDay("2026-12-28", now), "2026-12-29");
   assert.equal(currentDay("2026-12-29", now), "2026-12-29");
   assert.equal(currentDay("2026-12-31", now), "2026-12-31");
-});
-
-test("a follow-up saved without a number can still be called on the patient's own", () => {
-  const { followUps: [task], patients } = buildMobileDemo();
-  assert.equal(followUpPhone({ ...task, patientPhone: "" }, patients), patients.find((p) => p.id === task.patientId)!.phoneE164);
-  assert.equal(followUpPhone({ ...task, patientPhone: "+919800000999" }, patients), "+919800000999");
-  assert.equal(followUpPhone({ ...task, patientId: null, patientPhone: "" }, patients), "");
 });
 
 test("example numbers in the sandbox are never dialled", () => {

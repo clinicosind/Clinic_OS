@@ -110,7 +110,8 @@ export function Field({ label, ...input }: { label: string } & TextInputProps) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor="#8a97a5" {...input}
+      {/* Autocorrect can turn a medicine or a person's name into another word. */}
+      <TextInput accessibilityLabel={label} placeholderTextColor="#8a97a5" autoCorrect={false} spellCheck={false} {...input}
         style={[s.input, input.multiline && { minHeight: 96, textAlignVertical: "top" }]} />
     </View>
   );

@@ -35,6 +35,7 @@ export default function PatientPage() {
           <CallButton phone={patient.phoneE164} />
           <Button kind="secondary" title="Book" onPress={() => router.push({ pathname: "/booking/new", params: { patientId: id } })} />
           <Button kind="secondary" title="Follow-up" onPress={() => router.push({ pathname: "/follow-up/new", params: { patientId: id } })} />
+          <Button kind="secondary" title="Edit details" onPress={() => router.push({ pathname: "/patient/edit/[id]", params: { id } })} />
           {canWrite && <Button title="Write note" onPress={() => openNote()} />}
         </View>
       </Card>

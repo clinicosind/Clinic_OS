@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Edits save only what changed, and numbers come from the patient
+- **Status:** changed
+- **Context:** The edit form saved every field, so two people with one patient open could undo each other's work, including an allergy. Bookings and follow-ups also keep their own copy of the number, which goes out of date.
+- **Options considered:** Refuse a save when the record changed; lock a record while someone edits; save only the changed fields. For numbers: update every copy on each edit; read the patient's record first.
+- **Decision:** Save only the fields this person changed, compared with the record as they opened it. Show the patient's current number, and use the saved copy only when no patient is linked. Both rules are in `packages/core/src/domain/patients.ts`.
+- **Why:** Nobody loses work and nobody is blocked. Two people changing the same field still ends with the last one saved.
+- **Revisit when:** Two people often edit the same field, or a history of each change is needed.
+
 ## 2026-12-28: Doctors and doctor-owners can sign notes
 - **Status:** changed
 - **Context:** A doctor who owns their clinic is its administrator, and administrators can't sign. With one account they were stuck.

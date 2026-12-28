@@ -12,6 +12,7 @@ import {
   formatRelativeDayLabel,
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
+import { contactPhone } from "@saarthi/core/domain/patients";
 import { canApproveBookings, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
@@ -45,6 +46,7 @@ export function ApprovalsView({
   const {
     actor,
     doctors,
+    patients,
     bookings,
     approveBooking,
     rejectBooking,
@@ -207,7 +209,7 @@ export function ApprovalsView({
                     )}
                   </div>
                   <p>
-                    {booking.patientPhone || "Phone on file"} · {booking.language} ·{" "}
+                    {contactPhone(booking, patients) || <T>No number saved</T>} · {booking.language} ·{" "}
                     {t(booking.visitType)}
                   </p>
                   <blockquote>“{booking.intent || "Clinic consultation"}”</blockquote>
