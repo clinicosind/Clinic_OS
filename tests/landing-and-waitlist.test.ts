@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
-import { parseWaitlistEntry } from "../src/lib/domain/waitlist.ts";
+import { parseWaitlistEntry } from "@saarthi/core/domain/waitlist";
 
 const root = path.resolve(import.meta.dirname, "..");
 const valid = {
@@ -69,7 +69,7 @@ test("visitors can join the waiting list but nobody can read or change it throug
 });
 
 test("the landing page is the home page and signing in leads to the clinic app", () => {
-  const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), "utf8");
+  const read = (...p: string[]) => fs.readFileSync(path.join(root, "apps", "web", ...p), "utf8");
   assert.match(read("app", "page.tsx"), /href="\/app"/);
   assert.match(read("app", "app", "page.tsx"), /AuthGate/);
   const clerk = read("src", "components", "AppClerkProvider.tsx");

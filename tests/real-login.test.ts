@@ -3,36 +3,42 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { nextFirstStep } from "../src/lib/domain/first-steps.ts";
+import { nextFirstStep } from "@saarthi/core/domain/first-steps";
 import {
   canInviteStaff, canManageAutomationRules, canManageDoctors, canSignClinicalNote, canViewAuditLog,
-} from "../src/lib/domain/permissions.ts";
+} from "@saarthi/core/domain/permissions";
 import { clientFor, openClinic, openDatabase, signIn } from "./helpers/clinic-db.ts";
 
-const root = path.resolve(import.meta.dirname, "..");
+const web = path.resolve(import.meta.dirname, "..", "apps", "web");
 
-test("nothing in the shipped app offers a sandbox, sample clinic or role switch", () => {
+test("nothing on the website offers a sandbox, sample clinic or role switch", () => {
   const shipped = ["app", "src"].flatMap((dir) =>
-    fs.readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" })
-      .filter((f) => /\.(tsx?|css)$/.test(f)).map((f) => path.join(root, dir, f)));
+    fs.readdirSync(path.join(web, dir), { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.(tsx?|css)$/.test(f)).map((f) => path.join(web, dir, f)));
   for (const file of shipped) {
-    // The database still writes QUEUED_SANDBOX for confirmed bookings; the store reads it as "not sent".
-    const text = fs.readFileSync(file, "utf8").replaceAll("QUEUED_SANDBOX", "");
-    assert.doesNotMatch(text, /sandbox|switchRole|sample clinic|Voice desk/i, path.relative(root, file));
+    assert.doesNotMatch(fs.readFileSync(file, "utf8"), /sandbox|switchRole|sample clinic|Voice desk/i, path.relative(web, file));
   }
 });
 
 test("staff screens use plain words, not the names of our tools", () => {
   const screens = [
     "src/components/AuthScreen.tsx", "src/components/ClinicSetup.tsx", "app/app/page.tsx",
-    ...fs.readdirSync(path.join(root, "src/components/views")).map((f) => `src/components/views/${f}`),
+    ...fs.readdirSync(path.join(web, "src/components/views")).map((f) => `src/components/views/${f}`),
   ];
   for (const file of screens) {
-    const text = fs.readFileSync(path.join(root, file), "utf8")
+    const text = fs.readFileSync(path.join(web, file), "utf8")
       .split("\n").filter((line) => !/^\s*(import|} from)|isClerk|isSupabase/.test(line)).join("\n");
     assert.doesNotMatch(text, /\bRBAC\b|\bRLS\b|Row Level|\bOTP\b|Supabase|Clerk (auth|live|keys)|API_KEY|SHA-256/i, file);
   }
 });
+
+/** Counts every clinic, not just those one person may see. */
+async function countClinics(db: Awaited<ReturnType<typeof openDatabase>>) {
+  await db.exec("reset role");
+  const { rows } = await db.query("select 1 from clinics");
+  await db.exec("set role authenticated");
+  return rows.length;
+}
 
 test("a new person names their clinic before anything is created", async () => {
   const db = await openDatabase();
@@ -40,7 +46,7 @@ test("a new person names their clinic before anything is created", async () => {
   const first = await repo.loadAll();
   assert.ok(!first.ok);
   assert.equal(first.code, "CLINIC_SETUP_NEEDED");
-  assert.equal((await db.query("select 1 from clinics")).rows.length, 0);
+  assert.equal(await countClinics(db), 0);
 
   assert.equal((await repo.createClinic({ clinicName: "  ", role: "ADMINISTRATOR" })).ok, false);
   const made = await repo.createClinic({ clinicName: " John Skin Clinic ", role: "ADMINISTRATOR" });
@@ -54,7 +60,7 @@ test("a new person names their clinic before anything is created", async () => {
   assert.equal(a.data.workspace.clinicId, made.data.clinicId);
   assert.deepEqual([a.data.doctors, a.data.patients, a.data.bookings], [[], [], []]);
   assert.equal((await signIn(db, "john").createClinic({ clinicName: "Second", role: "ADMINISTRATOR" })).ok, true);
-  assert.equal((await db.query("select 1 from clinics")).rows.length, 1);
+  assert.equal(await countClinics(db), 1);
 });
 
 test("an owner who is a doctor can run the clinic and sign notes alone", async () => {
@@ -112,12 +118,12 @@ test("asking for a bigger role than your membership changes nothing", async () =
 });
 
 test("the sign-in screen never picks a role, and an unknown role is refused", async () => {
-  const gate = fs.readFileSync(path.join(root, "src", "components", "AuthGate.tsx"), "utf8");
+  const gate = fs.readFileSync(path.join(web, "src", "components", "AuthGate.tsx"), "utf8");
   assert.doesNotMatch(gate, /Metadata|ADMINISTRATOR|requestedRole/);
   for (const role of [undefined, "SUPERUSER"]) {
     const table = { select: () => table, eq: () => table, gt: () => table, limit: () => Promise.resolve({ data: [{ role: "x" }], error: null }) };
     const client = { from: () => table, rpc: async () => ({ data: { clinic_id: "c1", role }, error: null }) };
-    const repo = (await import("../src/lib/store/supabase-repository.ts"))
+    const repo = (await import("@saarthi/core/store/supabase-repository"))
       .createSupabaseRepository(client as never, { fullName: "John", email: "john@example.com" });
     assert.equal((await repo.loadAll()).ok, false, String(role));
   }
@@ -137,7 +143,7 @@ test("sign-in problems are explained in plain words", async () => {
   await owner.createClinic({ clinicName: "John Skin Clinic", role: "ADMINISTRATOR" });
   await owner.inviteStaff("jake@example.com", "RECEPTIONIST", { id: "owner", name: "O", role: "ADMINISTRATOR", isOwner: true });
   // Signed in, but the sign-in doesn't carry the email address.
-  const { createSupabaseRepository } = await import("../src/lib/store/supabase-repository.ts");
+  const { createSupabaseRepository } = await import("@saarthi/core/store/supabase-repository");
   const res = await createSupabaseRepository(clientFor(db, "jake", null), { fullName: "Jake", email: "jake@example.com" })
     .createClinic({ clinicName: "Mine", role: "ADMINISTRATOR" });
   assert.ok(!res.ok);

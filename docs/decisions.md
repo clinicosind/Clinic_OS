@@ -4,6 +4,22 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: The phone app starts as a labelled sandbox
+- **Status:** added
+- **Context:** The Clerk and Supabase keys for the phone app were not available when it was built.
+- **Options considered:** Wait for the keys; ship an app that opens as a demo.
+- **Decision:** Without keys the app opens a Preview Sandbox with example patients saved on the phone, and says so on every screen. Real sign-in uses Clerk's hosted page.
+- **Why:** Staff can try every workflow now, and nobody can mistake it for the real clinic. With the hosted page the app never handles passwords.
+- **Revisit when:** The keys are added. Keys are fixed inside each build, so that needs a new build.
+
+## 2026-12-28: Clinic rules live once, in a shared package
+- **Status:** changed
+- **Context:** A phone app was added next to the website, and both need the same role, booking, allergy and note-signing rules.
+- **Options considered:** Copy the rules into the phone app; keep the website at the root and import from it; npm workspaces with `packages/core`.
+- **Decision:** npm workspaces. Core has no React, Next.js, Expo or environment variables, and a test checks this. React and Expo's native packages are pinned to the versions Expo names.
+- **Why:** Copied rules drift apart, which is unsafe for allergies and signatures. The pins are needed because npm otherwise installs newer native packages, which broke the first Android build.
+- **Revisit when:** The Expo SDK is upgraded.
+
 ## 2026-12-28: Public pages say only what is true today
 - **Status:** added
 - **Context:** the owner asked for the standard pages of a production website (`docs/prompts/2026-12-28_website-pages.md`). No price, legal name or team details are recorded, and messaging, voice, video and AI are placeholders.

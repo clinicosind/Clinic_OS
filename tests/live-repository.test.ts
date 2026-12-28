@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { hasNoKnownAllergies } from "../src/lib/domain/allergies.ts";
-import { createSupabaseRepository } from "../src/lib/store/supabase-repository.ts";
+import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
+import { createSupabaseRepository } from "@saarthi/core/store/supabase-repository";
 
 type Row = Record<string, unknown>;
 type Reply = { data: unknown; error: { message: string; code?: string } | null };

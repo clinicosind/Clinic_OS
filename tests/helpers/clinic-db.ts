@@ -8,9 +8,9 @@ import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { ClinicRepository } from "../../src/lib/store/clinic-repository.ts";
-import { createSupabaseRepository } from "../../src/lib/store/supabase-repository.ts";
-import type { StaffRole } from "../../src/lib/types.ts";
+import type { ClinicRepository } from "@saarthi/core/store/clinic-repository";
+import { createSupabaseRepository } from "@saarthi/core/store/supabase-repository";
+import type { StaffRole } from "@saarthi/core/types";
 
 const migrations = path.resolve(import.meta.dirname, "..", "..", "supabase", "migrations");
 

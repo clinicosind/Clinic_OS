@@ -6,22 +6,22 @@ import {
   getIstDateKey,
   addDaysToIstDate,
   normalizeIndianPhone,
-} from "../src/lib/domain/ist-time.ts";
+} from "@saarthi/core/domain/ist-time";
 import {
   findNextAvailableSlots,
   isValidBookingTransition,
   validateBookingSlot,
-} from "../src/lib/domain/bookings.ts";
+} from "@saarthi/core/domain/bookings";
 import {
   computeNoteContentHash,
   validateNoteForSign,
-} from "../src/lib/domain/notes.ts";
+} from "@saarthi/core/domain/notes";
 import {
   classifyFollowUpBucket,
   computeFollowUpStats,
-} from "../src/lib/domain/followups.ts";
+} from "@saarthi/core/domain/followups";
 import { openClinic } from "./helpers/clinic-db.ts";
-import type { Booking, Doctor, FollowUpTask } from "../src/lib/types.ts";
+import type { Booking, Doctor, FollowUpTask } from "@saarthi/core/types";
 
 const sampleDoctor: Doctor = {
   id: "doc-1",

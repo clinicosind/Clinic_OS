@@ -6,12 +6,15 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Phone app for clinic staff (`apps/mobile`, Expo, for Android and iPhone): today's appointments and check-in, booking approvals, new bookings from free times only, patients with allergy warnings, follow-ups, and consultation notes that a doctor signs and locks. Until Clerk and Supabase keys are added it opens as a labelled Preview Sandbox with example patients. It sends no WhatsApp or SMS and says so.
 - Public pages: how it works, features, pricing (no price set yet), roadmap, questions, about, contact, privacy policy and terms, all linked from a new footer. Also a "Page not found" page, `sitemap.xml` and `robots.txt`.
 - The waiting list form links to the privacy policy.
 - Project records: agent guide, changelog, decision log, prompt log and local check scripts.
 - Landing page at `/` with a waiting list form. Android and iPhone show "Coming soon". The form stays closed until a database is connected ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14), released in [#15](https://github.com/anandabhi25/Clinic_OS/pull/15)).
 
 ### Changed
+- The code is split into `apps/web`, `apps/mobile` and `packages/core`, which holds the clinic rules both apps use. Website addresses are unchanged. Vercel needs Root Directory set to `apps/web`, and local website keys move to `apps/web/.env.local`.
+- React 19.2.6 to 19.3.0 on the website, to match the phone app.
 - The browser title no longer says "AI clinic operations", because no AI service is connected.
 - The clinic app moved from `/` to `/app` ([#14](https://github.com/anandabhi25/Clinic_OS/pull/14)).
 - Next.js 16.2.6 to 16.5.3, for critical security alerts ([#12](https://github.com/anandabhi25/Clinic_OS/pull/12)).

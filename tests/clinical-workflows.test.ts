@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildIstIso, addDaysToIstDate, getIstDateKey } from "../src/lib/domain/ist-time.ts";
+import { buildIstIso, addDaysToIstDate, getIstDateKey } from "@saarthi/core/domain/ist-time";
 import { openClinic } from "./helpers/clinic-db.ts";
 
 test("patient registration validates phone, blocks duplicates, and persists profile updates", async () => {
