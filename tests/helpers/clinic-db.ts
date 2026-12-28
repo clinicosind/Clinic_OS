@@ -52,6 +52,7 @@ export function clientFor(db: PGlite, id: string, email: string | null = `${id}@
   const from = (table: string) => {
     let write: { kind: "insert" | "update" | "upsert"; values: Row } | null = null;
     let wantsRows = false;
+    let removing = false;
     let one: "single" | "maybe" | null = null;
     let tail = "";
     const where: string[] = [];
@@ -74,6 +75,7 @@ export function clientFor(db: PGlite, id: string, email: string | null = `${id}@
         // Like the real API, rows come back only when asked for, because reading them needs its own permission.
         sql = wantsRows ? `with q as (${body} returning *) select to_jsonb(q) as row from q` : body;
       }
+      if (removing) sql = `delete from ${table}${filter}`;
       const { rows, error } = await run(sql, params);
       if (error) return { data: null, error };
       if (!one) return { data: rows, error: null };
@@ -84,6 +86,7 @@ export function clientFor(db: PGlite, id: string, email: string | null = `${id}@
     };
     const query = {
       insert: change("insert"), update: change("update"), upsert: change("upsert"),
+      delete() { removing = true; return query; },
       select() { wantsRows = true; return query; },
       eq(column: string, value: unknown) { params.push(value); where.push(`${column} = $${params.length}`); return query; },
       gt(column: string, value: unknown) { params.push(value); where.push(`${column} > $${params.length}`); return query; },
