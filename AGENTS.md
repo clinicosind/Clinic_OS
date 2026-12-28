@@ -33,7 +33,7 @@ One backend, two front ends. Read the `AGENTS.md` inside an app before changing 
 - `apps/web/`: the Next.js website (public pages, landing page at `/`, clinic app at `/app`)
 - `apps/mobile/`: the Expo app for Android and iPhone. The two apps never import each other.
 - `tests/`: tests for everything, run by `npm test`
-- `scripts/`: local checks
+- `scripts/`: local checks, and the research papers batch job (`scripts/research/README.md`). It can cost money: only the owner runs it with `--spend`
 - `docs/`: `decisions.md`, `prompts/`, product and design documents
 - `TODO.md`: open work
 

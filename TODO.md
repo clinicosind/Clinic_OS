@@ -16,5 +16,10 @@
 - [ ] **Legal check of the privacy policy and terms** by someone qualified, before clinics store real patient data. Add the legal name of whoever runs Saarthi, and a named contact for complaints if the law requires one.
 - [ ] **Set prices** and replace the text in `apps/web/src/lib/site-pages.ts` (`pricing`). Add a refunds page before taking payment.
 - [ ] **Account deletion page** (`/delete-account`) before the phone app goes to a store.
-- [ ] **Research papers: agree the plan, then build it.** Doctors with little time read a 5 to 30 minute version of a paper. Plan and open decisions: `docs/research-papers.md`.
-- [ ] **Research papers: doctors only (must do before it is finished).** It stays open to all clinic staff, receptionists included, only while it is being built. Then allow the Doctor role and owners marked as doctors, in the database function `can_read_research()` and in `canReadResearch()`, not just by hiding the menu item.
+- [ ] **Research papers: run the migration** `supabase/migrations/202612280004_research_papers.sql` before releasing this version. Until then the screen says it isn't set up yet.
+- [ ] **Research papers: name the doctor who approves versions** (`supabase/README.md`, "Research papers reviewers"). Without one, only complete papers can be read.
+- [ ] **Research papers: trial with three papers,** after the owner approves the spend (`scripts/research/README.md`). Compare the versions with the papers, and replace the estimated costs and reading speed in `docs/research-papers.md`.
+- [ ] **Research papers: try it signed in** on a real account. It was checked with the real screens and database rules, but not with a login.
+- [ ] **Research papers: phone app screen,** on the same tables and shared rules.
+- [ ] **Research papers: load the library in pages** before it holds a few hundred papers.
+- [ ] **Research papers: doctors only (must do before it is finished).** It stays open to all clinic staff, receptionists included, only while it is being built. Then follow the steps at the top of `supabase/later/research_doctors_only.sql`, which allows the Doctor role and owners marked as doctors, in the database and in the menu.

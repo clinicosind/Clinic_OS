@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-28: Research papers, shortened beforehand by AI and approved by a doctor
+- **Status:** added
+- **Context:** Doctors have little time to read papers. The owner wants versions of 5 to 30 minutes, made in one batch and not on demand. Full plan: `docs/research-papers.md`.
+- **Options considered:** Papers: everything on PubMed Central; also non-commercial licences; only CC BY and CC0. Checking: automatic checks only; a doctor's approval as well. Approval: any doctor; a list kept by hand. AI: Claude Opus 5.6; Claude Sonnet 5.6 at half the price.
+- **Decision:** Agreed by the owner: only CC BY and CC0, automatic checks and then a doctor's approval, and Claude Opus 5.6. All staff can open it while it is being built, then doctors only. Added while building: only doctors on a hand-kept list can approve.
+- **Why:** Other licences forbid changed versions or commercial use. Doctors may act on what they read, and a check by code can't catch every change of meaning. Papers are shared by all clinics, and anyone can open a clinic and call themselves a doctor.
+- **Revisit when:** The three-paper trial shows the real cost and quality, or approving becomes the slow step.
+
 ## 2026-12-28: Edits save only what changed, and numbers come from the patient
 - **Status:** changed
 - **Context:** The edit form saved every field, so two people with one patient open could undo each other's work, including an allergy. Bookings and follow-ups also keep their own copy of the number, which goes out of date.

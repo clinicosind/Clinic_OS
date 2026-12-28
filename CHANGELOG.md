@@ -6,6 +6,8 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 
 ## 2026-12-28
 ### Added
+- Research papers, below the Policy assistant on the website: search the library, choose 5, 10, 15, 20 or 30 minutes or the complete paper, and come back to the same place on any screen. Staff can ask for a missing paper. Shorter versions are made by AI, labelled as such, and hidden until a listed doctor approves them. Open to all clinic staff only while it is being built. Needs the migration `202612280004_research_papers.sql`. No versions have been made yet.
+- A batch job for those papers (`npm run research`), which is a free dry run unless given a spending limit.
 - Phone app: "Edit details" on a patient, for the name, number, allergies, age and the rest. It asks before removing a recorded allergy.
 - First login asks for the clinic's name and whether you are a doctor. A new clinic then shows what to do first: add a doctor, a patient, a booking. Administrators can rename the clinic.
 - An owner who is a doctor can sign notes, after marking themselves as one in Doctors. Needs the migration `202612280003_owner_doctor_signing.sql`.

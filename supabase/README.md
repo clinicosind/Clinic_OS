@@ -21,6 +21,7 @@ No shared JWT secrets or custom password flows are required.
    - then `supabase/migrations/202612280001_invites_and_booking_rules.sql`
    - then `supabase/migrations/202612280002_waitlist.sql` (landing page waiting list; read it in Table Editor -> `waitlist_signups`)
    - then `supabase/migrations/202612280003_owner_doctor_signing.sql` (lets an owner who is a doctor sign notes)
+   - then `supabase/migrations/202612280004_research_papers.sql` (research papers)
    *(Note: `202607240001_saarthi_beta.sql` is kept only for historical reference from the pre-Clerk prototype — do not apply it on a fresh Clerk-backed project.)*
 4. Open **Database -> Security Advisor** and confirm every table in `public` reports **Row Level Security enabled** with zero anonymous access.
 5. Copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or anon key) from **Project Settings -> API**.
@@ -38,6 +39,16 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 The phone app uses the same project through three public variables, listed in `apps/mobile/.env.example`. In Clerk, also turn on **Native applications -> Native API**. Never give the phone app a secret key.
 
+## Research papers reviewers
+
+A shorter version of a paper stays hidden until a listed doctor approves it. In the SQL Editor, add a doctor who has already signed in (use their own email):
+
+```sql
+insert into research_reviewers (user_id) select id from profiles where email = 'doctor@example.com';
+```
+
+It should say one row was added. They must also be a doctor in their clinic. `supabase/later/research_doctors_only.sql` is not a migration yet; see `TODO.md`.
+
 ## Security Guarantees Enforced in SQL
 
 - **Strict tenant isolation:** every table is scoped by `clinic_id` via `is_clinic_member(clinic_id)`.
@@ -49,3 +60,4 @@ The phone app uses the same project through three public variables, listed in `a
 - **No double-booking:** the `bookings_no_doctor_overlap` constraint also covers moved and restored bookings.
 - **Verified invitations:** an invitation is matched only on the email in the sign-in token, never one sent by the browser.
 - **Zero anonymous exposure:** `revoke all on all tables in schema public from anon`.
+- **Research papers:** one function, `can_read_research()`, decides who can use them. Only the batch job's secret key writes papers. Requests and reading places are visible only to the person who made them.
