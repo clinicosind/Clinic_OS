@@ -183,6 +183,8 @@ export type ClinicWorkspace = {
   timezone: string;
   role: StaffRole;
   isOwner: boolean;
+  /** The owner has marked themselves as a doctor. Staff doctors have the Doctor role instead. */
+  isDoctor: boolean;
 };
 
 export type ActionResult<T> =

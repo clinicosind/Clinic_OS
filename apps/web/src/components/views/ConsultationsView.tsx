@@ -77,7 +77,7 @@ export function ConsultationsView({
   const [busyMode, setBusyMode] = useState<"idle" | "draft" | "sign">("idle");
   const [formError, setFormError] = useState("");
 
-  const canSign = canSignClinicalNote(actor.role);
+  const canSign = canSignClinicalNote(actor);
   const selectedPatient =
     patients.find((p) => p.id === selectedPatientId) ?? null;
 
@@ -561,7 +561,7 @@ export function ConsultationsView({
             <br />
             {canSign
               ? "Signing locks this note for good. If a follow-up date is set, it also creates the follow-up."
-              : `Only doctors can sign notes. You are signed in as ${formatRoleLabel(actor.role)}, so you can save a draft of your own.`}
+              : `Only doctors can sign notes. You are signed in as ${formatRoleLabel(actor.role)}, so you can save a draft of your own.${actor.isOwner ? " If you are a doctor, say so in Doctors, under Your clinic." : ""}`}
           </p>
         </div>
 

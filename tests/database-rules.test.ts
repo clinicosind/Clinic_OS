@@ -68,8 +68,10 @@ test("another clinic's staff can't see or change this clinic's records", async (
 test("a receptionist can't become an administrator or sign a clinical note", async () => {
   const { db, as, clinic } = await setup();
   await as("reception");
-  const res = await db.query("update clinic_memberships set role = 'ADMINISTRATOR' where user_id = 'reception'");
-  assert.equal(res.affectedRows, 0);
+  await assert.rejects(
+    db.query("update clinic_memberships set role = 'ADMINISTRATOR' where user_id = 'reception'"),
+    /permission denied/,
+  );
   await assert.rejects(
     db.query(
       `insert into consultation_notes(clinic_id, patient_name_snapshot, author_id, specialty, note_state,

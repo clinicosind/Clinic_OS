@@ -8,10 +8,10 @@ export const ALL_STAFF_ROLES: readonly StaffRole[] = [
 ] as const;
 
 // Owning the clinic gives administrator rights in the database whatever the role, so the screens match.
-// Only signing notes still needs the Doctor role.
 
-export function canSignClinicalNote(role: StaffRole): boolean {
-  return role === "DOCTOR";
+/** The Doctor role, or the clinic's owner once they have marked themselves as a doctor. */
+export function canSignClinicalNote(who: { role: StaffRole; isOwner?: boolean; isDoctor?: boolean }): boolean {
+  return who.role === "DOCTOR" || (who.isOwner === true && who.isDoctor === true);
 }
 
 export function canDraftClinicalNote(role: StaffRole): boolean {
@@ -55,7 +55,8 @@ export function isStaffRole(value: unknown): value is StaffRole {
   return ALL_STAFF_ROLES.includes(value as StaffRole);
 }
 
-export function formatRoleLabel(role: StaffRole, isOwner = false): string {
+export function formatRoleLabel(role: StaffRole, isOwner = false, isDoctor = false): string {
+  if (isOwner && isDoctor) return "Doctor and owner";
   if (isOwner && role !== "ADMINISTRATOR") return `${formatRoleLabel(role)} and owner`;
   switch (role) {
     case "ADMINISTRATOR":

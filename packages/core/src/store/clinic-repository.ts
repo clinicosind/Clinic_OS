@@ -26,12 +26,13 @@ export type ActorContext = {
   name: string;
   role: StaffRole;
   isOwner?: boolean;
+  isDoctor?: boolean;
 };
 
 /** The owner says whether they are a doctor, because only doctors can sign notes. */
 export type CreateClinicInput = {
   clinicName: string;
-  role: Extract<StaffRole, "ADMINISTRATOR" | "DOCTOR">;
+  isDoctor: boolean;
 };
 
 export type ClinicSnapshot = {
@@ -189,6 +190,10 @@ export interface ClinicRepository {
     newDueAt: string,
     actor: ActorContext,
   ): Promise<ActionResult<FollowUpTask>>;
+  renameClinic(name: string, actor: ActorContext): Promise<ActionResult<string>>;
+  /** Only the owner can do this, and only for themselves. */
+  setOwnerIsDoctor(isDoctor: boolean, actor: ActorContext): Promise<ActionResult<boolean>>;
+
   updateAutomationRules(
     rules: ClinicAutomationRules,
     actor: ActorContext,

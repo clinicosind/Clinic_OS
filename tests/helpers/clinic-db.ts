@@ -104,7 +104,7 @@ export function clientFor(db: PGlite, id: string, email: string | null = `${id}@
   return { from, rpc } as unknown as SupabaseClient;
 }
 
-export type Person = { repo: ClinicRepository; actor: { id: string; name: string; role: StaffRole; isOwner: boolean } };
+export type Person = { repo: ClinicRepository; actor: { id: string; name: string; role: StaffRole; isOwner: boolean; isDoctor: boolean } };
 
 /** Opens the app as this person, exactly as the browser would after signing in. */
 export function signIn(db: PGlite, id: string, email?: string | null) {
@@ -117,11 +117,11 @@ export async function openClinic(...roles: StaffRole[]) {
   const enter = async (id: string, repo = signIn(db, id)): Promise<Person> => {
     const res = await repo.loadAll();
     assert.ok(res.ok, res.ok ? "" : res.error);
-    const { role, isOwner } = res.data.workspace;
-    return { repo, actor: { id, name: `Name of ${id}`, role, isOwner } };
+    const { role, isOwner, isDoctor } = res.data.workspace;
+    return { repo, actor: { id, name: `Name of ${id}`, role, isOwner, isDoctor } };
   };
   const ownerRepo = signIn(db, "owner");
-  assert.ok((await ownerRepo.createClinic({ clinicName: "John Skin Clinic", role: "ADMINISTRATOR" })).ok);
+  assert.ok((await ownerRepo.createClinic({ clinicName: "John Skin Clinic", isDoctor: false })).ok);
   const owner = await enter("owner", ownerRepo);
   const staff: Person[] = [];
   for (const role of roles) {

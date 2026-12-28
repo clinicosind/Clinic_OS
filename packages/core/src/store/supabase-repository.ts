@@ -270,6 +270,13 @@ function mapFollowUpRow(row: Record<string, unknown>): FollowUpTask {
   };
 }
 
+function clinicNameProblem(name: string): { ok: false; code: string; error: string } | null {
+  const { length } = name.trim();
+  return length >= 2 && length <= 100
+    ? null
+    : { ok: false, code: "INVALID_CLINIC_NAME", error: "Enter your clinic's name, up to 100 letters." };
+}
+
 export function createSupabaseRepository(
   client: SupabaseClient,
   person: {
@@ -288,18 +295,28 @@ export function createSupabaseRepository(
       p_full_name: person.fullName,
       p_email: person.email,
       p_clinic_name: newClinic?.clinicName.trim() ?? null,
-      p_requested_role: newClinic?.role ?? "FOLLOWUP_STAFF",
+      p_requested_role: newClinic ? "ADMINISTRATOR" : "FOLLOWUP_STAFF",
     });
     const row = data as Record<string, unknown> | null;
     if (error || !row?.clinic_id || !isStaffRole(row.role)) return clinicFailure(error);
-    cachedWorkspace = {
+    const workspace: ClinicWorkspace = {
       clinicId: String(row.clinic_id),
       clinicName: String(row.clinic_name ?? ""),
       timezone: String(row.timezone ?? "Asia/Kolkata"),
       role: row.role,
       isOwner: row.is_owner === true,
+      isDoctor: false,
     };
-    return { ok: true, data: cachedWorkspace };
+    if (workspace.isOwner) {
+      // A clinic has one owner, so this row is this person's own. "*" also works before the
+      // is_doctor column exists.
+      const own = await client.from("clinic_memberships").select("*")
+        .eq("clinic_id", workspace.clinicId).eq("is_owner", true).limit(1);
+      if (own.error) return clinicFailure(own.error);
+      workspace.isDoctor = (own.data?.[0] as { is_doctor?: boolean } | undefined)?.is_doctor === true;
+    }
+    cachedWorkspace = workspace;
+    return { ok: true, data: workspace };
   }
 
   async function findClinic(): Promise<ActionResult<ClinicWorkspace>> {
@@ -342,14 +359,54 @@ export function createSupabaseRepository(
     });
   }
 
+  async function markOwner(isDoctor: boolean): Promise<ActionResult<boolean>> {
+    const wsRes = await ensureWorkspace();
+    if (!wsRes.ok) return wsRes;
+    const ws = wsRes.data;
+    if (!ws.isOwner) {
+      return { ok: false, code: "OWNER_ONLY", error: "Only the clinic's owner can do this, and only for themselves." };
+    }
+    const { error } = await client.rpc("set_owner_is_doctor", { p_clinic_id: ws.clinicId, p_is_doctor: isDoctor });
+    if (error) {
+      console.error("set_owner_is_doctor", error.message);
+      return { ok: false, code: "OWNER_DOCTOR_FAILED", error: "That was not saved. Please try again." };
+    }
+    cachedWorkspace = { ...ws, isDoctor };
+    return { ok: true, data: isDoctor };
+  }
+
   return {
     async createClinic(input: CreateClinicInput) {
-      const clinicName = input.clinicName.trim();
-      if (clinicName.length < 2 || clinicName.length > 100) {
-        return { ok: false, code: "INVALID_CLINIC_NAME", error: "Enter your clinic's name, up to 100 letters." };
-      }
-      return enterClinic(input);
+      const badName = clinicNameProblem(input.clinicName);
+      if (badName) return badName;
+      const made = await enterClinic(input);
+      if (!made.ok || !input.isDoctor || !made.data.isOwner) return made;
+      // The clinic exists either way. If this fails, the owner can choose it again in Doctors.
+      await markOwner(true);
+      return ensureWorkspace();
     },
+
+    async renameClinic(name: string, actor: ActorContext) {
+      const wsRes = await ensureWorkspace();
+      if (!wsRes.ok) return wsRes;
+      const ws = wsRes.data;
+      if (!canInviteStaff(ws.role, ws.isOwner)) {
+        return { ok: false, code: "FORBIDDEN_ROLE", error: "Only administrators can rename the clinic." };
+      }
+      const badName = clinicNameProblem(name);
+      if (badName) return badName;
+      const clinicName = name.trim();
+      const { error } = await client.from("clinics").update({ name: clinicName }).eq("id", ws.clinicId).select("id").single();
+      if (error) {
+        console.error("rename clinic", error.message);
+        return { ok: false, code: "CLINIC_RENAME_FAILED", error: "The name was not saved. Please try again." };
+      }
+      cachedWorkspace = { ...ws, clinicName };
+      await writeAudit(ws.clinicId, actor, "clinic.renamed", "clinic", ws.clinicId, { from: ws.clinicName, to: clinicName });
+      return { ok: true, data: clinicName };
+    },
+
+    setOwnerIsDoctor: (isDoctor: boolean) => markOwner(isDoctor),
 
     async loadAll(): Promise<ActionResult<ClinicSnapshot>> {
       const wsRes = await ensureWorkspace();
@@ -899,6 +956,8 @@ export function createSupabaseRepository(
       if (!wsRes.ok) return wsRes;
       const validation = validateNoteForSign({
         role: wsRes.data.role,
+        isOwner: wsRes.data.isOwner,
+        isDoctor: wsRes.data.isDoctor,
         patientName: input.patientName,
         chiefComplaint: input.chiefComplaint,
         workingDiagnosis: input.workingDiagnosis,

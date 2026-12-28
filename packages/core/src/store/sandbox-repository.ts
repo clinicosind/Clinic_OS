@@ -79,6 +79,7 @@ export function buildEmptySandboxSnapshot(
       timezone: "Asia/Kolkata",
       role,
       isOwner: role === "ADMINISTRATOR",
+      isDoctor: false,
     },
     doctors: [],
     patients: [],
@@ -127,6 +128,7 @@ export function createSandboxRepository(options?: {
                 clinicName,
                 role: initialRole,
                 isOwner: initialRole === "ADMINISTRATOR",
+                isDoctor: false,
               },
             };
           }
@@ -173,6 +175,15 @@ export function createSandboxRepository(options?: {
   return {
     async createClinic() {
       return { ok: true, data: structuredClone(state.workspace) };
+    },
+
+    // The phone's demo has no clinic settings.
+    async renameClinic() {
+      return { ok: false, error: "The demo clinic can't be renamed." };
+    },
+
+    async setOwnerIsDoctor() {
+      return { ok: false, error: "In the demo, choose the Doctor role to sign notes." };
     },
 
     resetDemo() {
@@ -638,6 +649,8 @@ export function createSandboxRepository(options?: {
     async approveAndLockNote(input: SaveNoteInput, actor: ActorContext) {
       const validation = validateNoteForSign({
         role: actor.role,
+        isOwner: actor.isOwner,
+        isDoctor: actor.isDoctor,
         patientName: input.patientName,
         chiefComplaint: input.chiefComplaint,
         workingDiagnosis: input.workingDiagnosis,

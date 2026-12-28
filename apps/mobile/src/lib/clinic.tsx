@@ -91,8 +91,8 @@ export function ClinicProvider({ user, children }: { user: AppUser; children: Re
     return () => sub.remove();
   }, [load]);
 
-  const { role, isOwner } = snapshot.workspace;
-  const actor = useMemo<ActorContext>(() => ({ id, name: fullName, role, isOwner }), [fullName, id, isOwner, role]);
+  const { role, isOwner, isDoctor } = snapshot.workspace;
+  const actor = useMemo<ActorContext>(() => ({ id, name: fullName, role, isOwner, isDoctor }), [fullName, id, isDoctor, isOwner, role]);
 
   const run = useCallback<Clinic["run"]>(
     async (action) => {

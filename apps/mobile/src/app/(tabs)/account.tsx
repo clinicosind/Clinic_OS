@@ -16,7 +16,7 @@ export default function Account() {
       <Card>
         <Text style={s.title}>{user.fullName}</Text>
         <Text style={s.body}>{workspace.clinicName}</Text>
-        <Text style={s.small}>{formatRoleLabel(workspace.role)}</Text>
+        <Text style={s.small}>{formatRoleLabel(workspace.role, workspace.isOwner, workspace.isDoctor)}</Text>
         <Text style={s.small}>
           {mode === "supabase" ? "Connected to your clinic's live records" : "Example data, saved on this phone only"}
         </Text>

@@ -38,7 +38,7 @@ export default function NotePage() {
     return <Screen title="Consultation note" back><Notice tone="warn">Only doctors and administrators can write notes.</Notice></Screen>;
   }
 
-  const canSign = canSignClinicalNote(actor.role);
+  const canSign = canSignClinicalNote(actor);
   const today = getIstDateKey();
   const input = (): SaveNoteInput => ({
     noteId,
@@ -68,7 +68,7 @@ export default function NotePage() {
   }
   function askToSign() {
     setError("");
-    const check = validateNoteForSign({ role: actor.role, ...input() });
+    const check = validateNoteForSign({ ...actor, ...input() });
     if (!check.ok) return setError(check.error);
     Alert.alert("Sign and lock this note?", "It can't be changed after you sign.", [
       { text: "Keep editing", style: "cancel" },

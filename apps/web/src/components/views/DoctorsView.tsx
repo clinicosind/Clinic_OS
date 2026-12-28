@@ -10,6 +10,7 @@ import {
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Doctor, DoctorStatus, StaffRole } from "@saarthi/core/types";
+import { ClinicDetails } from "@/src/components/views/ClinicDetails";
 import {
   DoctorAvatar,
   Modal,
@@ -324,6 +325,8 @@ export function DoctorsView({
           })}
         </section>
       )}
+
+      {canInvite && <ClinicDetails />}
 
       <section className="panel staff-invitations">
         <div className="panel-heading">

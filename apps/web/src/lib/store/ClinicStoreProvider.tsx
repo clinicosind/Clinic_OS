@@ -93,6 +93,8 @@ type ClinicStoreContextValue = {
     taskId: string,
     newDueAt: string,
   ) => Promise<ActionResult<FollowUpTask>>;
+  renameClinic: (name: string) => Promise<ActionResult<string>>;
+  setOwnerIsDoctor: (isDoctor: boolean) => Promise<ActionResult<boolean>>;
   updateAutomationRules: (
     rules: ClinicAutomationRules,
   ) => Promise<ActionResult<ClinicAutomationRules>>;
@@ -216,8 +218,9 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
       name: user.fullName,
       role: snapshot.workspace.role,
       isOwner: snapshot.workspace.isOwner,
+      isDoctor: snapshot.workspace.isDoctor,
     }),
-    [snapshot.workspace.isOwner, snapshot.workspace.role, user.fullName, user.id],
+    [snapshot.workspace.isDoctor, snapshot.workspace.isOwner, snapshot.workspace.role, user.fullName, user.id],
   );
 
   const runAndSync = useCallback(
@@ -276,6 +279,8 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
         runAndSync(() => repo.updateFollowUpStatus(id, state, actor, note)),
       snoozeFollowUp: (id, newDueAt) =>
         runAndSync(() => repo.snoozeFollowUp(id, newDueAt, actor)),
+      renameClinic: (name) => runAndSync(() => repo.renameClinic(name, actor)),
+      setOwnerIsDoctor: (isDoctor) => runAndSync(() => repo.setOwnerIsDoctor(isDoctor, actor)),
       updateAutomationRules: (rules) =>
         runAndSync(() => repo.updateAutomationRules(rules, actor)),
 

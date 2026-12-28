@@ -48,8 +48,8 @@ test("a new person names their clinic before anything is created", async () => {
   assert.equal(first.code, "CLINIC_SETUP_NEEDED");
   assert.equal(await countClinics(db), 0);
 
-  assert.equal((await repo.createClinic({ clinicName: "  ", role: "ADMINISTRATOR" })).ok, false);
-  const made = await repo.createClinic({ clinicName: " John Skin Clinic ", role: "ADMINISTRATOR" });
+  assert.equal((await repo.createClinic({ clinicName: "  ", isDoctor: false })).ok, false);
+  const made = await repo.createClinic({ clinicName: " John Skin Clinic ", isDoctor: false });
   assert.ok(made.ok);
   assert.deepEqual([made.data.clinicName, made.data.role, made.data.isOwner], ["John Skin Clinic", "ADMINISTRATOR", true]);
 
@@ -59,16 +59,16 @@ test("a new person names their clinic before anything is created", async () => {
   assert.ok(a.ok && b.ok);
   assert.equal(a.data.workspace.clinicId, made.data.clinicId);
   assert.deepEqual([a.data.doctors, a.data.patients, a.data.bookings], [[], [], []]);
-  assert.equal((await signIn(db, "john").createClinic({ clinicName: "Second", role: "ADMINISTRATOR" })).ok, true);
+  assert.equal((await signIn(db, "john").createClinic({ clinicName: "Second", isDoctor: false })).ok, true);
   assert.equal(await countClinics(db), 1);
 });
 
 test("an owner who is a doctor can run the clinic and sign notes alone", async () => {
   const db = await openDatabase();
   const repo = signIn(db, "john");
-  const made = await repo.createClinic({ clinicName: "John Skin Clinic", role: "DOCTOR" });
+  const made = await repo.createClinic({ clinicName: "John Skin Clinic", isDoctor: true });
   assert.ok(made.ok);
-  const actor = { id: "john", name: "John", role: made.data.role, isOwner: made.data.isOwner };
+  const actor = { id: "john", name: "John", role: made.data.role, isOwner: made.data.isOwner, isDoctor: made.data.isDoctor };
   const doctor = await repo.addDoctor({ displayName: "John", specialty: "DERMATOLOGY", shiftLabel: "10 AM – 2 PM" }, actor);
   assert.ok(doctor.ok, doctor.ok ? "" : doctor.error);
   assert.ok((await repo.inviteStaff("jake@example.com", "RECEPTIONIST", actor)).ok);
@@ -106,7 +106,7 @@ test("asking for a bigger role than your membership changes nothing", async () =
     assert.equal((data as { role: string; is_owner: boolean }).role, "RECEPTIONIST");
     assert.equal((data as { role: string; is_owner: boolean }).is_owner, false);
   }
-  const again = await signIn(db, "receptionist").createClinic({ clinicName: "Mine", role: "ADMINISTRATOR" });
+  const again = await signIn(db, "receptionist").createClinic({ clinicName: "Mine", isDoctor: false });
   assert.ok(again.ok);
   assert.equal(again.data.role, "RECEPTIONIST");
 
@@ -134,18 +134,18 @@ test("owning the clinic adds administrator rights but not the right to sign note
     assert.equal(allowed("DOCTOR", true), true, allowed.name);
     assert.equal(allowed("DOCTOR"), false, allowed.name);
   }
-  assert.equal(canSignClinicalNote("ADMINISTRATOR"), false);
+  assert.equal(canSignClinicalNote({ role: "ADMINISTRATOR", isOwner: true }), false);
 });
 
 test("sign-in problems are explained in plain words", async () => {
   const db = await openDatabase();
   const owner = signIn(db, "owner");
-  await owner.createClinic({ clinicName: "John Skin Clinic", role: "ADMINISTRATOR" });
+  await owner.createClinic({ clinicName: "John Skin Clinic", isDoctor: false });
   await owner.inviteStaff("jake@example.com", "RECEPTIONIST", { id: "owner", name: "O", role: "ADMINISTRATOR", isOwner: true });
   // Signed in, but the sign-in doesn't carry the email address.
   const { createSupabaseRepository } = await import("@saarthi/core/store/supabase-repository");
   const res = await createSupabaseRepository(clientFor(db, "jake", null), { fullName: "Jake", email: "jake@example.com" })
-    .createClinic({ clinicName: "Mine", role: "ADMINISTRATOR" });
+    .createClinic({ clinicName: "Mine", isDoctor: false });
   assert.ok(!res.ok);
   assert.match(res.error, /invitation/i);
   assert.doesNotMatch(res.error, /INVITE_|Clerk|token|claim/);

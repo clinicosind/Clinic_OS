@@ -22,7 +22,7 @@ export function ClinicSetup({ onCreate, onCheckAgain }: {
     setError("");
     const result = await onCreate({
       clinicName: String(form.get("clinicName") ?? ""),
-      role: form.get("doctor") === "yes" ? "DOCTOR" : "ADMINISTRATOR",
+      isDoctor: form.get("doctor") === "yes",
     });
     if (!result.ok) {
       setError(result.error);
@@ -45,7 +45,7 @@ export function ClinicSetup({ onCreate, onCheckAgain }: {
           <legend>Are you a doctor at this clinic?</legend>
           <label><input type="radio" name="doctor" value="yes" required /> Yes, I see patients and sign notes</label>
           <label><input type="radio" name="doctor" value="no" /> No, I run the clinic</label>
-          <small>Only doctors can sign visit notes. This can&apos;t be changed here later.</small>
+          <small>Only doctors can sign visit notes. You can change this later in Doctors.</small>
         </fieldset>
         {error && <p className="auth-feedback error" role="alert">{error}</p>}
         <button className="auth-submit" type="submit" disabled={saving}>{saving ? "Creating…" : "Create clinic"}</button>
