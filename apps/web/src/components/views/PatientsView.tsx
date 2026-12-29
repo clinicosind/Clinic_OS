@@ -7,9 +7,12 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
 import { clearsAllergies, patientChanges, patientProblem } from "@saarthi/core/domain/patients";
+import { registrationConsentProblem } from "@saarthi/core/domain/consent";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Patient, Specialty } from "@saarthi/core/types";
+import { ConsentFields, ConsentPanel, readConsent } from "@/src/components/ConsentFields";
+import { CoursePanel } from "@/src/components/CoursePanel";
 import { Modal, StatusPill, useToast } from "@/src/components/ui/Primitives";
 import {
   NewBookingModal,
@@ -28,6 +31,7 @@ export function PatientsView({
     followUps,
     registerPatient,
     updatePatient,
+    recordConsent,
   } = useClinicStore();
   const { pushToast } = useToast();
 
@@ -81,6 +85,13 @@ export function PatientsView({
       return;
     }
 
+    const consent = readConsent(form);
+    const problem = registrationConsentProblem(consent, age);
+    if (problem) {
+      setFormError(problem.error);
+      return;
+    }
+
     setSubmitting(true);
     const res = await registerPatient({
       fullName: String(form.get("name") ?? ""),
@@ -93,7 +104,7 @@ export function PatientsView({
           ? "ORTHOPAEDICS"
           : "DERMATOLOGY",
       allergies: String(form.get("allergies") ?? "None reported"),
-      whatsappConsent: form.get("whatsappConsent") === "on",
+      consent,
     });
     setSubmitting(false);
 
@@ -116,7 +127,6 @@ export function PatientsView({
       phoneE164: String(form.get("phone") ?? ""),
       allergies: String(form.get("allergies") ?? ""),
       preferredLanguage: String(form.get("language")) as Patient["preferredLanguage"],
-      whatsappConsent: form.get("whatsappConsent") === "on",
     };
     const problem = patientProblem({ fullName: edited.fullName, phone: edited.phoneE164, age: "" });
     if (problem) {
@@ -239,10 +249,7 @@ export function PatientsView({
               <span><T>Known allergies</T></span>
               <input name="allergies" placeholder="None reported" />
             </label>
-            <label className="wide" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <input type="checkbox" name="whatsappConsent" style={{ width: 18, height: 18 }} />
-              <span><T>The patient agrees to get reminders on WhatsApp</T></span>
-            </label>
+            <ConsentFields />
           </div>
 
           {formError && (
@@ -387,15 +394,6 @@ export function PatientsView({
                     <span><T>Allergies</T></span>
                     <input name="allergies" defaultValue={selectedPatient.allergies} />
                   </label>
-                  <label className="wide" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <input
-                      type="checkbox"
-                      name="whatsappConsent"
-                      defaultChecked={selectedPatient.whatsappConsent}
-                      style={{ width: 18, height: 18 }}
-                    />
-                    <span>WhatsApp reminder consent active</span>
-                  </label>
                 </div>
                 <div className="editor-actions">
                   <button
@@ -430,14 +428,6 @@ export function PatientsView({
                       {selectedPatient.primarySpecialty === "ORTHOPAEDICS"
                         ? "Orthopaedics"
                         : "Dermatology"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Reminder consent</dt>
-                    <dd>
-                      {selectedPatient.whatsappConsent
-                        ? "WhatsApp consented"
-                        : "SMS / Staff call fallback only"}
                     </dd>
                   </div>
                 </dl>
@@ -477,6 +467,18 @@ export function PatientsView({
                 </div>
               </>
             )}
+
+            <ConsentPanel
+              key={selectedPatient.id}
+              patient={selectedPatient}
+              onSave={async (choice) => {
+                const res = await recordConsent(selectedPatient.id, choice);
+                if (res.ok) pushToast("The patient’s answer was saved.", "success");
+                return res;
+              }}
+            />
+
+            <CoursePanel patient={selectedPatient} />
 
             <section>
               <p className="eyebrow">APPOINTMENTS</p>

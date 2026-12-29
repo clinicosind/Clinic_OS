@@ -10,6 +10,7 @@ import { dialUrl } from "../apps/mobile/src/lib/contact.ts";
 import { installDigest } from "../apps/mobile/src/lib/digest.ts";
 import { bookableSlots, bookingMinutes, currentDay } from "../apps/mobile/src/lib/slots.ts";
 import { makeSandboxUser, parseSandboxUser } from "../apps/mobile/src/lib/session.ts";
+import { agreed } from "./helpers/consent.ts";
 
 /** Stands in for the phone's storage: it outlives a repository, as the disk outlives the app. */
 function memoryStorage() {
@@ -23,7 +24,7 @@ const reception = { id: "u1", name: "Front desk", role: "RECEPTIONIST" as const 
 const newPatient = {
   fullName: "Suresh Patil", phoneE164: "98000 11111", age: 40, sex: "Male",
   preferredLanguage: "English" as const, primarySpecialty: "DERMATOLOGY" as const,
-  allergies: "Penicillin", whatsappConsent: false,
+  allergies: "Penicillin", consent: agreed(),
 };
 
 test("work saved in the phone's storage is still there after the app is closed and reopened", async () => {

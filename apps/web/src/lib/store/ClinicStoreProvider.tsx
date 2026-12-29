@@ -15,9 +15,11 @@ import { createClerkSupabaseClient } from "@/src/lib/supabase";
 import type {
   ActionResult,
   AuditEntry,
+  Bill,
   Booking,
   BookingState,
   ClinicAutomationRules,
+  ClinicPrintDetails,
   ClinicWorkspace,
   ConsultationNote,
   Doctor,
@@ -25,14 +27,21 @@ import type {
   FollowUpStatus,
   FollowUpTask,
   Patient,
+  PaymentMethod,
   Specialty,
   StaffInvitation,
   StaffRole,
+  TreatmentCourse,
 } from "@saarthi/core/types";
+import type { ConsentChoice } from "@saarthi/core/domain/consent";
+import type { CourseInput } from "@saarthi/core/domain/courses";
+import type { PatientDetails } from "@saarthi/core/domain/patients";
 import {
   type ActorContext,
   type ClinicRepository,
   type ClinicSnapshot,
+  type CourseChange,
+  type CreateBillInput,
   type CreateBookingInput,
   type CreateFollowUpInput,
   type RegisterPatientInput,
@@ -54,6 +63,9 @@ type ClinicStoreContextValue = {
   invitations: StaffInvitation[];
   auditLog: AuditEntry[];
   automationRules: ClinicAutomationRules;
+  courses: TreatmentCourse[];
+  bills: Bill[];
+  printDetails: ClinicPrintDetails;
   refresh: () => Promise<void>;
 
   createBooking: (input: CreateBookingInput) => Promise<ActionResult<Booking>>;
@@ -76,8 +88,9 @@ type ClinicStoreContextValue = {
   registerPatient: (input: RegisterPatientInput) => Promise<ActionResult<Patient>>;
   updatePatient: (
     patientId: string,
-    patch: Partial<RegisterPatientInput>,
+    patch: Partial<PatientDetails>,
   ) => Promise<ActionResult<Patient>>;
+  recordConsent: (patientId: string, choice: ConsentChoice) => Promise<ActionResult<Patient>>;
 
   saveNoteDraft: (input: SaveNoteInput) => Promise<ActionResult<ConsultationNote>>;
   approveAndLockNote: (
@@ -94,6 +107,12 @@ type ClinicStoreContextValue = {
     taskId: string,
     newDueAt: string,
   ) => Promise<ActionResult<FollowUpTask>>;
+  startCourse: (input: CourseInput) => Promise<ActionResult<TreatmentCourse>>;
+  changeCourse: (courseId: string, change: CourseChange) => Promise<ActionResult<TreatmentCourse>>;
+  createBill: (input: CreateBillInput) => Promise<ActionResult<Bill>>;
+  markBillPaid: (billId: string, paidBy: PaymentMethod) => Promise<ActionResult<Bill>>;
+  cancelBill: (billId: string, reason: string) => Promise<ActionResult<Bill>>;
+  savePrintDetails: (details: ClinicPrintDetails) => Promise<ActionResult<ClinicPrintDetails>>;
   renameClinic: (name: string) => Promise<ActionResult<string>>;
   setOwnerIsDoctor: (isDoctor: boolean) => Promise<ActionResult<boolean>>;
   updateAutomationRules: (
@@ -250,6 +269,9 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
       invitations: snapshot.invitations,
       auditLog: snapshot.auditLog,
       automationRules: snapshot.automationRules,
+      courses: snapshot.courses,
+      bills: snapshot.bills,
+      printDetails: snapshot.printDetails,
       refresh,
 
       createBooking: (input) => runAndSync(() => repo.createBooking(input, actor)),
@@ -269,6 +291,7 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
         runAndSync(() => repo.registerPatient(input, actor)),
       updatePatient: (id, patch) =>
         runAndSync(() => repo.updatePatient(id, patch, actor)),
+      recordConsent: (id, choice) => runAndSync(() => repo.recordConsent(id, choice, actor)),
 
       saveNoteDraft: (input) => runAndSync(() => repo.saveNoteDraft(input, actor)),
       approveAndLockNote: (input) =>
@@ -280,6 +303,12 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
         runAndSync(() => repo.updateFollowUpStatus(id, state, actor, note)),
       snoozeFollowUp: (id, newDueAt) =>
         runAndSync(() => repo.snoozeFollowUp(id, newDueAt, actor)),
+      startCourse: (input) => runAndSync(() => repo.startCourse(input, actor)),
+      changeCourse: (id, change) => runAndSync(() => repo.changeCourse(id, change, actor)),
+      createBill: (input) => runAndSync(() => repo.createBill(input, actor)),
+      markBillPaid: (id, paidBy) => runAndSync(() => repo.markBillPaid(id, paidBy, actor)),
+      cancelBill: (id, reason) => runAndSync(() => repo.cancelBill(id, reason, actor)),
+      savePrintDetails: (details) => runAndSync(() => repo.savePrintDetails(details, actor)),
       renameClinic: (name) => runAndSync(() => repo.renameClinic(name, actor)),
       setOwnerIsDoctor: (isDoctor) => runAndSync(() => repo.setOwnerIsDoctor(isDoctor, actor)),
       updateAutomationRules: (rules) =>

@@ -30,7 +30,7 @@ export function buildMobileDemo(
     primarySpecialty: Patient["primarySpecialty"], allergies: string,
   ): Patient => ({
     id, clinicId, fullName, phoneE164, age, sex: "Male", preferredLanguage: "English",
-    primarySpecialty, allergies, whatsappConsent: true, lastVisitAt: null, createdAt: now,
+    primarySpecialty, allergies, whatsappConsent: true, consent: null, lastVisitAt: null, createdAt: now,
   });
   const patients = [
     patient("pt-suresh", "Suresh Patil", "+919800000101", 34, "ORTHOPAEDICS", "Penicillin"),

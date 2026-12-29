@@ -4,6 +4,62 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-29: The app opens on My day, a list of what is still open
+- **Status:** added
+- **Context:** Other clinic software already has a calendar, records and cheaper prices. A collaborator asked for the day to be run from the calendar.
+- **Options considered:** Add AI notes, which larger rivals already include; add more dashboard figures; list every piece of open work until it is done.
+- **Decision:** My day is the first screen. It is worked out from existing records, so nobody fills in a second list. The order depends on the person's role.
+- **Why:** It helps on the first day, and it shows money the clinic would miss. Whether clinics will pay for it is not known: no clinic has used it.
+- **Revisit when:** Three clinics have used it for two weeks.
+
+## 2026-12-29: Simple bills, and money never passes through Saarthi
+- **Status:** added
+- **Context:** A visit that isn't billed can't be found without bills in the app.
+- **Options considered:** A payment company; a UPI code to the clinic's own account; full GST invoices.
+- **Decision:** The database adds up each bill and numbers it. The UPI code pays the clinic directly, and staff mark the bill paid. Only an administrator can cancel a bill or change the UPI ID, and both are logged. Follow-up staff can't see bills.
+- **Why:** No payment licence, fee or card data. A changed UPI ID could send money to a thief, so it is restricted and logged. GST rules need an accountant first.
+- **Revisit when:** A clinic needs GST invoices or automatic payment confirmation.
+
+## 2026-12-29: A family can share a phone number
+- **Status:** changed
+- **Context:** One number could belong to one patient, so a parent and child couldn't both be registered.
+- **Options considered:** Link family accounts; allow a shared number.
+- **Decision:** The same number is allowed with a different name. The same name and number is refused.
+- **Why:** It fixes the problem without a new screen, and still stops most double entries.
+- **Revisit when:** Clinics report duplicate patients with names spelled differently.
+
+## 2026-12-29: Staff send WhatsApp messages themselves
+- **Status:** added
+- **Context:** Reminders were asked for, but automatic ones need a Meta business account and approved messages.
+- **Options considered:** Wait; connect the WhatsApp Business service; open WhatsApp with the message ready.
+- **Decision:** A link opens WhatsApp on the staff member's device, only if the patient agreed. The message never names a treatment or illness.
+- **Why:** It works today at no cost, and a person checks each message.
+- **Revisit when:** A clinic sends more messages than its staff can handle.
+
+## 2026-12-29: An example price, and the policy assistant is coming soon
+- **Status:** changed
+- **Context:** A collaborator asked for a price that can be adjusted on the page, although none is agreed, and for the policy assistant to be shown as coming soon.
+- **Options considered:** Keep "no price yet"; show fixed plans; show an example that changes with the number of doctors.
+- **Decision:** ₹1,999 a month for the first doctor and ₹999 for each extra one, marked as an example. The numbers are in `apps/web/src/lib/example-price.ts`. They are a guess, not based on clinic interviews. The assistant's file stays, and its address opens the roadmap.
+- **Why:** A number gets a more useful reaction from a clinic owner than no number.
+- **Revisit when:** The owner sets a price, or five clinic owners have reacted to it.
+
+## 2026-12-29: A patient's record needs a recorded agreement
+- **Status:** added
+- **Context:** Consent was one WhatsApp tick with no history. India's data protection duties start on 13 May 2027, and clinics will ask sooner.
+- **Options considered:** Keep the tick and add a date; ask in the app but not check in the database; save each answer for good and check in the database. For voice calls and AI notes: ask now; ask when they exist.
+- **Decision:** The database saves a patient only together with their agreement, keeps every answer, and needs a named parent or guardian under 18. Voice calls and AI notes are not asked about yet. A missing or withdrawn agreement shows a warning but does not block care.
+- **Why:** Anyone can call the database with the public key, so a check only in the app is no check. Agreement to something that doesn't exist isn't informed. A doctor must still be able to treat and write notes.
+- **Revisit when:** A lawyer has reviewed the notice, or a voice, AI or messaging service is connected.
+
+## 2026-12-29: The database, not the browser, says who did what and when
+- **Status:** changed
+- **Context:** The signing time and the activity log's name and time were sent by the device.
+- **Options considered:** Trust the app; set them in the database.
+- **Decision:** Triggers set them. Log entries can't be changed by anyone, or deleted for a year, which also stops a clinic being deleted by accident.
+- **Why:** A record that can be backdated proves nothing.
+- **Revisit when:** Opening a record must be logged too.
+
 ## 2026-12-28: Research papers, shortened beforehand by AI and approved by a doctor
 - **Status:** added
 - **Context:** Doctors have little time to read papers. The owner wants versions of 5 to 30 minutes, made in one batch and not on demand. Full plan: `docs/research-papers.md`.

@@ -44,6 +44,15 @@ export function canApproveBookings(role: StaffRole): boolean {
   return role === "ADMINISTRATOR" || role === "RECEPTIONIST" || role === "DOCTOR";
 }
 
+/** Follow-up staff call patients; they don't see bills. */
+export function canBill(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role !== "FOLLOWUP_STAFF";
+}
+
+export function canCancelBills(role: StaffRole, isOwner = false): boolean {
+  return isOwner || role === "ADMINISTRATOR";
+}
+
 export function canManageDoctors(role: StaffRole, isOwner = false): boolean {
   return isOwner || role === "ADMINISTRATOR" || role === "RECEPTIONIST";
 }

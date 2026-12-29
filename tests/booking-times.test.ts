@@ -50,9 +50,9 @@ test("suggested times stay inside the shift and are never in the past", () => {
 });
 
 test("WhatsApp consent is never ticked for the patient", () => {
-  const view = fs.readFileSync(path.resolve(import.meta.dirname, "../apps/web/src/components/views/PatientsView.tsx"), "utf8");
-  assert.doesNotMatch(view, /name="whatsappConsent" defaultChecked(?!=)/);
-  assert.match(view, /name="whatsappConsent"/);
+  const view = fs.readFileSync(path.resolve(import.meta.dirname, "../apps/web/src/components/ConsentFields.tsx"), "utf8");
+  assert.doesNotMatch(view, /defaultChecked(?!=)/);
+  assert.match(view, /name="whatsapp"/);
 });
 
 test("nothing in the app is written smaller than 13px", () => {
