@@ -63,6 +63,11 @@ export function formatIstShortDate(isoOrDateKey: string): string {
   }).format(date);
 }
 
+/** For paper, which is read long after: 29 Dec 2026. */
+export function formatIstFullDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-IN", { timeZone: CLINIC_TIMEZONE, day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+}
+
 export function formatIstWeekdayShort(dateKey: string): string {
   const date = new Date(`${dateKey}T00:00:00+05:30`);
   return new Intl.DateTimeFormat("en-IN", {

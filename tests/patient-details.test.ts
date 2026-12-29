@@ -82,14 +82,16 @@ test("a patient needs a name, a real mobile number and a sensible age", () => {
   for (const age of ["-1", "abc", "121", "3.5"]) assert.match(patientProblem({ ...ok, age })!, /age/, age);
 });
 
-test("a patient can't be given another patient's number, live or in the phone demo", async () => {
+test("a family can share a number, but the same name and number can't be saved twice, live or in the phone demo", async () => {
   const { owner } = await openClinic();
   const demo = createSandboxRepository({ seed: buildMobileDemo });
   for (const { repo, actor } of [owner, { repo: demo, actor: owner.actor }]) {
     const first = await repo.registerPatient(mahesh, actor);
     const second = await repo.registerPatient({ ...mahesh, fullName: "Suresh Test", phoneE164: "9000000002" }, actor);
     assert.ok(first.ok && second.ok);
-    const res = await repo.updatePatient(second.data.id, { phoneE164: mahesh.phoneE164 }, actor);
+    const child = await repo.registerPatient({ ...mahesh, fullName: "Ramesh Test" }, actor);
+    assert.ok(child.ok, "same number, another person");
+    const res = await repo.updatePatient(second.data.id, { fullName: mahesh.fullName, phoneE164: mahesh.phoneE164 }, actor);
     assert.equal(res.ok, false);
     assert.equal(res.ok ? "" : res.code, "DUPLICATE_PATIENT");
     assert.ok((await repo.updatePatient(second.data.id, { phoneE164: "9000000002" }, actor)).ok, "its own number is fine");

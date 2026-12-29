@@ -1,14 +1,14 @@
 import type { Patient } from "../types.ts";
 
 /** Change this date whenever the words of NOTICE change. Patients are then asked again. */
-export const NOTICE_VERSION = "2026-12-29";
+export const NOTICE_VERSION = "2026-12-29.2";
 
 /** What the patient is told before agreeing. A draft until a lawyer has checked it (TODO.md). */
 export const NOTICE = {
   en: {
     title: "How this clinic uses your information",
     points: [
-      "The clinic saves your name, phone number, age, allergies, appointments and the doctor's notes, so that it can treat you and follow up.",
+      "The clinic saves your name, phone number, age, allergies, appointments, treatment sessions, bills and the doctor's notes, so that it can treat you and follow up.",
       "Clinic staff can see your record. It is kept in a database in Mumbai by Saarthi, the software the clinic uses.",
       "Reminders on WhatsApp are a separate choice. You can say no and still be treated.",
       "You can ask the clinic to show, correct or delete your information, or to stop using it. Some medical records must be kept for a time by law.",
@@ -19,7 +19,7 @@ export const NOTICE = {
   hi: {
     title: "यह क्लिनिक आपकी जानकारी का उपयोग कैसे करता है",
     points: [
-      "क्लिनिक आपका नाम, फ़ोन नंबर, उम्र, एलर्जी, अपॉइंटमेंट और डॉक्टर के नोट सहेजता है, ताकि आपका इलाज और फ़ॉलो-अप हो सके।",
+      "क्लिनिक आपका नाम, फ़ोन नंबर, उम्र, एलर्जी, अपॉइंटमेंट, इलाज के सेशन, बिल और डॉक्टर के नोट सहेजता है, ताकि आपका इलाज और फ़ॉलो-अप हो सके।",
       "क्लिनिक का स्टाफ़ आपका रिकॉर्ड देख सकता है। इसे सारथी, यानी क्लिनिक का सॉफ़्टवेयर, मुंबई के डेटाबेस में रखता है।",
       "WhatsApp पर रिमाइंडर एक अलग विकल्प है। आप मना कर सकते हैं, इलाज फिर भी होगा।",
       "आप क्लिनिक से अपनी जानकारी देखने, सुधारने, मिटाने या उसका उपयोग रोकने को कह सकते हैं। कुछ मेडिकल रिकॉर्ड क़ानून के अनुसार कुछ समय तक रखने होते हैं।",

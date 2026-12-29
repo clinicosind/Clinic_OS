@@ -12,10 +12,12 @@ import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type {
+  ConsultationNote,
   FollowUpPriority,
   PrescriptionItem,
   Specialty,
 } from "@saarthi/core/types";
+import { PrescriptionSheet } from "@/src/components/PrintSheets";
 import { StatusPill, useToast } from "@/src/components/ui/Primitives";
 
 function makeRxItem(): PrescriptionItem {
@@ -77,6 +79,7 @@ export function ConsultationsView({
     useState<FollowUpPriority>("ROUTINE");
   const [busyMode, setBusyMode] = useState<"idle" | "draft" | "sign">("idle");
   const [formError, setFormError] = useState("");
+  const [printing, setPrinting] = useState<ConsultationNote | null>(null);
 
   const canSign = canSignClinicalNote(actor);
   const selectedPatient =
@@ -232,6 +235,7 @@ export function ConsultationsView({
 
   return (
     <section className="consult-layout">
+      {printing && <PrescriptionSheet note={printing} onClose={() => setPrinting(null)} />}
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <article className="panel">
           <div className="panel-heading">
@@ -375,6 +379,9 @@ export function ConsultationsView({
                       : ""}
                     {item.contentHash ? ` · Record code ${item.contentHash.slice(0, 10)}` : ""}
                   </small>
+                  {item.prescription.length > 0 && (
+                    <button type="button" className="pill-button" onClick={() => setPrinting(item)}><T>Print prescription</T></button>
+                  )}
                 </div>
               ))}
             </div>

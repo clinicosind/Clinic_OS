@@ -5,15 +5,27 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
 ## 2026-12-29
-Needs the migration `202612290001_consent_and_records.sql`, run at the same time as the release.
+Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_courses_and_bills.sql`, run in that order at the same time as the release.
 
 ### Added
+- My day, the first screen after logging in: one list of what is still open, for one doctor or the whole clinic. It holds waiting patients, bookings to approve, treatment sessions due, patients to call, visits not billed and unpaid bills.
+- Bills with several lines, a discount and a UPI code that pays the clinic directly. They are simple bills, not GST tax invoices.
+- Treatment courses, such as laser 3 of 6, on the patient's record.
+- Printed bills, and printed prescriptions from a signed note.
+- A WhatsApp button that opens a ready message on the staff member's own device, only for patients who agreed.
+- `/for-clinics`, a page to show clinic owners: a calculator for what they miss, a day to try and what Saarthi can't do yet.
+- An example price on `/pricing` that changes with the number of doctors. It is marked as not final.
 - Patient consent on the website and phone app: a notice in Hindi and English, separate answers for keeping the record and for WhatsApp, who agreed, and a way to withdraw. Every answer is kept. Under 18, a parent or guardian must be named.
 - A poster of the notice for the front desk (`/consent-poster`), with a QR code.
 - Public pages: the notice for patients, and the companies we use.
 - `docs/compliance/`: status against the rules, a breach runbook, retention and erasure steps, and a draft clinic agreement.
 
 ### Changed
+- A family can share one phone number. The same name with the same number is still refused.
+- The policy assistant is "coming soon". Its old address opens the roadmap.
+- The home page leads with My day.
+- `npm test` runs three test files at a time. All at once ran out of memory on a computer with 8 GB.
+- The notice for patients mentions sessions and bills, so posters printed earlier must be replaced.
 - The privacy policy says who is responsible for patient records, how children's details are handled, what happens after a breach and how to complain.
 - Website functions run in Mumbai, so waiting list entries are handled there.
 - Signed notes show the time as well as the date.

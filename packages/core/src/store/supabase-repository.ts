@@ -2,8 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   ActionResult,
   AuditEntry,
+  Bill,
   Booking,
   ClinicAutomationRules,
+  ClinicPrintDetails,
   ClinicWorkspace,
   ConsultationNote,
   Doctor,
@@ -11,12 +13,16 @@ import type {
   FollowUpStatus,
   FollowUpTask,
   Patient,
+  PaymentMethod,
   PrescriptionItem,
   Specialty,
   StaffInvitation,
   StaffRole,
+  TreatmentCourse,
 } from "../types.ts";
 import { registrationConsentProblem, type ConsentChoice } from "../domain/consent.ts";
+import { billProblem, isUpiId } from "../domain/billing.ts";
+import { courseProblem, type CourseInput } from "../domain/courses.ts";
 import type { PatientDetails } from "../domain/patients.ts";
 import { validateBookingSlot } from "../domain/bookings.ts";
 import {
@@ -37,6 +43,8 @@ import {
   type ActorContext,
   type ClinicRepository,
   type ClinicSnapshot,
+  type CourseChange,
+  type CreateBillInput,
   type CreateBookingInput,
   type CreateClinicInput,
   type CreateFollowUpInput,
@@ -82,7 +90,7 @@ function patientFailure(
     return {
       ok: false,
       code: "DUPLICATE_PATIENT",
-      error: "A patient with this mobile number is already registered. Search for the number in Patients.",
+      error: "This patient is already registered with this mobile number. Search for the number in Patients.",
     };
   }
   const known = error?.message.match(/^(CONSENT_[A-Z_]+): (.+)$/);
@@ -285,6 +293,41 @@ function mapFollowUpRow(row: Record<string, unknown>): FollowUpTask {
   };
 }
 
+function mapCourseRow(row: Record<string, unknown>): TreatmentCourse {
+  return {
+    id: String(row.id),
+    clinicId: String(row.clinic_id),
+    patientId: String(row.patient_id),
+    name: String(row.name),
+    totalSessions: Number(row.total_sessions),
+    gapDays: Number(row.gap_days),
+    startsOn: String(row.starts_on),
+    sessionsDone: Number(row.sessions_done),
+    lastSessionOn: row.last_session_on ? String(row.last_session_on) : null,
+    state: row.state as TreatmentCourse["state"],
+    createdAt: String(row.created_at),
+  };
+}
+
+function mapBillRow(row: Record<string, unknown>): Bill {
+  return {
+    id: String(row.id),
+    clinicId: String(row.clinic_id),
+    billNo: Number(row.bill_no),
+    patientId: row.patient_id ? String(row.patient_id) : null,
+    patientName: String(row.patient_name_snapshot),
+    bookingId: row.booking_id ? String(row.booking_id) : null,
+    items: row.items as Bill["items"],
+    discount: Number(row.discount),
+    total: Number(row.total),
+    state: row.state as Bill["state"],
+    paidBy: (row.paid_by as Bill["paidBy"]) ?? null,
+    paidAt: row.paid_at ? String(row.paid_at) : null,
+    cancelReason: row.cancel_reason ? String(row.cancel_reason) : null,
+    createdAt: String(row.created_at),
+  };
+}
+
 function clinicNameProblem(name: string): { ok: false; code: string; error: string } | null {
   const { length } = name.trim();
   return length >= 2 && length <= 100
@@ -374,6 +417,18 @@ export function createSupabaseRepository(
     });
   }
 
+  /** Calls a database function that saves a course or a bill, and shows its own words when it refuses. */
+  async function saveMoney<T>(name: string, args: Record<string, unknown>, map: (row: Record<string, unknown>) => T): Promise<ActionResult<T>> {
+    const wsRes = await ensureWorkspace();
+    if (!wsRes.ok) return wsRes;
+    const { data, error } = await client.rpc(name, args);
+    if (!error && data) return { ok: true, data: map(data as Record<string, unknown>) };
+    const known = error?.message.match(/^((?:BILL|COURSE)_[A-Z_]+): (.+)$/);
+    if (known) return { ok: false, code: known[1], error: known[2] };
+    console.error(name, error?.message);
+    return { ok: false, code: "SAVE_FAILED", error: "That was not saved. Please try again." };
+  }
+
   async function markOwner(isDoctor: boolean): Promise<ActionResult<boolean>> {
     const wsRes = await ensureWorkspace();
     if (!wsRes.ok) return wsRes;
@@ -437,6 +492,10 @@ export function createSupabaseRepository(
         invitationsRes,
         settingsRes,
         auditRes,
+        coursesRes,
+        billsRes,
+        unpaidRes,
+        clinicRes,
       ] = await Promise.all([
         client
           .from("doctors")
@@ -487,6 +546,11 @@ export function createSupabaseRepository(
               .order("occurred_at", { ascending: false })
               .limit(100)
           : Promise.resolve({ data: [], error: null }),
+        // ACTIVE sorts first, so running courses are never cut off by finished ones.
+        client.from("treatment_courses").select("*").eq("clinic_id", ws.clinicId).order("state").limit(MAX_ROWS),
+        client.from("bills").select("*").eq("clinic_id", ws.clinicId).order("bill_no", { ascending: false }).limit(MAX_ROWS),
+        client.from("bills").select("*").eq("clinic_id", ws.clinicId).eq("state", "UNPAID").order("bill_no", { ascending: false }).limit(MAX_ROWS),
+        client.from("clinics").select("*").eq("id", ws.clinicId).maybeSingle(),
       ]);
 
       const firstError =
@@ -494,7 +558,11 @@ export function createSupabaseRepository(
         patientsRes.error ||
         bookingsRes.error ||
         notesRes.error ||
-        followUpsRes.error;
+        followUpsRes.error ||
+        coursesRes.error ||
+        billsRes.error ||
+        unpaidRes.error ||
+        clinicRes.error;
       if (firstError) {
         return {
           ok: false,
@@ -546,6 +614,7 @@ export function createSupabaseRepository(
         };
       });
 
+      const clinicRow = clinicRes.data as Record<string, unknown> | null;
       const settingsRow = settingsRes.data as Record<string, unknown> | null;
       const automationRules: ClinicAutomationRules = settingsRow
         ? {
@@ -577,6 +646,14 @@ export function createSupabaseRepository(
           invitations,
           auditLog,
           automationRules,
+          courses: (coursesRes.data ?? []).map((row) => mapCourseRow(row as Record<string, unknown>)),
+          bills: [...new Map([...(billsRes.data ?? []), ...(unpaidRes.data ?? [])]
+            .map((row) => mapBillRow(row as Record<string, unknown>)).map((bill) => [bill.id, bill])).values()],
+          printDetails: {
+            address: String(clinicRow?.address ?? ""),
+            phone: String(clinicRow?.phone ?? ""),
+            upiId: String(clinicRow?.upi_id ?? ""),
+          },
         },
       };
     },
@@ -852,6 +929,55 @@ export function createSupabaseRepository(
         return patientFailure(error, "PATIENT_CREATE_FAILED", "Failed to save patient record.");
       }
       return { ok: true, data: mapPatientRow(data as Record<string, unknown>) };
+    },
+
+    async startCourse(input: CourseInput) {
+      const problem = courseProblem(input);
+      if (problem) return { ok: false, code: "COURSE_INVALID", error: problem };
+      return saveMoney("start_course", {
+        p_patient_id: input.patientId, p_name: input.name.trim(), p_total_sessions: input.totalSessions,
+        p_gap_days: input.gapDays, p_starts_on: input.startsOn,
+      }, mapCourseRow);
+    },
+
+    async changeCourse(courseId: string, change: CourseChange) {
+      return saveMoney("change_course", { p_course_id: courseId, p_change: change }, mapCourseRow);
+    },
+
+    async createBill(input: CreateBillInput) {
+      const problem = billProblem(input.items, input.discount);
+      if (problem) return { ok: false, code: "BILL_INVALID", error: problem };
+      return saveMoney("create_bill", {
+        p_patient_id: input.patientId, p_booking_id: input.bookingId, p_items: input.items, p_discount: input.discount,
+      }, mapBillRow);
+    },
+
+    async markBillPaid(billId: string, paidBy: PaymentMethod) {
+      return saveMoney("mark_bill_paid", { p_bill_id: billId, p_paid_by: paidBy }, mapBillRow);
+    },
+
+    async cancelBill(billId: string, reason: string) {
+      return saveMoney("cancel_bill", { p_bill_id: billId, p_reason: reason }, mapBillRow);
+    },
+
+    async savePrintDetails(details: ClinicPrintDetails) {
+      const wsRes = await ensureWorkspace();
+      if (!wsRes.ok) return wsRes;
+      const ws = wsRes.data;
+      if (!canInviteStaff(ws.role, ws.isOwner)) {
+        return { ok: false, code: "FORBIDDEN_ROLE", error: "Only administrators can change these details." };
+      }
+      const clean = { address: details.address.trim(), phone: details.phone.trim(), upiId: details.upiId.trim() };
+      if (clean.upiId && !isUpiId(clean.upiId)) {
+        return { ok: false, code: "INVALID_UPI", error: "Enter a UPI ID like clinicname@bank, or leave it empty." };
+      }
+      const { error } = await client.from("clinics")
+        .update({ address: clean.address, phone: clean.phone, upi_id: clean.upiId }).eq("id", ws.clinicId).select("id").single();
+      if (error) {
+        console.error("save print details", error.message);
+        return { ok: false, code: "SAVE_FAILED", error: "That was not saved. Please try again." };
+      }
+      return { ok: true, data: clean };
     },
 
     async recordConsent(patientId: string, choice: ConsentChoice) {
