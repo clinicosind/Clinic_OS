@@ -24,6 +24,7 @@ Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_co
 - A family can share one phone number. The same name with the same number is still refused.
 - The policy assistant is "coming soon". Its old address opens the roadmap.
 - The home page leads with My day.
+- `npm test` runs three test files at a time. All at once ran out of memory on a computer with 8 GB.
 - The notice for patients mentions sessions and bills, so posters printed earlier must be replaced.
 - The privacy policy says who is responsible for patient records, how children's details are handled, what happens after a breach and how to complain.
 - Website functions run in Mumbai, so waiting list entries are handled there.
