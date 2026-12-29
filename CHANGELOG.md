@@ -5,7 +5,7 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
 ## 2026-12-29
-Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_courses_and_bills.sql`, run in that order at the same time as the release.
+Released to the live site on 2026-12-29. The migrations `202612290001_consent_and_records.sql` and `202612290002_courses_and_bills.sql` were run on the live database just before it.
 
 ### Added
 - My day, the first screen after logging in: one list of what is still open, for one doctor or the whole clinic. It holds waiting patients, bookings to approve, treatment sessions due, patients to call, visits not billed and unpaid bills.

@@ -1,18 +1,15 @@
 # To do
 
-- [ ] **Run the consent migration** `supabase/migrations/202612290001_consent_and_records.sql` at the same moment this version is released. The older app can't register patients after it, and this version can't before it.
-- [ ] **Run the bills migration** `supabase/migrations/202612290002_courses_and_bills.sql` right after the consent one, at the same release. My day, bills and courses fail without it.
 - [ ] **Show `/for-clinics` to five clinic owners** before building more. Write down their own numbers, their reaction to the example price, and whether they would use it for two weeks. Needed now: nobody has confirmed that clinics want this.
 - [ ] **Doctor's registration number on prescriptions.** It is a blank line to fill in by hand. Needed before clinics print them daily.
 - [ ] **Phone app: My day, bills and courses.** The website has them; the phone app does not. Needed once a clinic uses My day.
 - [ ] **GST tax invoices.** Ask an accountant which clinics need them. Needed before a clinic that charges GST joins.
+- [ ] **Turn on database backups.** The Supabase free plan has none (checked 2026-12-29), so lost data can't be brought back. Needed before the first real patient: the Pro plan, or a regular export that someone has test-restored.
 - [ ] **Before the first real patient** (details in `docs/compliance/README.md`): a lawyer's review; a named person for complaints (`GRIEVANCE_OFFICER`); a signed clinic agreement; the breach drill; MFA in Clerk; a tested backup; the region checked in Supabase.
 - [ ] **Export and erasure.** A full clinic export and a patient's own copy. Needed before signing the clinic agreement, and by 13 May 2027 at the latest.
 - [ ] **Log who opened a record,** and limit who can read clinical notes. Today reception and follow-up staff can read every note. Needed by 13 May 2027.
-- [ ] **Run the new database migration** `supabase/migrations/202612280003_owner_doctor_signing.sql` before releasing this version. Until then, an owner's choice to sign as a doctor can't be saved.
 - [ ] **Run the browser test on the live site** with Clerk's secret key set in your own terminal (`docs/END_TO_END_TEST.md`).
 - [ ] **Move Clerk to a production instance** before real patients. It runs in development mode now.
-- [ ] **Vercel: set Root Directory to `apps/web`** before the first deploy of the new folder layout, or the build fails.
 - [ ] **Android app: connect the real clinic.** The app works, but only as a sandbox with example data. Once Clerk and Supabase are set up: turn on Clerk's Native API, add the three `EXPO_PUBLIC_...` keys to EAS (`apps/mobile/.env.example`), rebuild, and test sign-in on a real phone.
 - [ ] **Android download link.** After that, put the link in `ANDROID_APP_URL` in `apps/web/src/lib/site-pages.ts`, which turns "Coming soon" into a download button. EAS links expire, so keep the APK somewhere permanent or use the Play Store.
 - [ ] **iPhone app.** Same code, runs in the simulator. Sharing it needs a paid Apple Developer account.

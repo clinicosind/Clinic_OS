@@ -22,5 +22,6 @@ See `CHANGELOG.md` and the first five entries of this date in `docs/decisions.md
 ## Handoff
 - **Checked in a browser with made-up patients:** My day, a bill from start to paid, a course session, the printed bill and prescription, the UPI code (decoded, not paid), and the public pages at 320 and 375 pixels wide.
 - **Second round:** the whole app was run against the real migrations in a local database, with only the login replaced, as an owner, receptionist, doctor and follow-up caller. It found the faults listed under "Fixed" in `CHANGELOG.md`.
-- **Not verified:** the signed-in website with the real database, a real UPI payment, a real printer, and the phone app.
-- **Next:** run both migrations with the release, then show `/for-clinics` to five clinic owners.
+- **Released:** both migrations were run on the live database, then `dev` was merged to `main`. The public-page tests passed on the live site. A made-up clinic's day was run on the live database as a signed-in user and rolled back, so nothing was kept.
+- **Not verified:** the live website's own screens after signing in, a real UPI payment, a real printer, and the phone app.
+- **Next:** show `/for-clinics` to five clinic owners.
