@@ -14,8 +14,15 @@ import type { StaffRole } from "@saarthi/core/types";
 
 const migrations = path.resolve(import.meta.dirname, "..", "..", "supabase", "migrations");
 
-/** An empty database with every migration applied, ready to be used as a signed-in person. */
-export async function openDatabase() {
+/** Runs the migrations from one name up to, but not including, another. */
+export async function applyMigrations(db: PGlite, from: string, before = "~") {
+  for (const file of fs.readdirSync(migrations).filter((f) => f >= from && f < before).sort()) {
+    await db.exec(fs.readFileSync(path.join(migrations, file), "utf8"));
+  }
+}
+
+/** An empty database with the migrations applied, all of them unless told where to stop, ready to be used as a signed-in person. */
+export async function openDatabase(before?: string) {
   const db = new PGlite({ extensions: { btree_gist, pgcrypto } });
   await db.exec(`
     create role anon; create role authenticated; create schema auth;
@@ -24,9 +31,7 @@ export async function openDatabase() {
       as $$ select nullif(current_setting('request.jwt', true), '')::jsonb $$;
   `);
   // The July beta migration predates Clerk and must not be applied; see supabase/README.md.
-  for (const file of fs.readdirSync(migrations).filter((f) => f >= "202612").sort()) {
-    await db.exec(fs.readFileSync(path.join(migrations, file), "utf8"));
-  }
+  await applyMigrations(db, "202612", before);
   await db.exec("set role authenticated");
   return db;
 }

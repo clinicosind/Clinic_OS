@@ -3,7 +3,7 @@
 .page h1, .page h2, .page h3, .page p, .page ul, .page figure { margin: 0; }
 .page h1, .page h2, .page h3 { font-weight: 750; text-wrap: balance; }
 .page a:focus-visible, .page button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-.top, .hero, .parts, .get, .waitlist, .foot, .lead, .sections { padding-inline: max(5vw, 16px, calc((100vw - 1240px) / 2)); }
+.top, .hero, .parts, .get, .waitlist, .foot, .lead, .sections, .myDay, .tool, .closing { padding-inline: max(5vw, 16px, calc((100vw - 1240px) / 2)); }
 
 .top { align-items: center; background: var(--navy); color: #fff; display: flex; gap: 16px; justify-content: space-between; padding-block: 18px; }
 .top small { color: #c5d0e0; }
@@ -105,6 +105,36 @@
 .links a { display: inline-block; font-weight: 700; overflow-wrap: anywhere; padding-block: 10px; text-decoration: underline; text-underline-offset: 3px; }
 .sections .links a { color: var(--link); }
 
+/* My day, the calculator and the example price */
+.myDay { align-items: center; background: var(--cream); display: grid; gap: 28px clamp(28px, 5vw, 72px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); padding-block: clamp(40px, 5vw, 72px); }
+.myDay h2, .closing h2 { font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -0.03em; line-height: 1.1; }
+.myDay h2 + p { color: var(--soft); font-size: 18px; margin: 14px 0; max-width: 30em; }
+.demo { background: #fff; border-radius: 14px; overflow: hidden; }
+.page .demoHead { align-items: baseline; background: var(--sun); display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; padding: 16px 20px; }
+.page .demoHead[data-done] { background: #dff7f1; }
+.demoHead strong { font-size: 22px; letter-spacing: -0.02em; }
+.demo ul { list-style: none; padding: 0 20px; }
+.demo li { align-items: center; display: flex; gap: 12px; justify-content: space-between; padding-block: 12px; }
+.demo li + li { border-top: 1px solid #dfe3e7; }
+.demo li b { display: block; }
+.demo li[data-done] span { color: var(--soft); text-decoration: line-through; }
+.demo button { background: var(--navy); border: 0; border-radius: 8px; color: #fff; cursor: pointer; flex: none; font-weight: 700; min-height: 44px; min-width: 124px; padding: 8px 14px; }
+.demo button:disabled { background: #dff7f1; color: var(--link); cursor: default; }
+.demo .again { background: none; color: var(--link); margin: 0 6px 12px; text-decoration: underline; }
+.tool { display: grid; gap: 28px clamp(28px, 5vw, 72px); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); padding-block: clamp(28px, 4vw, 56px); }
+.toolInputs { align-content: center; display: grid; gap: 22px; }
+.toolInputs label { display: grid; gap: 8px; }
+.toolInputs label b { font-variant-numeric: tabular-nums; }
+.toolInputs input[type="range"] { accent-color: var(--link); height: 28px; width: 100%; }
+.toolInputs .check { align-items: center; display: flex; min-height: 44px; }
+.check input { accent-color: var(--link); height: 20px; width: 20px; }
+.answer { background: var(--navy); border-radius: 14px; color: #fff; padding: clamp(20px, 3vw, 32px); }
+.answer strong { display: block; font-size: clamp(36px, 5vw, 56px); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1.15; }
+.answer p:last-child { color: #c5d0e0; font-size: 15px; margin-top: 16px; }
+.answer ul { border-top: 1px solid #3a4a68; list-style: none; margin-top: 16px; padding: 12px 0 0; }
+.closing { background: var(--navy); color: #fff; padding-block: clamp(40px, 5vw, 72px); }
+.closing h2 { margin-bottom: 20px; }
+
 .form small a { text-decoration: underline; }
 .foot { background: var(--deep); color: #fff; display: grid; gap: 28px; grid-template-columns: 1.4fr repeat(3, 1fr); padding-block: 44px; }
 .foot strong { display: block; margin-bottom: 4px; }
@@ -119,7 +149,7 @@
   .lane:last-child { display: none; }
 }
 @media (max-width: 860px) {
-  .hero, .waitlist, .sections section { grid-template-columns: minmax(0, 1fr); }
+  .hero, .waitlist, .sections section, .myDay, .tool { grid-template-columns: minmax(0, 1fr); }
   .parts { gap: 40px; grid-template-columns: minmax(0, 1fr); }
   .parts article { grid-row: auto; grid-template-rows: none; }
   .get li { grid-template-columns: minmax(0, 1fr); }

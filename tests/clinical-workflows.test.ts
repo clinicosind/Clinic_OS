@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { buildIstIso, addDaysToIstDate, getIstDateKey } from "@saarthi/core/domain/ist-time";
 import { openClinic } from "./helpers/clinic-db.ts";
+import { agreed } from "./helpers/consent.ts";
 
 test("patient registration validates phone, blocks duplicates, and persists profile updates", async () => {
   const { staff: [{ repo, actor: rec }] } = await openClinic("RECEPTIONIST");
@@ -16,7 +17,7 @@ test("patient registration validates phone, blocks duplicates, and persists prof
       preferredLanguage: "Hindi",
       primarySpecialty: "DERMATOLOGY",
       allergies: "",
-      whatsappConsent: false,
+      consent: agreed(),
     },
     rec,
   );
@@ -32,7 +33,7 @@ test("patient registration validates phone, blocks duplicates, and persists prof
       preferredLanguage: "Hindi",
       primarySpecialty: "DERMATOLOGY",
       allergies: "Latex",
-      whatsappConsent: false,
+      consent: agreed(),
     },
     rec,
   );
@@ -41,14 +42,14 @@ test("patient registration validates phone, blocks duplicates, and persists prof
 
   const dup = await repo.registerPatient(
     {
-      fullName: "Meena Duplicate",
+      fullName: created.data.fullName.toUpperCase(),
       phoneE164: "+91 98123 45678",
       age: 36,
       sex: "Female",
       preferredLanguage: "Hindi",
       primarySpecialty: "DERMATOLOGY",
       allergies: "",
-      whatsappConsent: true,
+      consent: agreed({ whatsapp: true }),
     },
     rec,
   );
@@ -57,12 +58,11 @@ test("patient registration validates phone, blocks duplicates, and persists prof
 
   const updated = await repo.updatePatient(
     created.data.id,
-    { whatsappConsent: true, allergies: "Latex, Sulfa" },
+    { allergies: "Latex, Sulfa" },
     rec,
   );
   assert.equal(updated.ok, true);
   if (updated.ok) {
-    assert.equal(updated.data.whatsappConsent, true);
     assert.equal(updated.data.allergies, "Latex, Sulfa");
   }
 });

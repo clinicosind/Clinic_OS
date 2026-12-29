@@ -21,6 +21,8 @@ No shared JWT secrets or custom password flows are required.
    - then `supabase/migrations/202612280001_invites_and_booking_rules.sql`
    - then `supabase/migrations/202612280002_waitlist.sql` (landing page waiting list; read it in Table Editor -> `waitlist_signups`)
    - then `supabase/migrations/202612280003_owner_doctor_signing.sql` (lets an owner who is a doctor sign notes)
+   - then `supabase/migrations/202612290001_consent_and_records.sql` (patient consent, signing times and the activity log; run it at the same moment as the matching release)
+   - then `supabase/migrations/202612290002_courses_and_bills.sql` (treatment courses, bills and shared phone numbers; same release)
    *(Note: `202607240001_saarthi_beta.sql` is kept only for historical reference from the pre-Clerk prototype — do not apply it on a fresh Clerk-backed project.)*
 4. Open **Database -> Security Advisor** and confirm every table in `public` reports **Row Level Security enabled** with zero anonymous access.
 5. Copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or anon key) from **Project Settings -> API**.
@@ -48,4 +50,7 @@ The phone app uses the same project through three public variables, listed in `a
 - **Clash-checked bookings:** `create_booking_checked(...)` uses a transaction advisory lock to reject `ON_LEAVE` doctors and overlapping slots.
 - **No double-booking:** the `bookings_no_doctor_overlap` constraint also covers moved and restored bookings.
 - **Verified invitations:** an invitation is matched only on the email in the sign-in token, never one sent by the browser.
+- **Consent first:** patients are added only by `register_patient(...)`, together with their agreement. `patient_consents` keeps every answer and can't be written directly.
+- **Bills and courses:** written only through functions. The database works out totals and bill numbers. Follow-up staff can't read bills, and only administrators cancel them or change the UPI ID.
+- **Trustworthy log:** the database sets the name and time on every `audit_log` entry. Entries can't be changed, or deleted for a year. Because of this, deleting a clinic fails; to remove a test clinic, disable the `lock_audit_log` trigger first and enable it again afterwards.
 - **Zero anonymous exposure:** `revoke all on all tables in schema public from anon`.

@@ -1,5 +1,14 @@
 # To do
 
+- [ ] **Run the consent migration** `supabase/migrations/202612290001_consent_and_records.sql` at the same moment this version is released. The older app can't register patients after it, and this version can't before it.
+- [ ] **Run the bills migration** `supabase/migrations/202612290002_courses_and_bills.sql` right after the consent one, at the same release. My day, bills and courses fail without it.
+- [ ] **Show `/for-clinics` to five clinic owners** before building more. Write down their own numbers, their reaction to the example price, and whether they would use it for two weeks. Needed now: nobody has confirmed that clinics want this.
+- [ ] **Doctor's registration number on prescriptions.** It is a blank line to fill in by hand. Needed before clinics print them daily.
+- [ ] **Phone app: My day, bills and courses.** The website has them; the phone app does not. Needed once a clinic uses My day.
+- [ ] **GST tax invoices.** Ask an accountant which clinics need them. Needed before a clinic that charges GST joins.
+- [ ] **Before the first real patient** (details in `docs/compliance/README.md`): a lawyer's review; a named person for complaints (`GRIEVANCE_OFFICER`); a signed clinic agreement; the breach drill; MFA in Clerk; a tested backup; the region checked in Supabase.
+- [ ] **Export and erasure.** A full clinic export and a patient's own copy. Needed before signing the clinic agreement, and by 13 May 2027 at the latest.
+- [ ] **Log who opened a record,** and limit who can read clinical notes. Today reception and follow-up staff can read every note. Needed by 13 May 2027.
 - [ ] **Run the new database migration** `supabase/migrations/202612280003_owner_doctor_signing.sql` before releasing this version. Until then, an owner's choice to sign as a doctor can't be saved.
 - [ ] **Run the browser test on the live site** with Clerk's secret key set in your own terminal (`docs/END_TO_END_TEST.md`).
 - [ ] **Move Clerk to a production instance** before real patients. It runs in development mode now.
@@ -14,5 +23,5 @@
 - [ ] **Two tabs setting up at once could make two clinics.** Needs a database rule.
 - [ ] **Limit waiting list spam** before sharing the page widely. The form has no rate limit yet.
 - [ ] **Legal check of the privacy policy and terms** by someone qualified, before clinics store real patient data. Add the legal name of whoever runs Saarthi, and a named contact for complaints if the law requires one.
-- [ ] **Set prices** and replace the text in `apps/web/src/lib/site-pages.ts` (`pricing`). Add a refunds page before taking payment.
+- [ ] **Set prices.** Replace the example in `apps/web/src/lib/example-price.ts`, `PriceBuilder.tsx` and `site-pages.ts` (`pricing`). Add a refunds page before taking payment.
 - [ ] **Account deletion page** (`/delete-account`) before the phone app goes to a store.

@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { formatIstShortDate, formatRelativeDayLabel } from "@saarthi/core/domain/ist-time";
 import { canDraftClinicalNote } from "@saarthi/core/domain/permissions";
 import { AllergyBanner, BookingState } from "../../components/clinic-parts";
+import { ConsentNotice } from "../../components/ConsentFields";
 import { Button, CallButton, Card, Empty, Pill, Screen, s } from "../../components/ui";
 import { useClinic } from "../../lib/clinic";
 
@@ -23,6 +24,7 @@ export default function PatientPage() {
   return (
     <Screen title={patient.fullName} back>
       <AllergyBanner allergies={patient.allergies} />
+      <ConsentNotice patient={patient} />
       <Card>
         <Text style={s.body}>{patient.phoneE164}</Text>
         <Text style={s.small}>
@@ -33,6 +35,7 @@ export default function PatientPage() {
         </Text>
         <View style={s.wrap}>
           <CallButton phone={patient.phoneE164} />
+          <Button kind="secondary" title="Agreement" onPress={() => router.push({ pathname: "/patient/consent/[id]", params: { id } })} />
           <Button kind="secondary" title="Book" onPress={() => router.push({ pathname: "/booking/new", params: { patientId: id } })} />
           <Button kind="secondary" title="Follow-up" onPress={() => router.push({ pathname: "/follow-up/new", params: { patientId: id } })} />
           <Button kind="secondary" title="Edit details" onPress={() => router.push({ pathname: "/patient/edit/[id]", params: { id } })} />
