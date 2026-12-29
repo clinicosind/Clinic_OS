@@ -21,6 +21,7 @@ import {
   computeFollowUpStats,
 } from "@saarthi/core/domain/followups";
 import { openClinic } from "./helpers/clinic-db.ts";
+import { agreed } from "./helpers/consent.ts";
 import type { Booking, Doctor, FollowUpTask } from "@saarthi/core/types";
 
 const sampleDoctor: Doctor = {
@@ -308,7 +309,7 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       preferredLanguage: "Hindi",
       primarySpecialty: "DERMATOLOGY",
       allergies: "Sulfa drugs",
-      whatsappConsent: true,
+      consent: agreed({ whatsapp: true }),
     },
     reception.actor,
   );

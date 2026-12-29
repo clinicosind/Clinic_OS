@@ -4,6 +4,25 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
+## 2026-12-29
+Needs the migration `202612290001_consent_and_records.sql`, run at the same time as the release.
+
+### Added
+- Patient consent on the website and phone app: a notice in Hindi and English, separate answers for keeping the record and for WhatsApp, who agreed, and a way to withdraw. Every answer is kept. Under 18, a parent or guardian must be named.
+- A poster of the notice for the front desk (`/consent-poster`), with a QR code.
+- Public pages: the notice for patients, and the companies we use.
+- `docs/compliance/`: status against the rules, a breach runbook, retention and erasure steps, and a draft clinic agreement.
+
+### Changed
+- The privacy policy says who is responsible for patient records, how children's details are handled, what happens after a breach and how to complain.
+- Website functions run in Mumbai, so waiting list entries are handled there.
+- Signed notes show the time as well as the date.
+
+### Fixed
+- The signing time came from the doctor's device, so a note could be backdated. The database sets it now.
+- The activity log took its name and time from the browser, and an entry could name someone else. The database fills them in, and entries can't be changed, or deleted for a year.
+- Anyone on a clinic's staff could delete its bookings and follow-ups by calling the database directly. That is closed.
+
 ## 2026-12-28
 ### Added
 - Animations on the landing page: a doctor who waves and blinks, a running heartbeat line, a booking being approved, and a note being signed. They can be paused, and they stay still for people who ask their device for less motion. The login page has a stethoscope, and loading screens draw a heartbeat.

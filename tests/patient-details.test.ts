@@ -7,10 +7,11 @@ import { clearsAllergies, contactPhone, patientChanges, patientProblem } from "@
 import { createSandboxRepository } from "@saarthi/core/store/sandbox-repository";
 import { buildMobileDemo } from "../apps/mobile/src/lib/demo.ts";
 import { openClinic } from "./helpers/clinic-db.ts";
+import { agreed } from "./helpers/consent.ts";
 
 const mahesh = {
   fullName: "Mahesh Test", phoneE164: "9000000001", age: 34, sex: "Male", preferredLanguage: "Hindi" as const,
-  primarySpecialty: "DERMATOLOGY" as const, allergies: "Penicillin", whatsappConsent: false,
+  primarySpecialty: "DERMATOLOGY" as const, allergies: "Penicillin", consent: agreed(),
 };
 const noteFor = (patientId: string) => ({
   patientId, bookingId: null, patientName: "Mahesh Test", specialty: "DERMATOLOGY" as const,
@@ -21,7 +22,7 @@ const noteFor = (patientId: string) => ({
 test("a follow-up made by signing a note has the patient's number, and WhatsApp only with consent", async () => {
   const { staff: [reception, doctor] } = await openClinic("RECEPTIONIST", "DOCTOR");
   for (const [phoneE164, whatsappConsent, channel] of [["9000000001", false, "SMS"], ["9000000002", true, "WHATSAPP"]] as const) {
-    const saved = await reception.repo.registerPatient({ ...mahesh, phoneE164, whatsappConsent }, reception.actor);
+    const saved = await reception.repo.registerPatient({ ...mahesh, phoneE164, consent: agreed({ whatsapp: whatsappConsent }) }, reception.actor);
     assert.ok(saved.ok);
     const signed = await doctor.repo.approveAndLockNote(noteFor(saved.data.id), doctor.actor);
     assert.ok(signed.ok, signed.ok ? "" : signed.error);
@@ -63,8 +64,7 @@ test("only real differences count as changes", () => {
   const patient = buildMobileDemo().patients[0];
   assert.deepEqual(patientChanges(patient, { ...patient, fullName: ` ${patient.fullName} ` }), {});
   assert.deepEqual(patientChanges({ ...patient, allergies: "None reported" }, { ...patient, allergies: "" }), {});
-  assert.deepEqual(patientChanges(patient, { ...patient, age: null, whatsappConsent: !patient.whatsappConsent }),
-    { ...(patient.age === null ? {} : { age: null }), whatsappConsent: !patient.whatsappConsent });
+  assert.deepEqual(patientChanges(patient, { ...patient, age: null }), { age: null });
 });
 
 test("removing a recorded allergy is noticed, so the app can ask first", () => {

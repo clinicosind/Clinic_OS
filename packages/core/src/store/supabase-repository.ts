@@ -16,6 +16,8 @@ import type {
   StaffInvitation,
   StaffRole,
 } from "../types.ts";
+import { registrationConsentProblem, type ConsentChoice } from "../domain/consent.ts";
+import type { PatientDetails } from "../domain/patients.ts";
 import { validateBookingSlot } from "../domain/bookings.ts";
 import {
   buildIstIso,
@@ -83,8 +85,20 @@ function patientFailure(
       error: "A patient with this mobile number is already registered. Search for the number in Patients.",
     };
   }
+  const known = error?.message.match(/^(CONSENT_[A-Z_]+): (.+)$/);
+  if (known) return { ok: false, code: known[1], error: known[2] };
   return { ok: false, code, error: error?.message ?? fallback };
 }
+
+const consentArgs = (choice: ConsentChoice) => ({
+  p_treatment: choice.treatment,
+  p_whatsapp: choice.whatsapp,
+  p_notice_version: choice.noticeVersion,
+  p_notice_language: choice.noticeLanguage,
+  p_given_by: choice.givenBy,
+  p_guardian_name: choice.guardianName.trim(),
+  p_guardian_relation: choice.guardianRelation.trim(),
+});
 
 /** No draft was changed: it is signed already, or belongs to someone else. */
 const NOTE_LOCKED = {
@@ -160,6 +174,7 @@ function mapPatientRow(row: Record<string, unknown>): Patient {
       row.primary_specialty === "ORTHOPAEDICS" ? "ORTHOPAEDICS" : "DERMATOLOGY",
     allergies: String(row.allergies ?? "None reported"),
     whatsappConsent: Boolean(row.whatsapp_consent ?? false),
+    consent: (row.consent as Patient["consent"] | undefined) ?? null,
     lastVisitAt: row.last_visit_at ? String(row.last_visit_at) : null,
     createdAt: String(row.created_at ?? new Date().toISOString()),
   };
@@ -808,7 +823,7 @@ export function createSupabaseRepository(
       return { ok: true, data: mapBookingRow(data as Record<string, unknown>) };
     },
 
-    async registerPatient(input: RegisterPatientInput, actor: ActorContext) {
+    async registerPatient(input: RegisterPatientInput) {
       const wsRes = await ensureWorkspace();
       if (!wsRes.ok) return wsRes;
       const normalized = normalizeIndianPhone(input.phoneE164);
@@ -819,33 +834,42 @@ export function createSupabaseRepository(
           error: "Enter a valid 10-digit Indian mobile number or E.164 number.",
         };
       }
-      const { data, error } = await client
-        .from("patients")
-        .insert({
-          clinic_id: wsRes.data.clinicId,
-          created_by: actor.id,
-          full_name: input.fullName.trim(),
-          phone_e164: normalized,
-          age: input.age,
-          sex: input.sex,
-          preferred_language: input.preferredLanguage,
-          primary_specialty: input.primarySpecialty,
-          allergies: input.allergies.trim() || "None reported",
-          whatsapp_consent: input.whatsappConsent,
-        })
-        .select("*")
-        .single();
+      const problem = registrationConsentProblem(input.consent, input.age);
+      if (problem) return { ok: false, ...problem };
+      // One step in the database, so a record never exists without the agreement to keep it.
+      const { data, error } = await client.rpc("register_patient", {
+        p_clinic_id: wsRes.data.clinicId,
+        p_full_name: input.fullName.trim(),
+        p_phone_e164: normalized,
+        p_age: input.age,
+        p_sex: input.sex,
+        p_preferred_language: input.preferredLanguage,
+        p_primary_specialty: input.primarySpecialty,
+        p_allergies: input.allergies.trim(),
+        ...consentArgs(input.consent),
+      });
       if (error || !data) {
         return patientFailure(error, "PATIENT_CREATE_FAILED", "Failed to save patient record.");
       }
-      const patient = mapPatientRow(data as Record<string, unknown>);
-      await writeAudit(wsRes.data.clinicId, actor, "patient.registered", "patient", patient.id);
-      return { ok: true, data: patient };
+      return { ok: true, data: mapPatientRow(data as Record<string, unknown>) };
+    },
+
+    async recordConsent(patientId: string, choice: ConsentChoice) {
+      const wsRes = await ensureWorkspace();
+      if (!wsRes.ok) return wsRes;
+      const { data, error } = await client.rpc("record_patient_consent", {
+        p_patient_id: patientId,
+        ...consentArgs(choice),
+      });
+      if (error || !data) {
+        return patientFailure(error, "CONSENT_SAVE_FAILED", "The patient's answer was not saved. Please try again.");
+      }
+      return { ok: true, data: mapPatientRow(data as Record<string, unknown>) };
     },
 
     async updatePatient(
       patientId: string,
-      patch: Partial<RegisterPatientInput>,
+      patch: Partial<PatientDetails>,
       actor: ActorContext,
     ) {
       const wsRes = await ensureWorkspace();
@@ -869,9 +893,6 @@ export function createSupabaseRepository(
       }
       if (patch.allergies !== undefined) {
         dbPatch.allergies = patch.allergies.trim() || "None reported";
-      }
-      if (patch.whatsappConsent !== undefined) {
-        dbPatch.whatsapp_consent = patch.whatsappConsent;
       }
       const { data, error } = await client
         .from("patients")

@@ -50,6 +50,7 @@ test("a clinic's first day, from sign-up to sign-out", async ({ page, request })
     await page.getByLabel("Full name").fill(patient);
     await page.getByLabel("Mobile number").fill("+91 98765 43210");
     await page.getByLabel("Age", { exact: true }).fill("34");
+    await page.getByLabel("They heard the notice and agree to the clinic keeping this record").check();
     await page.getByRole("button", { name: "Save patient record" }).click();
     await expect(page.getByRole("heading", { name: patient })).toBeVisible();
   });

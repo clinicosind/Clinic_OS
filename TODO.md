@@ -1,5 +1,10 @@
 # To do
 
+- [ ] **Run the consent migration** `supabase/migrations/202612290001_consent_and_records.sql` at the same moment this version is released. The older app can't register patients after it, and this version can't before it.
+- [ ] **Before the first real patient** (details in `docs/compliance/README.md`): a lawyer's review; a named person for complaints (`GRIEVANCE_OFFICER`); a signed clinic agreement; the breach drill; MFA in Clerk; a tested backup; the region checked in Supabase.
+- [ ] **Let a parent and child share a phone number.** Each number can belong to one patient, so a mother and her child can't both be registered. Needed before a clinic that treats children starts.
+- [ ] **Export and erasure.** A full clinic export and a patient's own copy. Needed before signing the clinic agreement, and by 13 May 2027 at the latest.
+- [ ] **Log who opened a record,** and limit who can read clinical notes. Today reception and follow-up staff can read every note. Needed by 13 May 2027.
 - [ ] **Run the new database migration** `supabase/migrations/202612280003_owner_doctor_signing.sql` before releasing this version. Until then, an owner's choice to sign as a doctor can't be saved.
 - [ ] **Run the browser test on the live site** with Clerk's secret key set in your own terminal (`docs/END_TO_END_TEST.md`).
 - [ ] **Move Clerk to a production instance** before real patients. It runs in development mode now.

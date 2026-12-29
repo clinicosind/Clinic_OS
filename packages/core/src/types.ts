@@ -54,6 +54,17 @@ export type Doctor = {
   accent: "mint" | "blue" | "amber" | "violet" | "rose";
 };
 
+/** The database also keeps every earlier answer, in `patient_consents`. */
+export type RecordConsent = {
+  granted: boolean;
+  noticeVersion: string;
+  givenBy: "PATIENT" | "GUARDIAN";
+  guardianName: string;
+  guardianRelation: string;
+  recordedByName: string;
+  recordedAt: string;
+};
+
 export type Patient = {
   id: string;
   clinicId: string;
@@ -65,6 +76,8 @@ export type Patient = {
   primarySpecialty: Specialty;
   allergies: string;
   whatsappConsent: boolean;
+  /** The latest answer about keeping this record. Null for patients saved before it was asked. */
+  consent: RecordConsent | null;
   lastVisitAt: string | null;
   createdAt: string;
 };

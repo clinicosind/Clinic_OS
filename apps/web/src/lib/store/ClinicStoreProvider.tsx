@@ -29,6 +29,8 @@ import type {
   StaffInvitation,
   StaffRole,
 } from "@saarthi/core/types";
+import type { ConsentChoice } from "@saarthi/core/domain/consent";
+import type { PatientDetails } from "@saarthi/core/domain/patients";
 import {
   type ActorContext,
   type ClinicRepository,
@@ -76,8 +78,9 @@ type ClinicStoreContextValue = {
   registerPatient: (input: RegisterPatientInput) => Promise<ActionResult<Patient>>;
   updatePatient: (
     patientId: string,
-    patch: Partial<RegisterPatientInput>,
+    patch: Partial<PatientDetails>,
   ) => Promise<ActionResult<Patient>>;
+  recordConsent: (patientId: string, choice: ConsentChoice) => Promise<ActionResult<Patient>>;
 
   saveNoteDraft: (input: SaveNoteInput) => Promise<ActionResult<ConsultationNote>>;
   approveAndLockNote: (
@@ -269,6 +272,7 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
         runAndSync(() => repo.registerPatient(input, actor)),
       updatePatient: (id, patch) =>
         runAndSync(() => repo.updatePatient(id, patch, actor)),
+      recordConsent: (id, choice) => runAndSync(() => repo.recordConsent(id, choice, actor)),
 
       saveNoteDraft: (input) => runAndSync(() => repo.saveNoteDraft(input, actor)),
       approveAndLockNote: (input) =>
