@@ -5,7 +5,7 @@ import { formatRupees } from "@saarthi/core/domain/billing";
 import { buildDay, type DayItem, type DayKind } from "@saarthi/core/domain/day";
 import { addDaysToIstDate, formatIst24Hour, formatIstShortDate, formatIstWeekdayShort, getIstDateKey } from "@saarthi/core/domain/ist-time";
 import { contactPhone } from "@saarthi/core/domain/patients";
-import { canApproveBookings, canBill } from "@saarthi/core/domain/permissions";
+import { canApproveBookings, canBill, canSignClinicalNote } from "@saarthi/core/domain/permissions";
 import { whatsappLink } from "@saarthi/core/domain/whatsapp";
 import type { AppView } from "@saarthi/core/types";
 import { BillModal, NewBillModal } from "@/src/components/BillModals";
@@ -48,6 +48,7 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
   const today = getIstDateKey();
   const doctorId = doctors.some((d) => d.id === chosen) ? chosen : null;
   const seesBills = canBill(actor.role, actor.isOwner);
+  const writesNotes = canSignClinicalNote(actor);
   // An owner who is a doctor needs the waiting patient first, like any doctor.
   const role = actor.isDoctor ? "DOCTOR" : actor.role;
   const day = useMemo(
@@ -80,8 +81,8 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
     const message = chat && <a className="pill-button" href={chat} target="_blank" rel="noopener noreferrer">{t("WhatsApp")}</a>;
     switch (item.kind) {
       case "WAITING": return <>
-        {button("Start visit", () => onStartConsultation(item.patientId, item.id), true)}
-        {button("Seen", () => void run(item.id, () => updateBookingStatus(item.id, "COMPLETED"), "Visit saved as seen."))}
+        {writesNotes && button("Start visit", () => onStartConsultation(item.patientId, item.id), true)}
+        {button("Seen", () => void run(item.id, () => updateBookingStatus(item.id, "COMPLETED"), "Visit saved as seen."), !writesNotes)}
       </>;
       case "UNCLOSED": return <>
         {button("Seen", () => void run(item.id, () => updateBookingStatus(item.id, "COMPLETED"), "Visit saved as seen."), true)}
