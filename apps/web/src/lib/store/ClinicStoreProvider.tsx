@@ -80,6 +80,7 @@ type ClinicStoreContextValue = {
     bookingId: string,
     state: Extract<BookingState, "CONFIRMED" | "COMPLETED" | "CANCELLED">,
   ) => Promise<ActionResult<Booking>>;
+  linkBookingPatient: (bookingId: string, patientId: string) => Promise<ActionResult<Booking>>;
   toggleBookingCheckIn: (
     bookingId: string,
     checkedIn: boolean,
@@ -284,6 +285,7 @@ function OpenClinic({ snapshot, repo, loading, loadError, refresh, onSnapshot, c
         runAndSync(() => repo.rescheduleBooking(id, next, actor)),
       updateBookingStatus: (id, nextState) =>
         runAndSync(() => repo.updateBookingStatus(id, nextState, actor)),
+      linkBookingPatient: (id, patientId) => runAndSync(() => repo.linkBookingPatient(id, patientId, actor)),
       toggleBookingCheckIn: (id, checkedIn) =>
         runAndSync(() => repo.toggleBookingCheckIn(id, checkedIn, actor)),
 

@@ -14,7 +14,8 @@ const ALLOWED_TRANSITIONS: Record<BookingState, readonly BookingState[]> = {
   CONFIRMED: ["COMPLETED", "CANCELLED", "REVIEW_REQUESTED"],
   REJECTED: ["REVIEW_REQUESTED"],
   CANCELLED: ["REVIEW_REQUESTED"],
-  COMPLETED: [],
+  // Back only, for a visit marked as seen by mistake.
+  COMPLETED: ["CONFIRMED"],
 };
 
 export function isValidBookingTransition(

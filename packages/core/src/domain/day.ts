@@ -2,7 +2,7 @@ import type { Bill, Booking, ConsultationNote, FollowUpTask, Patient, StaffRole,
 import { nextSessionOn } from "./courses.ts";
 import { addDaysToIstDate, getIstDateKey } from "./ist-time.ts";
 
-export type DayKind = "WAITING" | "APPROVE" | "UNBILLED" | "UNPAID" | "SESSION" | "FOLLOW_UP" | "DRAFT";
+export type DayKind = "WAITING" | "APPROVE" | "UNCLOSED" | "UNBILLED" | "UNPAID" | "SESSION" | "FOLLOW_UP" | "DRAFT";
 
 /** One thing somebody must still do. `id` is the booking, bill, course, follow-up or note. */
 export type DayItem = {
@@ -25,14 +25,14 @@ export type ClinicDay = {
   todo: DayItem[];
 };
 
-/** Unbilled visits stay on the list this long, so one missed evening isn't lost. */
-export const UNBILLED_DAYS = 7;
+/** Visits that were not finished or billed stay on the list this long, so one missed evening isn't lost. */
+export const LOOK_BACK_DAYS = 7;
 
 const FIRST: Record<StaffRole, DayKind[]> = {
-  DOCTOR: ["WAITING", "DRAFT", "APPROVE", "SESSION", "FOLLOW_UP", "UNBILLED", "UNPAID"],
-  RECEPTIONIST: ["APPROVE", "WAITING", "UNBILLED", "UNPAID", "SESSION", "FOLLOW_UP", "DRAFT"],
-  ADMINISTRATOR: ["UNBILLED", "UNPAID", "APPROVE", "SESSION", "FOLLOW_UP", "WAITING", "DRAFT"],
-  FOLLOWUP_STAFF: ["FOLLOW_UP", "SESSION", "APPROVE", "WAITING", "DRAFT", "UNBILLED", "UNPAID"],
+  DOCTOR: ["WAITING", "DRAFT", "UNCLOSED", "APPROVE", "SESSION", "FOLLOW_UP", "UNBILLED", "UNPAID"],
+  RECEPTIONIST: ["APPROVE", "WAITING", "UNCLOSED", "UNBILLED", "UNPAID", "SESSION", "FOLLOW_UP", "DRAFT"],
+  ADMINISTRATOR: ["UNBILLED", "UNPAID", "UNCLOSED", "APPROVE", "SESSION", "FOLLOW_UP", "WAITING", "DRAFT"],
+  FOLLOWUP_STAFF: ["FOLLOW_UP", "SESSION", "APPROVE", "WAITING", "UNCLOSED", "DRAFT", "UNBILLED", "UNPAID"],
 };
 
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
@@ -44,9 +44,10 @@ export function buildDay(
     followUps: readonly FollowUpTask[]; notes: readonly ConsultationNote[]; patients: readonly Pick<Patient, "id" | "fullName">[];
   },
   who: { role: StaffRole; seesBills: boolean },
-  options: { date?: string; doctorId?: string | null } = {},
+  options: { date?: string; doctorId?: string | null; now?: string } = {},
 ): ClinicDay {
   const date = options.date ?? getIstDateKey();
+  const now = Date.parse(options.now ?? new Date().toISOString());
   const dayOf = (iso: string) => getIstDateKey(new Date(iso));
   const ofDoctor = (x: { doctorId: string | null }) => !options.doctorId || x.doctorId === options.doctorId;
   const live = clinic.bookings.filter((b) => b.state !== "REJECTED" && b.state !== "CANCELLED");
@@ -68,10 +69,16 @@ export function buildDay(
     if (!ofDoctor(b)) continue;
     const day = dayOf(b.startsAt);
     const base = { id: b.id, patientId: b.patientId, patientName: b.patientName, at: b.startsAt, due: day };
-    if (b.state === "REVIEW_REQUESTED" && day === date) add({ ...base, kind: "APPROVE", detail: b.doctorName });
-    if (b.checkedIn && b.state === "CONFIRMED" && day === date) add({ ...base, kind: "WAITING", detail: b.doctorName });
-    if (who.seesBills && b.state === "COMPLETED" && b.patientId && !billedVisits.has(b.id)
-      && day <= date && day >= addDaysToIstDate(date, -UNBILLED_DAYS)) add({ ...base, kind: "UNBILLED", detail: b.doctorName });
+    if (day < addDaysToIstDate(date, -LOOK_BACK_DAYS)) continue;
+    // A request for a later day must be answered now, not on the day itself.
+    if (b.state === "REVIEW_REQUESTED") add({ ...base, kind: "APPROVE", detail: b.doctorName });
+    if (day > date) continue;
+    if (b.state === "CONFIRMED" || b.state === "APPROVED") {
+      if (b.checkedIn && day === date) add({ ...base, kind: "WAITING", detail: b.doctorName });
+      // Its time is over and nobody said whether the patient came, so it would never be billed.
+      else if (Date.parse(b.endsAt) < now) add({ ...base, kind: "UNCLOSED", detail: b.doctorName });
+    }
+    if (who.seesBills && b.state === "COMPLETED" && !billedVisits.has(b.id)) add({ ...base, kind: "UNBILLED", detail: b.doctorName });
   }
   if (who.seesBills) for (const b of bills) {
     if (b.state === "UNPAID" && dayOf(b.createdAt) <= date && billOfDoctor(b))

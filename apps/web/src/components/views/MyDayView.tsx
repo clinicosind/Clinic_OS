@@ -3,13 +3,13 @@
 import { useMemo, useState } from "react";
 import { formatRupees } from "@saarthi/core/domain/billing";
 import { buildDay, type DayItem, type DayKind } from "@saarthi/core/domain/day";
-import { addDaysToIstDate, formatIst24Hour, formatIstWeekdayShort, getIstDateKey } from "@saarthi/core/domain/ist-time";
+import { addDaysToIstDate, formatIst24Hour, formatIstShortDate, formatIstWeekdayShort, getIstDateKey } from "@saarthi/core/domain/ist-time";
 import { contactPhone } from "@saarthi/core/domain/patients";
-import { canBill } from "@saarthi/core/domain/permissions";
+import { canApproveBookings, canBill } from "@saarthi/core/domain/permissions";
 import { whatsappLink } from "@saarthi/core/domain/whatsapp";
 import type { AppView } from "@saarthi/core/types";
 import { BillModal, NewBillModal } from "@/src/components/BillModals";
-import { StatusPill, useToast } from "@/src/components/ui/Primitives";
+import { Modal, StatusPill, useToast } from "@/src/components/ui/Primitives";
 import { NewBookingModal, type NewBookingPrefill } from "@/src/components/views/NewBookingModal";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
@@ -17,6 +17,7 @@ import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 const GROUPS: Record<DayKind, string> = {
   WAITING: "Waiting for the doctor",
   APPROVE: "Bookings to approve",
+  UNCLOSED: "Did these patients come?",
   UNBILLED: "Seen but not billed",
   UNPAID: "Bills not paid",
   SESSION: "Treatment sessions due",
@@ -33,13 +34,14 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
   onStartConsultation: (patientId: string | null, bookingId: string | null) => void;
 }) {
   const clinic = useClinicStore();
-  const { actor, workspace, bookings, bills, courses, followUps, notes, patients, doctors, changeCourse, updateFollowUpStatus } = clinic;
+  const { actor, workspace, bookings, bills, courses, followUps, notes, patients, doctors, changeCourse, updateFollowUpStatus, updateBookingStatus, toggleBookingCheckIn, linkBookingPatient } = clinic;
   const { pushToast } = useToast();
   const { t } = useLanguage();
   const [date, setDate] = useState(getIstDateKey());
   const [chosen, setChosen] = useState(savedDoctor);
   const [busy, setBusy] = useState("");
   const [billing, setBilling] = useState<DayItem | null>(null);
+  const [linking, setLinking] = useState<DayItem | null>(null);
   const [openBill, setOpenBill] = useState("");
   const [booking, setBooking] = useState<NewBookingPrefill | null>(null);
 
@@ -61,6 +63,10 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
     pushToast(res.ok ? t(done) : res.error, res.ok ? "success" : "error");
   }
 
+  /** Until the visit is billed or its note is signed, a wrong tap can be taken back. */
+  const canReopen = (id: string) => !bills.some((b) => b.bookingId === id && b.state !== "CANCELLED")
+    && !notes.some((n) => n.bookingId === id && n.noteState === "APPROVED_LOCKED");
+
   function actions(item: DayItem) {
     const patient = patients.find((p) => p.id === item.patientId);
     const button = (label: string, onClick: () => void, main = false) => (
@@ -73,9 +79,16 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
     const chat = patient && whatsappLink(patient, workspace.clinicName);
     const message = chat && <a className="pill-button" href={chat} target="_blank" rel="noopener noreferrer">{t("WhatsApp")}</a>;
     switch (item.kind) {
-      case "WAITING": return button("Start visit", () => onStartConsultation(item.patientId, item.id), true);
+      case "WAITING": return <>
+        {button("Start visit", () => onStartConsultation(item.patientId, item.id), true)}
+        {button("Seen", () => void run(item.id, () => updateBookingStatus(item.id, "COMPLETED"), "Visit saved as seen."))}
+      </>;
+      case "UNCLOSED": return <>
+        {button("Seen", () => void run(item.id, () => updateBookingStatus(item.id, "COMPLETED"), "Visit saved as seen."), true)}
+        {button("Did not come", () => void run(item.id, () => updateBookingStatus(item.id, "CANCELLED"), "Visit cancelled."))}
+      </>;
       case "APPROVE": return button("Review", () => onNavigate("Approvals"), true);
-      case "UNBILLED": return button("Make bill", () => setBilling(item), true);
+      case "UNBILLED": return button("Make bill", () => (item.patientId ? setBilling(item) : setLinking(item)), true);
       case "UNPAID": return button("Take payment", () => setOpenBill(item.id), true);
       case "DRAFT": return button("Open note", () => onStartConsultation(item.patientId, null), true);
       case "SESSION": return <>
@@ -136,7 +149,7 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
               <li key={item.id}>
                 <div>
                   <strong>{item.patientName}</strong>
-                  <small>{item.at ? `${formatIst24Hour(item.at)} · ` : ""}{item.detail}</small>
+                  <small>{item.at ? `${getIstDateKey(new Date(item.at)) === date ? "" : `${formatIstShortDate(item.at)}, `}${formatIst24Hour(item.at)} · ` : ""}{item.detail}</small>
                 </div>
                 {item.amount !== null && <b>{formatRupees(item.amount)}</b>}
                 {item.daysLate > 0 && <StatusPill tone="danger">{`${item.daysLate} ${t(item.daysLate === 1 ? "day late" : "days late")}`}</StatusPill>}
@@ -160,6 +173,14 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
                 <StatusPill tone={visit.state === "REVIEW_REQUESTED" ? "warning" : visit.checkedIn || visit.state === "COMPLETED" ? "active" : "neutral"}>
                   {visit.state === "REVIEW_REQUESTED" ? "Needs approval" : visit.state === "COMPLETED" ? "Completed" : visit.checkedIn ? "Checked in" : "Confirmed"}
                 </StatusPill>
+                {visit.state === "CONFIRMED" && !visit.checkedIn && date === today && (
+                  <button type="button" className="pill-button" disabled={busy === visit.id}
+                    onClick={() => void run(visit.id, () => toggleBookingCheckIn(visit.id, true), "Patient checked in.")}><T>Check in</T></button>
+                )}
+                {visit.state === "COMPLETED" && canReopen(visit.id) && canApproveBookings(actor.role) && (
+                  <button type="button" className="pill-button" disabled={busy === visit.id}
+                    onClick={() => void run(visit.id, () => updateBookingStatus(visit.id, "CONFIRMED"), "Visit is open again.")}><T>Not seen yet</T></button>
+                )}
               </li>
             ))}
           </ul>
@@ -169,6 +190,35 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
       {billing?.patientId && (
         <NewBillModal patientId={billing.patientId} bookingId={billing.id} onClose={() => setBilling(null)}
           onSaved={(id) => { setBilling(null); setOpenBill(id); }} />
+      )}
+      {linking && (
+        <Modal open onClose={() => setLinking(null)} title={t("Whose visit was this?")}>
+          <form className="booking-modal-form" onSubmit={async (event) => {
+            event.preventDefault();
+            const patientId = String(new FormData(event.currentTarget).get("patient"));
+            const visit = linking;
+            const res = await linkBookingPatient(visit.id, patientId);
+            if (!res.ok) return pushToast(res.error, "error");
+            setLinking(null);
+            setBilling({ ...visit, patientId });
+          }}>
+            <p><strong>{linking.patientName}</strong></p>
+            <p><T>This patient was booked without a record. A bill needs one.</T></p>
+            {patients.length > 0 && (
+              <label>
+                <span><T>Patient</T></span>
+                <select name="patient" required defaultValue={patients.find((p) => p.fullName.trim().toLowerCase() === linking.patientName.trim().toLowerCase())?.id ?? ""}>
+                  <option value="" disabled>{t("Choose a patient")}</option>
+                  {patients.map((p) => <option key={p.id} value={p.id}>{p.fullName} · {p.phoneE164}</option>)}
+                </select>
+              </label>
+            )}
+            <div className="editor-actions">
+              <button type="button" className="secondary-button" onClick={() => onNavigate("Patients")}><T>Add a new patient</T></button>
+              {patients.length > 0 && <button type="submit" className="primary-button"><T>Continue to bill</T></button>}
+            </div>
+          </form>
+        </Modal>
       )}
       {openBill && <BillModal billId={openBill} onClose={() => setOpenBill("")} />}
       {booking && <NewBookingModal open prefill={booking} onClose={() => setBooking(null)} />}
