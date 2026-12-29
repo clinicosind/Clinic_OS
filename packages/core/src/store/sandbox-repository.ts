@@ -1,6 +1,7 @@
 import type {
   ActionResult,
   AuditEntry,
+  Bill,
   Booking,
   ClinicAutomationRules,
   ConsultationNote,
@@ -9,25 +10,34 @@ import type {
   FollowUpStatus,
   FollowUpTask,
   Patient,
+  PaymentMethod,
+  ClinicPrintDetails,
   Specialty,
   StaffInvitation,
   StaffRole,
+  TreatmentCourse,
 } from "../types.ts";
 import {
   isValidBookingTransition,
   validateBookingSlot,
 } from "../domain/bookings.ts";
 import {
+  addDaysToIstDate,
   addMinutesToIso,
   buildIstIso,
+  getIstDateKey,
   isValidPhone,
   normalizeIndianPhone,
 } from "../domain/ist-time.ts";
 import { consentProblem, registrationConsentProblem, type ConsentChoice } from "../domain/consent.ts";
+import { billProblem, billTotal, isUpiId } from "../domain/billing.ts";
+import { courseProblem, type CourseInput } from "../domain/courses.ts";
 import type { PatientDetails } from "../domain/patients.ts";
 import { computeNoteContentHash, validateNoteForSign } from "../domain/notes.ts";
 import {
   canApproveBookings,
+  canBill,
+  canCancelBills,
   canInviteStaff,
   canManageAutomationRules,
   canManageDoctors,
@@ -37,6 +47,8 @@ import {
   type ActorContext,
   type ClinicRepository,
   type ClinicSnapshot,
+  type CourseChange,
+  type CreateBillInput,
   type CreateBookingInput,
   type CreateFollowUpInput,
   type RegisterPatientInput,
@@ -61,6 +73,12 @@ function computeInitials(name: string): string {
     .slice(0, 2)
     .toUpperCase() || "DR";
 }
+
+/** A family can share a number, so a person is a number and a name. */
+const samePerson = (p: Patient, phone: string, name: string) =>
+  p.phoneE164 === phone && p.fullName.trim().toLowerCase() === name.trim().toLowerCase();
+
+const NOT_ALLOWED = { ok: false, code: "FORBIDDEN_ROLE", error: "Your role can't do this." } as const;
 
 function makeId(prefix: string): string {
   const rand =
@@ -91,6 +109,9 @@ export function buildEmptySandboxSnapshot(
     invitations: [],
     auditLog: [],
     automationRules: { ...DEFAULT_AUTOMATION_RULES },
+    courses: [],
+    bills: [],
+    printDetails: { address: "", phone: "", upiId: "" },
   };
 }
 
@@ -124,6 +145,7 @@ export function createSandboxRepository(options?: {
           const parsed = JSON.parse(raw) as ClinicSnapshot;
           if (parsed && parsed.workspace && Array.isArray(parsed.bookings)) {
             return {
+              ...buildEmptySandboxSnapshot(clinicName, initialRole),
               ...parsed,
               workspace: {
                 ...parsed.workspace,
@@ -520,14 +542,12 @@ export function createSandboxRepository(options?: {
           error: "Enter a valid 10-digit Indian mobile number or E.164 number.",
         };
       }
-      const duplicate = state.patients.find(
-        (p) => p.phoneE164 === normalizedPhone,
-      );
+      const duplicate = state.patients.find((p) => samePerson(p, normalizedPhone, input.fullName));
       if (duplicate) {
         return {
           ok: false,
           code: "DUPLICATE_PATIENT",
-          error: `A patient with ${normalizedPhone} already exists (${duplicate.fullName}).`,
+          error: `${duplicate.fullName} is already registered with ${normalizedPhone}.`,
         };
       }
       const problem = registrationConsentProblem(input.consent, input.age);
@@ -554,6 +574,93 @@ export function createSandboxRepository(options?: {
       });
       persist();
       return { ok: true, data: structuredClone(created) };
+    },
+
+    async startCourse(input: CourseInput, actor: ActorContext) {
+      if (!canBill(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      const problem = courseProblem(input);
+      if (problem) return { ok: false, code: "COURSE_INVALID", error: problem };
+      const course: TreatmentCourse = {
+        ...input, name: input.name.trim(), id: makeId("crs"), clinicId: state.workspace.clinicId,
+        sessionsDone: 0, lastSessionOn: null, state: "ACTIVE", createdAt: new Date().toISOString(),
+      };
+      state = { ...state, courses: [course, ...state.courses] };
+      recordAudit(actor, "course.started", "course", course.id);
+      persist();
+      return { ok: true, data: structuredClone(course) };
+    },
+
+    async changeCourse(courseId: string, change: CourseChange, actor: ActorContext) {
+      const course = state.courses.find((c) => c.id === courseId);
+      if (!course || !canBill(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      const today = getIstDateKey();
+      if (change !== "UNDO" && course.state !== "ACTIVE") return { ok: false, code: "COURSE_ENDED", error: "This course has already ended." };
+      if (change === "DONE" && course.lastSessionOn === today) return { ok: false, code: "COURSE_DONE_TODAY", error: "Today's session is already recorded." };
+      if (change === "UNDO" && (course.sessionsDone === 0 || course.state === "STOPPED")) return { ok: false, code: "COURSE_NOTHING_TO_UNDO", error: "There is no session to undo." };
+      const sessionsDone = course.sessionsDone + (change === "DONE" ? 1 : change === "UNDO" ? -1 : 0);
+      const next: TreatmentCourse = {
+        ...course, sessionsDone,
+        // The example clinic keeps no list of past sessions, so an undo goes back to the planned day.
+        lastSessionOn: change === "DONE" ? today : change === "STOP" ? course.lastSessionOn : sessionsDone === 0 ? null : addDaysToIstDate(today, -course.gapDays),
+        state: change === "STOP" ? "STOPPED" : sessionsDone === course.totalSessions ? "FINISHED" : "ACTIVE",
+      };
+      state = { ...state, courses: state.courses.map((c) => (c.id === courseId ? next : c)) };
+      recordAudit(actor, `course.${change.toLowerCase()}`, "course", courseId);
+      persist();
+      return { ok: true, data: structuredClone(next) };
+    },
+
+    async createBill(input: CreateBillInput, actor: ActorContext) {
+      const patient = state.patients.find((p) => p.id === input.patientId);
+      if (!patient || !canBill(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      const problem = billProblem(input.items, input.discount);
+      if (problem) return { ok: false, code: "BILL_INVALID", error: problem };
+      if (input.bookingId && state.bills.some((b) => b.bookingId === input.bookingId && b.state !== "CANCELLED")) {
+        return { ok: false, code: "BILL_EXISTS", error: "This visit already has a bill." };
+      }
+      const total = billTotal(input.items, input.discount);
+      const bill: Bill = {
+        id: makeId("bill"), clinicId: state.workspace.clinicId, billNo: Math.max(0, ...state.bills.map((b) => b.billNo)) + 1,
+        patientId: patient.id, patientName: patient.fullName, bookingId: input.bookingId, items: structuredClone(input.items),
+        discount: input.discount, total, state: total === 0 ? "NO_CHARGE" : "UNPAID",
+        paidBy: null, paidAt: null, cancelReason: null, createdAt: new Date().toISOString(),
+      };
+      state = { ...state, bills: [bill, ...state.bills] };
+      recordAudit(actor, "bill.created", "bill", bill.id, { no: bill.billNo, total });
+      persist();
+      return { ok: true, data: structuredClone(bill) };
+    },
+
+    async markBillPaid(billId: string, paidBy: PaymentMethod, actor: ActorContext) {
+      const bill = state.bills.find((b) => b.id === billId);
+      if (!bill || !canBill(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      if (bill.state !== "UNPAID") return { ok: false, code: "BILL_CLOSED", error: "This bill is already paid or cancelled." };
+      const next: Bill = { ...bill, state: "PAID", paidBy, paidAt: new Date().toISOString() };
+      state = { ...state, bills: state.bills.map((b) => (b.id === billId ? next : b)) };
+      recordAudit(actor, "bill.paid", "bill", billId, { no: bill.billNo, by: paidBy });
+      persist();
+      return { ok: true, data: structuredClone(next) };
+    },
+
+    async cancelBill(billId: string, reason: string, actor: ActorContext) {
+      const bill = state.bills.find((b) => b.id === billId);
+      if (!bill || !canCancelBills(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      if (bill.state === "CANCELLED") return { ok: false, code: "BILL_CLOSED", error: "This bill is already cancelled." };
+      if (reason.trim().length < 3) return { ok: false, code: "BILL_REASON", error: "Say why the bill is cancelled." };
+      const next: Bill = { ...bill, state: "CANCELLED", cancelReason: reason.trim() };
+      state = { ...state, bills: state.bills.map((b) => (b.id === billId ? next : b)) };
+      recordAudit(actor, "bill.cancelled", "bill", billId, { no: bill.billNo });
+      persist();
+      return { ok: true, data: structuredClone(next) };
+    },
+
+    async savePrintDetails(details: ClinicPrintDetails, actor: ActorContext) {
+      if (!canInviteStaff(actor.role, actor.isOwner)) return NOT_ALLOWED;
+      const clean = { address: details.address.trim(), phone: details.phone.trim(), upiId: details.upiId.trim() };
+      if (clean.upiId && !isUpiId(clean.upiId)) return { ok: false, code: "INVALID_UPI", error: "Enter a UPI ID like clinicname@bank, or leave it empty." };
+      state = { ...state, printDetails: clean };
+      persist();
+      return { ok: true, data: clean };
     },
 
     async recordConsent(patientId: string, choice: ConsentChoice, actor: ActorContext) {
@@ -586,11 +693,11 @@ export function createSandboxRepository(options?: {
           error: "Enter a valid phone number.",
         };
       }
-      if (state.patients.some((p) => p.id !== patientId && p.phoneE164 === nextPhone)) {
+      if (state.patients.some((p) => p.id !== patientId && samePerson(p, nextPhone, patch.fullName?.trim() || existing.fullName))) {
         return {
           ok: false,
           code: "DUPLICATE_PATIENT",
-          error: "Another patient already has this mobile number.",
+          error: "Another patient has this name and mobile number.",
         };
       }
       const updated: Patient = {

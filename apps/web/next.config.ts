@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@saarthi/core"],
+  // The policy assistant is "coming soon". Its file stays in public/; remove this to open it again.
+  async redirects() {
+    return [{ source: "/policy-assistant.html", destination: "/roadmap", permanent: false }];
+  },
   async headers() {
     return [
       {

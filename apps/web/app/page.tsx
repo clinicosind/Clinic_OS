@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClinicDayPicture } from "@/src/components/ClinicDayPicture";
+import { DayDemo } from "@/src/components/DayDemo";
 import { DoctorScene } from "@/src/components/DoctorScene";
 import { SiteFrame } from "@/src/components/SiteFrame";
 import { WaitlistForm } from "@/src/components/WaitlistForm";
@@ -15,18 +16,26 @@ export default function LandingPage() {
     <SiteFrame>
       <section className={styles.hero}>
         <div>
-          <h1>Run your clinic&apos;s day from one calendar</h1>
+          <h1>Finish the clinic day with nothing forgotten</h1>
           <p>
-            Bookings, visit notes and follow-ups for skin and orthopaedics clinics in India.
-            Your staff approve every booking, and doctors sign every note.
+            Saarthi turns your calendar into one list of what is still open: visits not billed,
+            treatment sessions due and patients to call. For skin and orthopaedics clinics in India.
           </p>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#waitlist">Join the waiting list</a>
-            <Link className={styles.ghost} href="/app">Log in</Link>
+            <Link className={styles.primary} href="/for-clinics">See what your clinic misses</Link>
+            <a className={styles.ghost} href="#waitlist">Join the waiting list</a>
           </div>
         </div>
         <DoctorScene />
         <ClinicDayPicture />
+      </section>
+
+      <section className={styles.myDay}>
+        <div>
+          <h2>Try closing a day</h2>
+          <p>This is My day, with made-up patients. Press the buttons until nothing is left.</p>
+        </div>
+        <DayDemo />
       </section>
 
       <section className={styles.parts} aria-label="What Saarthi does">

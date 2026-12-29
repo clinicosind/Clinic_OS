@@ -161,6 +161,45 @@ export type FollowUpTask = {
   createdAt: string;
 };
 
+export type TreatmentCourse = {
+  id: string;
+  clinicId: string;
+  patientId: string;
+  name: string;
+  totalSessions: number;
+  gapDays: number;
+  startsOn: string; // YYYY-MM-DD
+  sessionsDone: number;
+  lastSessionOn: string | null; // YYYY-MM-DD
+  state: "ACTIVE" | "FINISHED" | "STOPPED";
+  createdAt: string;
+};
+
+/** Amounts are whole rupees. */
+export type BillItem = { label: string; amount: number };
+
+export type PaymentMethod = "CASH" | "UPI" | "CARD";
+
+export type Bill = {
+  id: string;
+  clinicId: string;
+  billNo: number;
+  patientId: string | null;
+  patientName: string;
+  bookingId: string | null;
+  items: BillItem[];
+  discount: number;
+  total: number;
+  state: "UNPAID" | "PAID" | "NO_CHARGE" | "CANCELLED";
+  paidBy: PaymentMethod | null;
+  paidAt: string | null;
+  cancelReason: string | null;
+  createdAt: string;
+};
+
+/** Printed on bills and prescriptions. */
+export type ClinicPrintDetails = { address: string; phone: string; upiId: string };
+
 export type ClinicAutomationRules = {
   autoCreateFollowUpOnSign: boolean;
   reminderLeadHours: number;
@@ -205,6 +244,8 @@ export type ActionResult<T> =
   | { ok: false; error: string; code?: string };
 
 export type AppView =
+  | "My day"
+  | "Billing"
   | "Command centre"
   | "Approvals"
   | "Clinic calendar"

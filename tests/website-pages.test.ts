@@ -25,7 +25,7 @@ test("each page has its own title, a usable description and some content", () =>
 });
 
 test("links inside the website lead to pages that exist", () => {
-  const known = new Set(["/", "/app", "/#waitlist", "/policy-assistant.html", ...SITE_PAGES.map((p) => `/${p.slug}`)]);
+  const known = new Set(["/", "/app", "/#waitlist", "/for-clinics", ...SITE_PAGES.map((p) => `/${p.slug}`)]);
   const links = [
     ...HEADER_LINKS, ...FOOTER_LINKS.flatMap((g) => g.links),
     ...SITE_PAGES.flatMap((p) => p.sections.flatMap((s) => s.links ?? [])),
@@ -46,8 +46,13 @@ test("the privacy policy names everything the waiting list saves and every servi
 });
 
 test("pages don't sell what isn't built", () => {
-  assert.doesNotMatch(textOf("features"), /whatsapp|sms|voice|\bAI\b|video/i);
+  assert.doesNotMatch(textOf("features"), /\bsms\b|\bvoice\b|\bAI\b|video/i);
+  assert.match(textOf("features"), /WhatsApp with a message ready[^"]*Your staff send it/);
+  assert.match(textOf("features"), /not GST tax invoices/);
   assert.match(textOf("pricing"), /not set/i);
+  const builder = fs.readFileSync(path.join(root, "apps", "web", "src", "components", "PriceBuilder.tsx"), "utf8");
+  assert.match(builder, /Example price/);
+  assert.match(builder, /not final/);
   assert.doesNotMatch(textOf("pricing"), /₹\s*\d/);
 });
 
@@ -71,6 +76,14 @@ test("the privacy policy says who is responsible, how to complain and what happe
   }
   // Until a real person has agreed to be named, the page says so.
   if (!GRIEVANCE_OFFICER) assert.match(policy, /We will name the person/);
+});
+
+test("the pitch says what is missing, and the policy assistant is only coming soon", () => {
+  const pitch = fs.readFileSync(path.join(root, "apps", "web", "app", "for-clinics", "page.tsx"), "utf8");
+  for (const words of [/What Saarthi can&apos;t do yet/, /GST tax invoices/, /not ready for real patients/i]) assert.match(pitch, words);
+  assert.doesNotMatch(pitch, /guarantee|trusted by|#1|best /i);
+  assert.match(fs.readFileSync(path.join(root, "apps", "web", "next.config.ts"), "utf8"), /source: "\/policy-assistant\.html", destination: "\/roadmap", permanent: false/);
+  assert.match(textOf("roadmap"), /Policy assistant[^"]*Coming soon/);
 });
 
 test("no page claims a certificate or that everything stays in India", () => {

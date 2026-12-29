@@ -10,15 +10,18 @@ import {
 } from "@/src/components/ui/Primitives";
 import { ApprovalsView } from "@/src/components/views/ApprovalsView";
 import { ClinicCalendarView } from "@/src/components/views/ClinicCalendarView";
+import { BillingView } from "@/src/components/views/BillingView";
 import { CommandCentreView } from "@/src/components/views/CommandCentreView";
 import { ConsultationsView } from "@/src/components/views/ConsultationsView";
 import { DoctorsView } from "@/src/components/views/DoctorsView";
 import { FollowUpsView } from "@/src/components/views/FollowUpsView";
+import { MyDayView } from "@/src/components/views/MyDayView";
 import { PatientsView } from "@/src/components/views/PatientsView";
 import { FirstSteps } from "@/src/components/views/FirstSteps";
 import { formatIstDayHeader, formatIstShortDate, formatIstTime } from "@saarthi/core/domain/ist-time";
 import { computeClinicMetrics, type ClinicAlert } from "@saarthi/core/domain/metrics";
 import {
+  canBill,
   canViewAuditLog,
   formatRoleLabel,
 } from "@saarthi/core/domain/permissions";
@@ -30,16 +33,26 @@ import {
 import type { AppView } from "@saarthi/core/types";
 
 const NAVIGATION: { label: AppView; icon: string }[] = [
+  { label: "My day", icon: "☀" },
   { label: "Command centre", icon: "⌂" },
   { label: "Approvals", icon: "✓" },
   { label: "Clinic calendar", icon: "▦" },
   { label: "Consultations", icon: "✚" },
   { label: "Patients", icon: "◎" },
   { label: "Follow-ups", icon: "↻" },
+  { label: "Billing", icon: "₹" },
   { label: "Doctors", icon: "♙" },
 ];
 
 const VIEW_HEADERS: Record<AppView, { title: string; subtitle: string }> = {
+  "My day": {
+    title: "My day",
+    subtitle: "Everything still to do today, until nothing is left.",
+  },
+  Billing: {
+    title: "Billing",
+    subtitle: "Bills, payments and what patients still owe.",
+  },
   "Command centre": {
     title: "Command centre",
     subtitle: "A live view of appointments, approvals, doctors, and clinical follow-ups.",
@@ -218,7 +231,7 @@ function ClinicApp() {
     refresh,
   } = useClinicStore();
   const { t } = useLanguage();
-  const [view, setView] = useState<AppView>("Command centre");
+  const [view, setView] = useState<AppView>("My day");
   const [consultContext, setConsultContext] = useState<{
     patientId: string | null;
     bookingId: string | null;
@@ -277,6 +290,7 @@ function ClinicApp() {
     .slice(0, 2)
     .toUpperCase() || "SC";
 
+  const navigation = NAVIGATION.filter((item) => item.label !== "Billing" || canBill(actor.role, actor.isOwner));
   const activeHeader = VIEW_HEADERS[view];
 
   return (
@@ -343,7 +357,7 @@ function ClinicApp() {
 
         <nav aria-label="Main navigation">
           <p><T>WORKSPACE</T></p>
-          {NAVIGATION.map((item) => (
+          {navigation.map((item) => (
             <button
               type="button"
               key={item.label}
@@ -360,26 +374,7 @@ function ClinicApp() {
               )}
             </button>
           ))}
-          <a
-            href="/policy-assistant.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 11,
-              padding: "10px 12px",
-              marginTop: 6,
-              borderRadius: 11,
-              color: "#a7c3d3",
-              textDecoration: "none",
-              fontSize: 13,
-              fontWeight: 500,
-            }}
-          >
-            <span>§</span>
-            <T>Policy assistant</T> ↗
-          </a>
+          <p className="nav-soon"><T>Policy assistant</T> · <T>Coming soon</T></p>
         </nav>
 
         <button
@@ -429,6 +424,8 @@ function ClinicApp() {
           </div>
         ) : (
           <ErrorBoundary key={view} fallbackTitle={`${activeHeader.title} encountered an error`}>
+            {view === "My day" && <MyDayView onNavigate={openView} onStartConsultation={launchConsultation} />}
+            {view === "Billing" && canBill(actor.role, actor.isOwner) && <BillingView />}
             {view === "Command centre" && (
               <CommandCentreView
                 onNavigate={openView}
@@ -472,7 +469,7 @@ function ClinicApp() {
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {(
           [
-            { label: "Command centre" as AppView, short: "Home", icon: "⌂" },
+            { label: "My day" as AppView, short: "My day", icon: "☀" },
             { label: "Approvals" as AppView, short: "Approve", icon: "✓" },
             { label: "Clinic calendar" as AppView, short: "Calendar", icon: "▦" },
             { label: "Follow-ups" as AppView, short: "Follow", icon: "↻" },
@@ -509,7 +506,7 @@ function ClinicApp() {
         title="All clinic workspaces"
       >
         <div className="timeline-list">
-          {NAVIGATION.map((item) => (
+          {navigation.map((item) => (
             <button
               type="button"
               key={item.label}
@@ -524,16 +521,6 @@ function ClinicApp() {
               </strong>
             </button>
           ))}
-          <a
-            href="/policy-assistant.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="popover-item"
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <strong>§ Policy & Compliance Assistant ↗</strong>
-            <small style={{ color: "var(--muted)" }}>Open offline handbook Q&A</small>
-          </a>
           <button
             type="button"
             className="popover-item"
@@ -586,12 +573,12 @@ function ClinicApp() {
             <p><strong>Doctor:</strong> signs visit notes and approves bookings.</p>
             <p><strong>Administrator:</strong> adds staff, changes clinic rules and sees the activity record.</p>
             <p><strong>Receptionist:</strong> handles bookings, approvals and doctors&apos; shifts.</p>
-            <p><strong>Follow-up staff:</strong> contacts patients and requests bookings.</p>
+            <p><strong>Follow-up staff:</strong> contacts patients and requests bookings. They don&apos;t see bills.</p>
             <p><strong>Owner</strong> (who created the clinic): everything an administrator can do. An owner who is a doctor can choose that in Doctors, and then sign notes too.</p>
           </div>
           <div className="timeline-card">
             <strong>Messages to patients</strong>
-            <p>Saarthi doesn&apos;t send WhatsApp messages or SMS yet. Please call or write to patients yourself.</p>
+            <p>Saarthi doesn&apos;t send messages by itself. The WhatsApp button opens WhatsApp on your own device with a message for you to check and send. It shows only for patients who agreed to it.</p>
           </div>
           <div className="detail-actions">
             {canViewAuditLog(actor.role, actor.isOwner) && (
@@ -606,15 +593,6 @@ function ClinicApp() {
                 Open activity record ({auditLog.length})
               </button>
             )}
-            <a
-              href="/policy-assistant.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="secondary-button"
-              style={{ textDecoration: "none" }}
-            >
-              Open Policy Assistant ↗
-            </a>
             <button
               type="button"
               className="primary-button"

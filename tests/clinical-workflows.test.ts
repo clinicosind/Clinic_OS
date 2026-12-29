@@ -42,7 +42,7 @@ test("patient registration validates phone, blocks duplicates, and persists prof
 
   const dup = await repo.registerPatient(
     {
-      fullName: "Meena Duplicate",
+      fullName: created.data.fullName.toUpperCase(),
       phoneE164: "+91 98123 45678",
       age: 36,
       sex: "Female",

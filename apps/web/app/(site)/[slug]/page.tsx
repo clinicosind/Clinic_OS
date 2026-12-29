@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PriceBuilder } from "@/src/components/PriceBuilder";
 import { SiteFrame } from "@/src/components/SiteFrame";
 import { SITE_PAGES } from "@/src/lib/site-pages";
 import styles from "@/app/landing.module.css";
@@ -42,6 +43,7 @@ export default async function SitePage(props: Props) {
           </small>
         )}
       </div>
+      {page.slug === "pricing" && <PriceBuilder />}
       <div className={styles.sections}>
         {page.sections.map((section) => (
           <section key={section.heading} lang={section.lang}>

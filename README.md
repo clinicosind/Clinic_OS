@@ -1,6 +1,6 @@
 # Saarthi ClinicOS
 
-> Bilingual, human-controlled clinic operations platform for dermatology and orthopaedics clinics in India — plus an embedded Policy & Compliance RAG Assistant.
+> Bilingual, human-controlled clinic operations platform for dermatology and orthopaedics clinics in India. A policy assistant is coming soon.
 
 ## How the code is laid out
 
@@ -19,6 +19,8 @@ A rule such as "only a doctor can sign a note" is written once in `packages/core
 ## What is in this repository
 
 1. **Saarthi ClinicOS Web App (`apps/web/`)** — Next.js App Router application covering:
+   - `My day`: one list of what is still open today, for one doctor or the whole clinic
+   - Bills with a UPI code, treatment courses, and printed bills and prescriptions
    - Command centre with live clinic metrics, patient flow, and alerts
    - Staff-approved booking workflow (`Approvals`) with conflict detection
    - Shared clinic calendar (`Clinic calendar`) with doctor lanes and Today / Tomorrow / Week views
@@ -28,7 +30,7 @@ A rule such as "only a doctor can sign a note" is written once in `packages/core
    - Doctor & team management (`Doctors`) with shifts, leave handling, and staff invitations
    - Bilingual English / Hindi UI (`EN` / `हि`)
 2. **Phone app (`apps/mobile/`)** — For staff: today's appointments, booking approvals, new bookings, patients with allergy warnings, follow-ups, and consultation notes a doctor can sign and lock.
-3. **Policy & Compliance Assistant (`apps/web/public/policy-assistant.html`)** — Standalone offline-capable RAG handbook assistant preserved at `/policy-assistant.html`.
+3. **Policy & Compliance Assistant (`apps/web/public/policy-assistant.html`)** — Coming soon. The file is kept, but its address opens the roadmap (see `apps/web/next.config.ts`).
 4. **Database & Migrations (`supabase/migrations/`, `database/`)** — PostgreSQL schema with Row Level Security (RLS) and audit logging.
 
 ## Tech Stack
@@ -50,7 +52,7 @@ cp apps/web/.env.example apps/web/.env.local
 npm run dev
 ```
 
-Open `http://localhost:3000` for the landing page, `/app` for the clinic workspace (and `/policy-assistant.html` for the standalone policy handbook assistant).
+Open `http://localhost:3000` for the landing page, `/app` for the clinic workspace, and `/for-clinics` for the page to show clinic owners.
 
 - **Without keys:** the public pages work, and `/app` says login isn't set up yet.
 - **With Clerk and Supabase keys:** people sign up, name their clinic and save data. See `supabase/README.md` for the setup.

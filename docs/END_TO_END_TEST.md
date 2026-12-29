@@ -31,4 +31,6 @@ Without `E2E_URL` it tests `http://localhost:3000`. If login isn't set up there,
 11. **Invite a receptionist** in Doctors, then sign up with that address in a private window. They see the same clinic and can't sign notes.
 12. **Untick "I am a doctor and I sign notes"** in Doctors. Signing is refused, and the signed note is unchanged. Tick it again.
 13. **Switch to Hindi** and look at each screen.
-14. **Sign out**, then open `/app`. It asks you to log in.
+14. **My day.** Mark a visit completed: it appears under "Seen but not billed". Add your UPI ID in Doctors, make the bill, scan the code with your own UPI app and check the name and amount without paying. Mark it paid and it leaves the list.
+15. **Start a course** on a patient, mark a session done, then undo it. Print a bill, and a prescription from a signed note.
+16. **Sign out**, then open `/app`. It asks you to log in.

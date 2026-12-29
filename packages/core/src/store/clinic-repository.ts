@@ -1,10 +1,13 @@
 import type {
   ActionResult,
   AuditEntry,
+  Bill,
+  BillItem,
   Booking,
   BookingSource,
   BookingState,
   ClinicAutomationRules,
+  ClinicPrintDetails,
   ClinicWorkspace,
   ConsultationNote,
   Doctor,
@@ -14,13 +17,16 @@ import type {
   FollowUpStatus,
   FollowUpTask,
   Patient,
+  PaymentMethod,
   PrescriptionItem,
   Specialty,
   StaffInvitation,
   StaffRole,
+  TreatmentCourse,
   VisitType,
 } from "../types.ts";
 import type { ConsentChoice } from "../domain/consent.ts";
+import type { CourseInput } from "../domain/courses.ts";
 import type { PatientDetails } from "../domain/patients.ts";
 
 export type ActorContext = {
@@ -47,7 +53,21 @@ export type ClinicSnapshot = {
   invitations: StaffInvitation[];
   auditLog: AuditEntry[];
   automationRules: ClinicAutomationRules;
+  courses: TreatmentCourse[];
+  /** Empty for staff who don't handle money. */
+  bills: Bill[];
+  printDetails: ClinicPrintDetails;
 };
+
+export type CreateBillInput = {
+  patientId: string;
+  bookingId: string | null;
+  items: BillItem[];
+  discount: number;
+};
+
+/** DONE records today's session, UNDO removes the last one, STOP ends the course early. */
+export type CourseChange = "DONE" | "UNDO" | "STOP";
 
 export type CreateBookingInput = {
   patientId: string | null;
@@ -189,6 +209,15 @@ export interface ClinicRepository {
     newDueAt: string,
     actor: ActorContext,
   ): Promise<ActionResult<FollowUpTask>>;
+  startCourse(input: CourseInput, actor: ActorContext): Promise<ActionResult<TreatmentCourse>>;
+  changeCourse(courseId: string, change: CourseChange, actor: ActorContext): Promise<ActionResult<TreatmentCourse>>;
+
+  /** A bill of zero is saved as "no charge". */
+  createBill(input: CreateBillInput, actor: ActorContext): Promise<ActionResult<Bill>>;
+  markBillPaid(billId: string, paidBy: PaymentMethod, actor: ActorContext): Promise<ActionResult<Bill>>;
+  cancelBill(billId: string, reason: string, actor: ActorContext): Promise<ActionResult<Bill>>;
+  savePrintDetails(details: ClinicPrintDetails, actor: ActorContext): Promise<ActionResult<ClinicPrintDetails>>;
+
   renameClinic(name: string, actor: ActorContext): Promise<ActionResult<string>>;
   /** Only the owner can do this, and only for themselves. */
   setOwnerIsDoctor(isDoctor: boolean, actor: ActorContext): Promise<ActionResult<boolean>>;

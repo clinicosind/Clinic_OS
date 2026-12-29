@@ -31,11 +31,11 @@ This is engineering work, not legal advice. A healthcare and privacy lawyer must
 | 7 | Security basics | Supabase says it encrypts stored data ([source](https://supabase.com/security), 2026-12-29). **You:** require MFA in Clerk, check the plan's backups, and try a restore. |
 | 8 | Breach readiness | **Done:** [runbook](breach-runbook.md). **You:** fill in the names and run the drill. |
 | 9 | Retention and erasure | **Done:** [draft schedule and steps](retention-and-erasure.md). **Gap:** no export or erasure button. |
-| 10 | Children | **Done:** under 18, the database refuses to save without a named parent or guardian. **Gap:** two people can't share a phone number, so a parent and child can't both be registered with one. |
+| 10 | Children | **Done:** under 18, the database refuses to save without a named parent or guardian. A parent and child can share a phone number. |
 | 11 | AI | Not connected. Before connecting: mask names, get no-training terms, add a consent question. |
-| 12 | WhatsApp | Not connected. Consent is ready. Before connecting: approved templates, no diagnosis in messages, honour STOP. |
+| 12 | WhatsApp | Nothing is sent automatically. Staff can open a ready message in their own WhatsApp, only for patients who agreed, with no treatment or illness in it. Before automatic messages: approved templates, no diagnosis in messages, honour STOP. |
 | 13 | ABDM | Not integrated, and not claimed anywhere. |
-| 14 | Billing and pharmacy | Not built. |
+| 14 | Billing and pharmacy | **Done:** simple bills; payments go straight to the clinic by UPI. **Gap:** no GST tax invoices. **You:** ask an accountant. Pharmacy is not built. |
 | 15 | Video visits | Not connected. |
 
 **Before the first real patient:** the "You" items in rows 4, 5, 6, 7 and 8, the lawyer's review, and a production Clerk instance (`TODO.md`).

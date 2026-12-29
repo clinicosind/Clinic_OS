@@ -12,6 +12,7 @@ import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Patient, Specialty } from "@saarthi/core/types";
 import { ConsentFields, ConsentPanel, readConsent } from "@/src/components/ConsentFields";
+import { CoursePanel } from "@/src/components/CoursePanel";
 import { Modal, StatusPill, useToast } from "@/src/components/ui/Primitives";
 import {
   NewBookingModal,
@@ -476,6 +477,8 @@ export function PatientsView({
                 return res;
               }}
             />
+
+            <CoursePanel patient={selectedPatient} />
 
             <section>
               <p className="eyebrow">APPOINTMENTS</p>
