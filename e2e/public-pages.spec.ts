@@ -19,7 +19,7 @@ test("the waiting list form shows every field", async ({ page }) => {
 
 test("no page scrolls sideways on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/", "/product", "/features", "/pricing", "/faq", "/privacy", "/app"]) {
+  for (const path of ["/", "/product", "/features", "/pricing", "/faq", "/privacy", "/patient-notice", "/consent-poster", "/app"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
   }

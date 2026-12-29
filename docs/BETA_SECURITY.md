@@ -9,11 +9,11 @@ Each first-time clinic registrant provisions an isolated clinic workspace; invit
 ## Required Before Entering Real Patient Data
 
 1. Configure Clerk + Supabase Third-Party Auth per [`supabase/README.md`](../supabase/README.md).
-2. Apply the hardened schema migration `supabase/migrations/202612260001_saarthi_clerk_hardened.sql`, then `supabase/migrations/202612280001_invites_and_booking_rules.sql` and `supabase/migrations/202612280002_waitlist.sql`.
+2. Apply the hardened schema migration `supabase/migrations/202612260001_saarthi_clerk_hardened.sql`, then the later files in order, as listed in [`supabase/README.md`](../supabase/README.md).
 3. Confirm in **Supabase -> Database -> Security Advisor** that every table in `public` reports **Row Level Security enabled** with zero anonymous access.
 4. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel environment settings.
 5. Verify tenant isolation and RBAC with two test accounts (an Administrator/Receptionist cannot sign clinical notes; a Receptionist cannot modify `clinic_memberships` or `staff_invitations`).
-6. Document the clinic's DPDP Act 2023 consent, retention, correction, and incident-response procedures.
+6. Finish the open items in [`docs/compliance/README.md`](compliance/README.md): consent, retention, correction and incident response under the DPDP Act 2023.
 
 ## Data-Handling & Security Controls Implemented
 

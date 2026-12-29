@@ -97,6 +97,7 @@ npm run build
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | End-to-end technical design |
 | [docs/API_AND_EVENTS.md](./docs/API_AND_EVENTS.md) | API contracts, state transitions, idempotency, event envelope |
 | [docs/BETA_SECURITY.md](./docs/BETA_SECURITY.md) | Security boundary and beta readiness checklist |
+| [docs/compliance/](./docs/compliance/README.md) | Data protection status, breach runbook, retention, clinic agreement |
 | [docs/EXECUTION_PLAN.md](./docs/EXECUTION_PLAN.md) | Delivery phases and test plan |
 | [supabase/README.md](./supabase/README.md) | Supabase + Clerk setup and migration instructions |
 | [ClinicOS - Architecture Plan.md](./ClinicOS%20-%20Architecture%20Plan.md) | Policy assistant & platform roadmap |

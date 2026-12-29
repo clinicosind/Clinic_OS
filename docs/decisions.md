@@ -4,6 +4,22 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-29: A patient's record needs a recorded agreement
+- **Status:** added
+- **Context:** Consent was one WhatsApp tick with no history. India's data protection duties start on 13 May 2027, and clinics will ask sooner.
+- **Options considered:** Keep the tick and add a date; ask in the app but not check in the database; save each answer for good and check in the database. For voice calls and AI notes: ask now; ask when they exist.
+- **Decision:** The database saves a patient only together with their agreement, keeps every answer, and needs a named parent or guardian under 18. Voice calls and AI notes are not asked about yet. A missing or withdrawn agreement shows a warning but does not block care.
+- **Why:** Anyone can call the database with the public key, so a check only in the app is no check. Agreement to something that doesn't exist isn't informed. A doctor must still be able to treat and write notes.
+- **Revisit when:** A lawyer has reviewed the notice, or a voice, AI or messaging service is connected.
+
+## 2026-12-29: The database, not the browser, says who did what and when
+- **Status:** changed
+- **Context:** The signing time and the activity log's name and time were sent by the device.
+- **Options considered:** Trust the app; set them in the database.
+- **Decision:** Triggers set them. Log entries can't be changed by anyone, or deleted for a year, which also stops a clinic being deleted by accident.
+- **Why:** A record that can be backdated proves nothing.
+- **Revisit when:** Opening a record must be logged too.
+
 ## 2026-12-28: Navy and mint design, and Indian example names
 - **Status:** changed
 - **Context:** The owner prefers the colours of the earlier version of the site, wants more doctor-themed movement, and is selling to clinics in India. This replaces the teal, pink and orange palette.

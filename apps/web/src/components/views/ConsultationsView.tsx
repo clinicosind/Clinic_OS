@@ -369,7 +369,7 @@ export function ConsultationsView({
                   )}
                   <small style={{ color: "var(--muted)" }}>
                     Signed by {item.authorName}
-                    {item.approvedAt ? ` · ${formatIstShortDate(item.approvedAt)}` : ""}
+                    {item.approvedAt ? ` · ${formatIstShortDate(item.approvedAt)}, ${formatIstTime(item.approvedAt)}` : ""}
                     {item.followUpDate
                       ? ` · Follow-up ${formatIstShortDate(item.followUpDate)}`
                       : ""}

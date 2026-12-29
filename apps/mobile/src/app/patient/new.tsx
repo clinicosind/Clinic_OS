@@ -11,12 +11,13 @@ export default function NewPatient() {
     <Screen title="Register patient" back>
       <PatientForm
         saveTitle="Save patient"
+        askConsent
         start={{
           fullName: "", phoneE164: "", age: null, sex: "Not specified", preferredLanguage: "Hindi",
-          primarySpecialty: "DERMATOLOGY", allergies: "", whatsappConsent: false,
+          primarySpecialty: "DERMATOLOGY", allergies: "",
         }}
-        onSave={async (details) => {
-          const result = await run((repo, who) => repo.registerPatient(details, who));
+        onSave={async (details, consent) => {
+          const result = await run((repo, who) => repo.registerPatient({ ...details, consent }, who));
           if (result.ok) router.replace({ pathname: "/patient/[id]", params: { id: result.data.id } });
           return result;
         }}

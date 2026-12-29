@@ -44,7 +44,7 @@ export default async function SitePage(props: Props) {
       </div>
       <div className={styles.sections}>
         {page.sections.map((section) => (
-          <section key={section.heading}>
+          <section key={section.heading} lang={section.lang}>
             <h2>{section.heading}</h2>
             <div>
               {section.text?.map((text) => <p key={text}>{text}</p>)}

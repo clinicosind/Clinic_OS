@@ -23,6 +23,8 @@ import {
   isValidPhone,
   normalizeIndianPhone,
 } from "../domain/ist-time.ts";
+import { consentProblem, registrationConsentProblem, type ConsentChoice } from "../domain/consent.ts";
+import type { PatientDetails } from "../domain/patients.ts";
 import { computeNoteContentHash, validateNoteForSign } from "../domain/notes.ts";
 import {
   canApproveBookings,
@@ -170,6 +172,20 @@ export function createSandboxRepository(options?: {
       occurredAt: new Date().toISOString(),
     };
     state = { ...state, auditLog: [entry, ...state.auditLog].slice(0, 150) };
+  }
+
+  /** The patient with this answer saved. The demo keeps only the latest one. */
+  function withConsent(patient: Patient, choice: ConsentChoice, actor: ActorContext): Patient {
+    recordAudit(actor, "patient.consent_recorded", "patient", patient.id, { treatment: choice.treatment, whatsapp: choice.whatsapp });
+    return {
+      ...patient,
+      whatsappConsent: choice.whatsapp,
+      consent: {
+        granted: choice.treatment, noticeVersion: choice.noticeVersion, givenBy: choice.givenBy,
+        guardianName: choice.guardianName.trim(), guardianRelation: choice.guardianRelation.trim(),
+        recordedByName: actor.name, recordedAt: new Date().toISOString(),
+      },
+    };
   }
 
   return {
@@ -514,7 +530,9 @@ export function createSandboxRepository(options?: {
           error: `A patient with ${normalizedPhone} already exists (${duplicate.fullName}).`,
         };
       }
-      const created: Patient = {
+      const problem = registrationConsentProblem(input.consent, input.age);
+      if (problem) return { ok: false, ...problem };
+      const details: Patient = {
         id: makeId("pt"),
         clinicId: state.workspace.clinicId,
         fullName: input.fullName.trim(),
@@ -524,10 +542,12 @@ export function createSandboxRepository(options?: {
         preferredLanguage: input.preferredLanguage,
         primarySpecialty: input.primarySpecialty,
         allergies: input.allergies.trim() || "None reported",
-        whatsappConsent: input.whatsappConsent,
+        whatsappConsent: false,
+        consent: null,
         lastVisitAt: null,
         createdAt: new Date().toISOString(),
       };
+      const created = withConsent(details, input.consent, actor);
       state = { ...state, patients: [created, ...state.patients] };
       recordAudit(actor, "patient.registered", "patient", created.id, {
         fullName: created.fullName,
@@ -536,9 +556,20 @@ export function createSandboxRepository(options?: {
       return { ok: true, data: structuredClone(created) };
     },
 
+    async recordConsent(patientId: string, choice: ConsentChoice, actor: ActorContext) {
+      const existing = state.patients.find((p) => p.id === patientId);
+      if (!existing) return { ok: false, code: "NOT_FOUND", error: "Patient not found." };
+      const problem = consentProblem(choice, existing.age);
+      if (problem) return { ok: false, ...problem };
+      const updated = withConsent(existing, choice, actor);
+      state = { ...state, patients: state.patients.map((p) => (p.id === patientId ? updated : p)) };
+      persist();
+      return { ok: true, data: structuredClone(updated) };
+    },
+
     async updatePatient(
       patientId: string,
-      patch: Partial<RegisterPatientInput>,
+      patch: Partial<PatientDetails>,
       actor: ActorContext,
     ) {
       const existing = state.patients.find((p) => p.id === patientId);
@@ -574,10 +605,6 @@ export function createSandboxRepository(options?: {
           patch.allergies !== undefined
             ? patch.allergies.trim() || "None reported"
             : existing.allergies,
-        whatsappConsent:
-          patch.whatsappConsent !== undefined
-            ? patch.whatsappConsent
-            : existing.whatsappConsent,
       };
       state = {
         ...state,

@@ -1,6 +1,14 @@
 /** Text of the public pages. Claim only what the app does today; anything else belongs on the roadmap. */
 
+import { NOTICE, NOTICE_VERSION } from "@saarthi/core/domain/consent";
+
 export const CONTACT_EMAIL = "clinicosind@gmail.com";
+
+/** The person who answers complaints about personal data. Put a real, agreed name here before real patients. */
+export const GRIEVANCE_OFFICER: string | null = null;
+
+/** Printed on the front desk poster as a QR code. If the address changes, make the QR again: docs/compliance/README.md. */
+export const PATIENT_NOTICE_URL = "https://saarthi-clinic-os.vercel.app/patient-notice";
 
 /** The Android download. Put the link here to turn "Coming soon" into a download button. */
 export const ANDROID_APP_URL: string | null = null;
@@ -9,7 +17,7 @@ const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE_URL = productionHost ? `https://${productionHost}` : "http://localhost:3000";
 
 export type SiteLink = { label: string; href: string };
-export type SiteSection = { heading: string; text?: string[]; list?: string[]; links?: SiteLink[] };
+export type SiteSection = { heading: string; lang?: "hi"; text?: string[]; list?: string[]; links?: SiteLink[] };
 export type SitePage = {
   slug: string;
   title: string;
@@ -23,6 +31,7 @@ const WAITLIST: SiteLink = { label: "Join the waiting list", href: "/#waitlist" 
 const APP: SiteLink = { label: "Log in or create an account", href: "/app" };
 const EMAIL: SiteLink = { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` };
 const UPDATED = "2026-12-28";
+const PRIVACY_UPDATED = "2026-12-29";
 
 export const HEADER_LINKS: SiteLink[] = [
   { label: "Product", href: "/product" },
@@ -46,6 +55,8 @@ export const FOOTER_LINKS: { heading: string; links: SiteLink[] }[] = [
   { heading: "Saarthi", links: [
     { label: "About us", href: "/about" },
     { label: "Privacy policy", href: "/privacy" },
+    { label: "Notice for patients", href: "/patient-notice" },
+    { label: "Companies we use", href: "/companies-we-use" },
     { label: "Terms of use", href: "/terms" },
   ] },
 ];
@@ -145,15 +156,24 @@ export const SITE_PAGES: SitePage[] = [
     title: "Privacy policy",
     description: "What Saarthi Clinic OS collects, why, where it is stored, which companies handle it and how to have your details corrected or deleted.",
     intro: "What we collect, why, where it is kept and how to have it removed.",
-    updated: UPDATED,
+    updated: PRIVACY_UPDATED,
     sections: [
       { heading: "If you join the waiting list", text: ["We save your name, phone number, email, city or region, PIN code, the best time to contact you, and when you signed up.", "We use these only to contact you about Saarthi. We don't sell them."] },
       { heading: "If you have an account", text: ["We keep your name, email, clinic and role, and a record of important changes made in the clinic's account.", "Patient records belong to the clinic that enters them. The clinic decides what to record, and we store it for the clinic. Patients should ask their clinic first.", "Accounts are still for testing. Please don't enter real patients until we say Saarthi is ready for them."] },
-      { heading: "Companies that handle data for us", list: ["Supabase: our database, in Mumbai, India", "Clerk: accounts and signing in", "Vercel: runs the website, and sees technical details such as your IP address", "Google: email sent to us, Google sign-in if you choose it, and the fonts on the Policy assistant page"], },
-      { heading: "Outside India", text: ["Some of these companies may handle data outside India."] },
+      { heading: "Who is responsible for patient records", text: ["The clinic decides why and how its patients' details are used. We store and process them only for the clinic. In India's data protection law, the clinic is the data fiduciary and Saarthi is its data processor.", "For the waiting list and for staff accounts, we are responsible ourselves."], links: [{ label: "Read the notice for patients", href: "/patient-notice" }] },
+      { heading: "Children", text: ["For a patient under 18, the clinic records the parent or guardian who agreed. We don't track children or show them advertising."] },
+      { heading: "Companies that handle data for us", text: ["Patient records are kept in our database in Mumbai. Some other companies we use may handle account and website details outside India."], links: [{ label: "See the full list", href: "/companies-we-use" }] },
+      { heading: "How we protect it", list: ["Connections to the website and database are encrypted, and our database provider encrypts what it stores", "Each clinic can open only its own records", "Signed notes can't be changed, and important actions are kept in a log for at least one year"] },
+      { heading: "If something goes wrong", text: ["If personal details are lost, changed or seen by someone who shouldn't have, we will tell the clinics or people affected and the authorities, as the law requires."] },
       { heading: "Cookies and browser storage", text: ["We don't use advertising or analytics cookies. Signing in uses cookies that keep you signed in. Your browser also remembers your language."] },
       { heading: "How long we keep it", text: ["Waiting list details stay until you ask us to delete them, or until we no longer need the list. Account and clinic details stay until you ask us to delete them."] },
-      { heading: "Your choices", text: ["Write to us to see, correct or delete your details, to withdraw your consent, or to complain about how we handled them."], links: [EMAIL] },
+      { heading: "Your choices", text: ["Write to us to see, correct or delete your details, or to withdraw your consent. Patients should ask their clinic first."], links: [EMAIL] },
+      { heading: "Complaints", text: [
+        GRIEVANCE_OFFICER
+          ? `${GRIEVANCE_OFFICER} answers complaints about personal details. Write to the address below.`
+          : "Write to the address below. We will name the person who answers complaints here before any clinic stores real patients.",
+        "We will answer within 90 days. If you are not satisfied, you can complain to the Data Protection Board of India.",
+      ], links: [EMAIL] },
       { heading: "Changes", text: ["If this policy changes, we will change the date at the top of this page."] },
     ],
   },
@@ -172,6 +192,32 @@ export const SITE_PAGES: SitePage[] = [
       { heading: "Payment", text: ["Saarthi is free today. If that changes, we will show the price and the refund terms before you pay."] },
       { heading: "Law", text: ["Indian law applies to these terms."] },
       { heading: "Questions", text: ["Write to us if anything here is unclear."], links: [EMAIL] },
+    ],
+  },
+  {
+    slug: "patient-notice",
+    title: "Notice for patients",
+    description: "What a clinic using Saarthi tells its patients in Hindi and English: what is saved, why, who sees it and how to say no or complain.",
+    intro: "If your clinic uses Saarthi, this is what its staff tell you before saving your record.",
+    updated: NOTICE_VERSION,
+    sections: [
+      { heading: NOTICE.hi.title, lang: "hi", list: [...NOTICE.hi.points] },
+      { heading: NOTICE.en.title, list: [...NOTICE.en.points] },
+      { heading: "Today", text: ["Saarthi is still being tested with made-up patients. It sends no reminders yet."], links: [{ label: "Privacy policy", href: "/privacy" }] },
+    ],
+  },
+  {
+    slug: "companies-we-use",
+    title: "Companies we use",
+    description: "Every company that handles data for Saarthi Clinic OS, what each one does, what it can see and where. No messaging or AI company is used.",
+    intro: "These companies handle data for us. We will change this page before we add another.",
+    updated: PRIVACY_UPDATED,
+    sections: [
+      { heading: "Supabase", list: ["Our database: patient records, staff names and roles, and the waiting list", "Kept in Mumbai, India"] },
+      { heading: "Clerk", list: ["Staff accounts and signing in: name, email or phone number, and sign-in history", "No patient records", "May handle data outside India"] },
+      { heading: "Vercel", list: ["Runs the website and passes waiting list entries to our database", "Sees technical details such as your IP address", "Patient records go straight from the clinic's browser to the database, not through Vercel", "May handle data outside India"] },
+      { heading: "Google", list: ["Email sent to us, Google sign-in for staff who choose it, and the fonts on the Policy assistant page", "May handle data outside India"] },
+      { heading: "Not used today", text: ["No WhatsApp, SMS, voice, video or AI company receives anything from Saarthi."], links: [{ label: "Privacy policy", href: "/privacy" }] },
     ],
   },
 ];

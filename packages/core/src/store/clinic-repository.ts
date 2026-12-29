@@ -20,6 +20,8 @@ import type {
   StaffRole,
   VisitType,
 } from "../types.ts";
+import type { ConsentChoice } from "../domain/consent.ts";
+import type { PatientDetails } from "../domain/patients.ts";
 
 export type ActorContext = {
   id: string;
@@ -65,16 +67,7 @@ export type CreateBookingInput = {
   idempotencyKey?: string;
 };
 
-export type RegisterPatientInput = {
-  fullName: string;
-  phoneE164: string;
-  age: number | null;
-  sex: string;
-  preferredLanguage: "Hindi" | "English" | "Hinglish";
-  primarySpecialty: Specialty;
-  allergies: string;
-  whatsappConsent: boolean;
-};
+export type RegisterPatientInput = PatientDetails & { consent: ConsentChoice };
 
 export type SaveNoteInput = {
   noteId?: string;
@@ -162,7 +155,13 @@ export interface ClinicRepository {
   ): Promise<ActionResult<Patient>>;
   updatePatient(
     patientId: string,
-    patch: Partial<RegisterPatientInput>,
+    patch: Partial<PatientDetails>,
+    actor: ActorContext,
+  ): Promise<ActionResult<Patient>>;
+  /** Saves the patient's answers now, including a withdrawal. Earlier answers are kept. */
+  recordConsent(
+    patientId: string,
+    choice: ConsentChoice,
     actor: ActorContext,
   ): Promise<ActionResult<Patient>>;
 
