@@ -95,6 +95,17 @@ test("a clinic's first day, from sign-up to sign-out", async ({ page, request })
     await expect(page.getByText(/Signed by/).first()).toBeVisible();
   });
 
+  await test.step("make a bill and take the payment", async () => {
+    await open(page, "Billing");
+    await page.getByRole("button", { name: "+ New bill" }).click();
+    await page.getByLabel("Treatment or item").fill("Consultation");
+    await page.getByLabel("Amount (₹)").fill("500");
+    await page.getByRole("button", { name: "Save bill" }).click();
+    await page.getByRole("button", { name: "Cash", exact: true }).click();
+    await expect(page.getByRole("dialog").getByText(/Paid · Cash/)).toBeVisible();
+    await page.getByRole("button", { name: "Close modal" }).click();
+  });
+
   await test.step("everything is still there after a reload", async () => {
     await page.reload();
     await open(page, "Follow-ups");
@@ -108,7 +119,7 @@ test("a clinic's first day, from sign-up to sign-out", async ({ page, request })
 
   await test.step("sign out, and the clinic is closed", async () => {
     await page.getByTitle("Sign out").first().click();
-    await expect(page.getByRole("heading", { level: 1, name: /Run your clinic/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Finish the clinic day/ })).toBeVisible();
     await page.goto("/app");
     await expect(page.getByRole("heading", { level: 1, name: "Log in to your clinic" })).toBeVisible();
     await expect(page.getByText(clinic)).toHaveCount(0);

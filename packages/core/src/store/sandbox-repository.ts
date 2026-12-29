@@ -509,6 +509,18 @@ export function createSandboxRepository(options?: {
       return { ok: true, data: structuredClone(updated) };
     },
 
+    async linkBookingPatient(bookingId: string, patientId: string, actor: ActorContext) {
+      const existing = state.bookings.find((b) => b.id === bookingId);
+      if (!existing || !state.patients.some((p) => p.id === patientId)) {
+        return { ok: false, code: "NOT_FOUND", error: "Patient not found." };
+      }
+      const updated: Booking = { ...existing, patientId };
+      state = { ...state, bookings: state.bookings.map((b) => (b.id === bookingId ? updated : b)) };
+      recordAudit(actor, "booking.patient_linked", "booking", bookingId);
+      persist();
+      return { ok: true, data: structuredClone(updated) };
+    },
+
     async toggleBookingCheckIn(
       bookingId: string,
       checkedIn: boolean,

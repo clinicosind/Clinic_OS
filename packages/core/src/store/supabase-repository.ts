@@ -870,6 +870,20 @@ export function createSupabaseRepository(
       return { ok: true, data: mapBookingRow(data as Record<string, unknown>) };
     },
 
+    async linkBookingPatient(bookingId: string, patientId: string, actor: ActorContext) {
+      const wsRes = await ensureWorkspace();
+      if (!wsRes.ok) return wsRes;
+      const { data: patient } = await client.from("patients").select("id")
+        .eq("id", patientId).eq("clinic_id", wsRes.data.clinicId).maybeSingle();
+      if (!patient) return { ok: false, code: "NOT_FOUND", error: "Patient not found." };
+      const { data, error } = await client.from("bookings")
+        .update({ patient_id: patientId, updated_at: new Date().toISOString() })
+        .eq("id", bookingId).eq("clinic_id", wsRes.data.clinicId).select("*").single();
+      if (error || !data) return bookingFailure(error, "BOOKING_LINK_FAILED", "Could not add the patient to this visit.");
+      await writeAudit(wsRes.data.clinicId, actor, "booking.patient_linked", "booking", bookingId);
+      return { ok: true, data: mapBookingRow(data as Record<string, unknown>) };
+    },
+
     async toggleBookingCheckIn(
       bookingId: string,
       checkedIn: boolean,

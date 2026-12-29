@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-29: Anyone at the desk can close a visit
+- **Status:** changed
+- **Context:** Only a signed note finished a visit, so visits without a note were never flagged as unbilled.
+- **Options considered:** Require a note for every visit; finish visits automatically when their time ends; ask a person.
+- **Decision:** Once a visit's time is over, My day asks whether the patient came. "Seen" finishes it, and it can be undone until a bill or a signed note exists. "Did not come" cancels the booking.
+- **Why:** Finishing visits automatically would list patients who never came as money owed.
+- **Revisit when:** Clinics want to count missed appointments, which are saved as cancelled for now.
+
 ## 2026-12-29: The app opens on My day, a list of what is still open
 - **Status:** added
 - **Context:** Other clinic software already has a calendar, records and cheaper prices. A collaborator asked for the day to be run from the calendar.

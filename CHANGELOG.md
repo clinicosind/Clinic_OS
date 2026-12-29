@@ -31,6 +31,12 @@ Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_co
 - Signed notes show the time as well as the date.
 
 ### Fixed
+- My day lost visits. A visit counted as seen only when a doctor signed a note, so a clinic without typed notes was never told what it forgot to bill. Staff can now check a patient in, mark a visit seen or say the patient did not come, and undo a wrong tap.
+- Visits nobody closed now stay on My day for a week, and a booking request for a later day shows at once.
+- A walk-in booked without a record was never listed as unbilled. Their visit can now be tied to a record and billed.
+- Reception no longer gets "Start visit", which only a doctor can use.
+- The website has its own icon in the browser tab.
+- The browser test of a clinic's first day looked for the old home page heading. It also makes a bill now.
 - The signing time came from the doctor's device, so a note could be backdated. The database sets it now.
 - The activity log took its name and time from the browser, and an entry could name someone else. The database fills them in, and entries can't be changed, or deleted for a year.
 - Anyone on a clinic's staff could delete its bookings and follow-ups by calling the database directly. That is closed.

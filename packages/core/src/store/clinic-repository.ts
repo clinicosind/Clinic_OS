@@ -163,6 +163,8 @@ export interface ClinicRepository {
     state: Extract<BookingState, "CONFIRMED" | "COMPLETED" | "CANCELLED">,
     actor: ActorContext,
   ): Promise<ActionResult<Booking>>;
+  /** Ties a walk-in's booking to their record, so the visit can be billed. */
+  linkBookingPatient(bookingId: string, patientId: string, actor: ActorContext): Promise<ActionResult<Booking>>;
   toggleBookingCheckIn(
     bookingId: string,
     checkedIn: boolean,

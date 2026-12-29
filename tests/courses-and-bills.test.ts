@@ -9,7 +9,7 @@ import { addDaysToIstDate, buildIstIso, formatIstFullDate, getIstDateKey } from 
 import { missedIncome } from "@saarthi/core/domain/missed-income";
 import { whatsappLink } from "@saarthi/core/domain/whatsapp";
 import type { Booking } from "@saarthi/core/types";
-import { clientFor, openClinic, type Person } from "./helpers/clinic-db.ts";
+import { applyMigrations, clientFor, openClinic, openDatabase, signIn, type Person } from "./helpers/clinic-db.ts";
 import { agreed } from "./helpers/consent.ts";
 
 const today = getIstDateKey();
@@ -143,6 +143,61 @@ test("each role sees its own work first, and one doctor's day leaves out the oth
   assert.deepEqual([first("DOCTOR"), first("RECEPTIONIST"), first("ADMINISTRATOR")], ["WAITING", "APPROVE", "UNBILLED"]);
   assert.deepEqual(buildDay(clinic, { role: "DOCTOR", seesBills: true }, { doctorId: "d2" }).todo.map((i) => i.id), ["new"]);
   assert.ok(buildDay(clinic, { role: "FOLLOWUP_STAFF", seesBills: false }).todo.every((i) => i.kind !== "UNBILLED"));
+});
+
+test("no visit drops off My day before someone says what happened to it", () => {
+  const day = (offset: number, hhmm = "10:00") => buildIstIso(addDaysToIstDate(today, offset), hhmm);
+  const booking = (id: string, offset: number, changes: Partial<Booking> = {}) => ({
+    id, patientId: `p-${id}`, doctorId: "d1", patientName: id, doctorName: "Dr Rakesh", startsAt: day(offset), endsAt: day(offset, "10:20"), state: "CONFIRMED", checkedIn: false, ...changes,
+  }) as Booking;
+  const clinic = {
+    bookings: [
+      booking("forgotten", -1), booking("left waiting", -1, { checkedIn: true }), booking("over", 0), booking("too old", -8),
+      booking("asked for tomorrow", 1, { state: "REVIEW_REQUESTED" }), booking("booked tomorrow", 1), booking("walk-in", 0, { state: "COMPLETED", patientId: null }),
+    ],
+    bills: [], courses: [], followUps: [], notes: [], patients: [],
+  };
+  const list = (now: string) => buildDay(clinic, { role: "RECEPTIONIST", seesBills: true }, { now }).todo.map((i) => `${i.kind} ${i.id}`).sort();
+  const always = ["APPROVE asked for tomorrow", "UNBILLED walk-in", "UNCLOSED forgotten", "UNCLOSED left waiting"];
+  assert.deepEqual(list(day(0, "10:10")), always, "a visit is not questioned while it may still happen");
+  assert.deepEqual(list(day(0, "10:30")), [...always, "UNCLOSED over"]);
+});
+
+test("a walk-in's visit can be marked seen, tied to a record, billed, and a wrong tap undone", async () => {
+  const { owner, staff: [reception] } = await openClinic("RECEPTIONIST");
+  const doctor = must(await owner.repo.addDoctor({ displayName: "Dr Rakesh", specialty: "DERMATOLOGY", shiftLabel: "10:00 AM – 2:00 PM" }, owner.actor));
+  const visit = must(await reception.repo.createBooking({
+    patientId: null, doctorId: doctor.id, patientName: "Suresh Test", patientPhone: "9000000001", doctorName: doctor.displayName,
+    specialty: "DERMATOLOGY", startsAt: buildIstIso(today, "10:00"), endsAt: buildIstIso(today, "10:20"),
+    state: "CONFIRMED", source: "STAFF", visitType: "Walk-in", language: "Hindi", intent: "Rash",
+  }, reception.actor));
+  must(await reception.repo.updateBookingStatus(visit.id, "COMPLETED", reception.actor));
+  assert.equal(must(await reception.repo.updateBookingStatus(visit.id, "CONFIRMED", reception.actor)).state, "CONFIRMED");
+  must(await reception.repo.updateBookingStatus(visit.id, "COMPLETED", reception.actor));
+  const patient = must(await reception.repo.registerPatient(person, reception.actor));
+  assert.equal(code(await reception.repo.linkBookingPatient(visit.id, "00000000-0000-4000-8000-000000000000", reception.actor)), "NOT_FOUND");
+  assert.equal(must(await reception.repo.linkBookingPatient(visit.id, patient.id, reception.actor)).patientId, patient.id);
+  must(await reception.repo.createBill({ patientId: patient.id, bookingId: visit.id, items: [{ label: "Visit", amount: 500 }], discount: 0 }, reception.actor));
+});
+
+test("a clinic already in use keeps its patients and can bill after both updates", async () => {
+  const db = await openDatabase("202612290001");
+  await db.exec("reset role");
+  await db.exec(`
+    insert into public.clinics (id, name, created_by) values ('00000000-0000-4000-8000-000000000001', 'Old clinic', 'owner');
+    insert into public.clinic_memberships (clinic_id, user_id, role, is_owner)
+      values ('00000000-0000-4000-8000-000000000001', 'owner', 'ADMINISTRATOR', true);
+    insert into public.patients (clinic_id, created_by, full_name, phone_e164, whatsapp_consent)
+      values ('00000000-0000-4000-8000-000000000001', 'owner', 'Mahesh Old', '+919000000009', true);
+  `);
+  await applyMigrations(db, "202612290001");
+  await db.exec("set role authenticated");
+  const owner = signIn(db, "owner");
+  const clinic = must(await owner.loadAll());
+  assert.deepEqual(clinic.patients.map((p) => p.fullName), ["Mahesh Old"]);
+  const actor = { id: "owner", name: "Owner", role: "ADMINISTRATOR" as const, isOwner: true, isDoctor: false };
+  const bill = must(await owner.createBill({ patientId: clinic.patients[0].id, bookingId: null, items: [{ label: "Visit", amount: 400 }], discount: 0 }, actor));
+  assert.equal(bill.billNo, 1);
 });
 
 test("only an administrator can change where patients pay, and each change is logged", async () => {
