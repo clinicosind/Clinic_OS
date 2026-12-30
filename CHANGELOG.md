@@ -5,8 +5,17 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
 ## 2026-12-30
+### Added
+- The calculator on `/for-clinics` also says how much is missed every day.
+
+### Changed
+- The website and clinic app load their own fonts, Inter and Noto Sans Devanagari. Before, most computers showed Arial.
+- Larger headings, more space and rounder cards. The colours are the same.
+- Screens, lists, windows and buttons move smoothly, and totals count up. All of it stops for people who ask their device for less motion.
+- Forms in pop-up windows have more space between the fields.
 
 ### Fixed
+- On the home page, pressing two buttons quickly in "Try closing a day" could lose one of them.
 - The WhatsApp button and "WhatsApp reminders: yes" could show for a patient added before agreements were recorded. They now need a saved agreement.
 - Follow-ups and Approvals scrolled sideways on a phone. The filter buttons now wrap.
 - The totals on My day line up on small screens, small buttons are easier to tap on a phone, and "1 patients" reads "1 patient".

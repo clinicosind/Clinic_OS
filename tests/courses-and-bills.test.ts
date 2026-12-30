@@ -230,6 +230,6 @@ test("printed dates carry the year, on India's calendar", () => {
 
 test("the missed income figure is plain arithmetic on the clinic's own numbers", () => {
   const input = { unbilledVisitsPerWeek: 3, averageBill: 800, missedSessionsPerMonth: 6, sessionPrice: 2500, lostFollowUpsPerMonth: 10 };
-  assert.deepEqual(missedIncome(input), { unbilled: 10_400, sessions: 15_000, followUps: 8_000, month: 33_400, year: 400_800 });
+  assert.deepEqual(missedIncome(input), { unbilled: 10_400, sessions: 15_000, followUps: 8_000, day: 1_098, month: 33_400, year: 400_800 });
   assert.equal(missedIncome({ ...input, averageBill: NaN, sessionPrice: -1 }).month, 0);
 });

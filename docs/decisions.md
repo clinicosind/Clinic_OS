@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-30: Smoother screens with plain CSS and our own fonts
+- **Status:** changed
+- **Context:** The owner asked for a cleaner, more fluid website in the same colours. The site named the Inter font but never loaded it.
+- **Options considered:** An animation library; React's experimental view transitions; plain CSS.
+- **Decision:** Plain CSS for movement, one small component for counting numbers, and fonts served from our own site.
+- **Why:** Nothing extra to download or keep updated, and no visitor's browser contacts Google for fonts.
+- **Revisit when:** A screen needs movement that CSS can't do, such as items gliding between lists.
+
 ## 2026-12-29: Anyone at the desk can close a visit
 - **Status:** changed
 - **Context:** Only a signed note finished a visit, so visits without a note were never flagged as unbilled.

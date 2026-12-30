@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { formatRupees } from "@saarthi/core/domain/billing";
+import { RollingNumber } from "@/src/components/RollingNumber";
 import styles from "@/app/landing.module.css";
 
 const TASKS = [
@@ -19,15 +21,15 @@ export function DayDemo() {
     <div className={styles.demo}>
       <p className={styles.demoHead} data-done={left === 0 || undefined} aria-live="polite">
         <strong>{left === 0 ? "Nothing left for today" : `${left} still to do`}</strong>
-        <span>Collected ₹{collected.toLocaleString("en-IN")}</span>
+        <span>Collected <RollingNumber value={collected} format={formatRupees} /></span>
       </p>
       <ul>
         {TASKS.map((task) => {
           const finished = done.includes(task.id);
           return (
             <li key={task.id} data-done={finished || undefined}>
-              <span><b>{task.who}</b>{task.what}</span>
-              <button type="button" disabled={finished} onClick={() => setDone([...done, task.id])}>{finished ? "Done" : task.action}</button>
+              <span><b>{task.who}</b><i>{task.what}</i></span>
+              <button type="button" disabled={finished} onClick={() => setDone((all) => [...all, task.id])}>{finished ? "Done" : task.action}</button>
             </li>
           );
         })}
