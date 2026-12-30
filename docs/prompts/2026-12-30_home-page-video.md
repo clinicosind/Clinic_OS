@@ -13,6 +13,5 @@ This is a summary. Exact wording is added only after the owner has read it, beca
 See `CHANGELOG.md`, `docs/decisions.md` ("The home page video lives in Supabase storage") and `docs/intro-video/recipe.md`.
 
 ## Handoff
-- **Done:** the home page section, captions, still picture and the line in "Companies we use". Played from a local copy at computer width; layout checked at phone width.
-- **Not done:** the video file is not uploaded, so the player can't play yet. Upload it before merging.
-- **Not verified:** Safari and Firefox, and playing from Supabase.
+- **Done:** the home page section, captions, still picture and the line in "Companies we use". The file is in Supabase and played, skipped ahead and showed captions on the Vercel preview in Chrome. Layout checked at phone width.
+- **Not verified:** Safari and Firefox, and playing on a real phone.
