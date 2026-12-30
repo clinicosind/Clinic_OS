@@ -56,6 +56,8 @@ Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_co
 
 ## 2026-12-28
 ### Added
+- Research papers, below the Policy assistant on the website: search the library, choose 5, 10, 15, 20 or 30 minutes or the complete paper, and come back to the same place on any screen. Staff can ask for a missing paper. Shorter versions are made by AI, labelled as such, and hidden until a listed doctor approves them. Open to all clinic staff only while it is being built. Needs the migration `202612280004_research_papers.sql`. No versions have been made yet.
+- A batch job for those papers (`npm run research`), which is a free dry run unless given a spending limit.
 - Animations on the landing page: a doctor who waves and blinks, a running heartbeat line, a booking being approved, and a note being signed. They can be paused, and they stay still for people who ask their device for less motion. The login page has a stethoscope, and loading screens draw a heartbeat.
 - Phone app: "Edit details" on a patient, for the name, number, allergies, age and the rest. It asks before removing a recorded allergy.
 - First login asks for the clinic's name and whether you are a doctor. A new clinic then shows what to do first: add a doctor, a patient, a booking. Administrators can rename the clinic.

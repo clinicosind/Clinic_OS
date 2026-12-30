@@ -21,6 +21,7 @@ No shared JWT secrets or custom password flows are required.
    - then `supabase/migrations/202612280001_invites_and_booking_rules.sql`
    - then `supabase/migrations/202612280002_waitlist.sql` (landing page waiting list; read it in Table Editor -> `waitlist_signups`)
    - then `supabase/migrations/202612280003_owner_doctor_signing.sql` (lets an owner who is a doctor sign notes)
+   - then `supabase/migrations/202612280004_research_papers.sql` (research papers)
    - then `supabase/migrations/202612290001_consent_and_records.sql` (patient consent, signing times and the activity log; run it at the same moment as the matching release)
    - then `supabase/migrations/202612290002_courses_and_bills.sql` (treatment courses, bills and shared phone numbers; same release)
    *(Note: `202607240001_saarthi_beta.sql` is kept only for historical reference from the pre-Clerk prototype — do not apply it on a fresh Clerk-backed project.)*
@@ -40,6 +41,16 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 The phone app uses the same project through three public variables, listed in `apps/mobile/.env.example`. In Clerk, also turn on **Native applications -> Native API**. Never give the phone app a secret key.
 
+## Research papers reviewers
+
+A shorter version of a paper stays hidden until a listed doctor approves it. In the SQL Editor, add a doctor who has already signed in (use their own email):
+
+```sql
+insert into research_reviewers (user_id) select id from profiles where email = 'doctor@example.com';
+```
+
+It should say one row was added. They must also be a doctor in their clinic. `supabase/later/research_doctors_only.sql` is not a migration yet; see `TODO.md`.
+
 ## Security Guarantees Enforced in SQL
 
 - **Strict tenant isolation:** every table is scoped by `clinic_id` via `is_clinic_member(clinic_id)`.
@@ -54,3 +65,4 @@ The phone app uses the same project through three public variables, listed in `a
 - **Bills and courses:** written only through functions. The database works out totals and bill numbers. Follow-up staff can't read bills, and only administrators cancel them or change the UPI ID.
 - **Trustworthy log:** the database sets the name and time on every `audit_log` entry. Entries can't be changed, or deleted for a year. Because of this, deleting a clinic fails; to remove a test clinic, disable the `lock_audit_log` trigger first and enable it again afterwards.
 - **Zero anonymous exposure:** `revoke all on all tables in schema public from anon`.
+- **Research papers:** one function, `can_read_research()`, decides who can use them. Only the batch job's secret key writes papers. Requests and reading places are visible only to the person who made them.

@@ -96,3 +96,10 @@ test("the waiting list is handled in Mumbai, and the poster's QR code address is
   assert.ok(SITE_PAGES.some((p) => PATIENT_NOTICE_URL.endsWith(`/${p.slug}`)));
   assert.ok(fs.existsSync(path.join(root, "apps", "web", "public", "patient-notice-qr.svg")));
 });
+
+test("the public list says what the research papers feature sends, and to whom", () => {
+  const list = textOf("companies-we-use");
+  assert.match(list, /Anthropic/);
+  assert.match(list, /PubMed Central/);
+  assert.doesNotMatch(JSON.stringify(SITE_PAGES), /No AI company is used|or AI company receives anything/);
+});

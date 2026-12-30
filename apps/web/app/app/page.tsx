@@ -17,10 +17,12 @@ import { DoctorsView } from "@/src/components/views/DoctorsView";
 import { FollowUpsView } from "@/src/components/views/FollowUpsView";
 import { MyDayView } from "@/src/components/views/MyDayView";
 import { PatientsView } from "@/src/components/views/PatientsView";
+import { ResearchView } from "@/src/components/views/ResearchView";
 import { FirstSteps } from "@/src/components/views/FirstSteps";
 import { formatIstDayHeader, formatIstShortDate, formatIstTime } from "@saarthi/core/domain/ist-time";
 import { computeClinicMetrics, type ClinicAlert } from "@saarthi/core/domain/metrics";
 import {
+  canReadResearch,
   canBill,
   canViewAuditLog,
   formatRoleLabel,
@@ -80,6 +82,10 @@ const VIEW_HEADERS: Record<AppView, { title: string; subtitle: string }> = {
   Doctors: {
     title: "Doctor management",
     subtitle: "Manage doctors, shifts, leave status, and administrator-only staff invitations.",
+  },
+  "Research papers": {
+    title: "Research papers",
+    subtitle: "Choose how long you have, and read a version of that length.",
   },
 };
 
@@ -375,6 +381,16 @@ function ClinicApp() {
             </button>
           ))}
           <p className="nav-soon"><T>Policy assistant</T> · <T>Coming soon</T></p>
+          {canReadResearch(actor) && (
+            <button
+              type="button"
+              className={view === "Research papers" ? "active" : ""}
+              onClick={() => openView("Research papers")}
+            >
+              <span aria-hidden="true">¶</span>
+              <T>Research papers</T>
+            </button>
+          )}
         </nav>
 
         <button
@@ -463,6 +479,7 @@ function ClinicApp() {
             {view === "Doctors" && (
               <DoctorsView onOpenCalendar={() => openView("Clinic calendar")} />
             )}
+            {view === "Research papers" && canReadResearch(actor) && <ResearchView />}
           </ErrorBoundary>
           </div>
         )}
@@ -523,6 +540,18 @@ function ClinicApp() {
               </strong>
             </button>
           ))}
+          {canReadResearch(actor) && (
+            <button
+              type="button"
+              className="popover-item"
+              onClick={() => {
+                openView("Research papers");
+                setMobileMoreOpen(false);
+              }}
+            >
+              <strong>¶ <T>Research papers</T></strong>
+            </button>
+          )}
           <button
             type="button"
             className="popover-item"

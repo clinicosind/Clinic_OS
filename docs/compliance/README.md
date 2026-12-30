@@ -32,7 +32,7 @@ This is engineering work, not legal advice. A healthcare and privacy lawyer must
 | 8 | Breach readiness | **Done:** [runbook](breach-runbook.md). **You:** fill in the names and run the drill. |
 | 9 | Retention and erasure | **Done:** [draft schedule and steps](retention-and-erasure.md). **Gap:** no export or erasure button. |
 | 10 | Children | **Done:** under 18, the database refuses to save without a named parent or guardian. A parent and child can share a phone number. |
-| 11 | AI | Not connected. Before connecting: mask names, get no-training terms, add a consent question. |
+| 11 | AI | No AI service gets patient, staff or clinic details. Claude shortens published research papers in a batch job, and gets only their text. Before connecting AI to patient data: mask names, get no-training terms, add a consent question. |
 | 12 | WhatsApp | Nothing is sent automatically. Staff can open a ready message in their own WhatsApp, only for patients who agreed, with no treatment or illness in it. Before automatic messages: approved templates, no diagnosis in messages, honour STOP. |
 | 13 | ABDM | Not integrated, and not claimed anywhere. |
 | 14 | Billing and pharmacy | **Done:** simple bills; payments go straight to the clinic by UPI. **Gap:** no GST tax invoices. **You:** ask an accountant. Pharmacy is not built. |

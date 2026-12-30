@@ -164,7 +164,7 @@ export const SITE_PAGES: SitePage[] = [
     updated: PRIVACY_UPDATED,
     sections: [
       { heading: "If you join the waiting list", text: ["We save your name, phone number, email, city or region, PIN code, the best time to contact you, and when you signed up.", "We use these only to contact you about Saarthi. We don't sell them."] },
-      { heading: "If you have an account", text: ["We keep your name, email, clinic and role, and a record of important changes made in the clinic's account.", "Patient records belong to the clinic that enters them. The clinic decides what to record, and we store it for the clinic. This includes bills, how each was paid and treatment sessions. Patients should ask their clinic first.", "We also keep the clinic's address, phone number and UPI ID, to print on its bills. We don't handle payments or see bank or card details.", "If a patient agreed to WhatsApp, the clinic's staff can open a message to them in the clinic's own WhatsApp.", "Accounts are still for testing. Please don't enter real patients until we say Saarthi is ready for them."] },
+      { heading: "If you have an account", text: ["We keep your name, email, clinic and role, and a record of important changes made in the clinic's account.", "Patient records belong to the clinic that enters them. The clinic decides what to record, and we store it for the clinic. This includes bills, how each was paid and treatment sessions. Patients should ask their clinic first.", "We also keep the clinic's address, phone number and UPI ID, to print on its bills. We don't handle payments or see bank or card details.", "If a patient agreed to WhatsApp, the clinic's staff can open a message to them in the clinic's own WhatsApp.", "If you use Research papers, we keep the papers you asked for and where you stopped reading. Other people in your clinic can't see these. To find a paper you asked for, we send your words to PubMed Central, so don't write anything about a patient there.", "Accounts are still for testing. Please don't enter real patients until we say Saarthi is ready for them."] },
       { heading: "Who is responsible for patient records", text: ["The clinic decides why and how its patients' details are used. We store and process them only for the clinic. In India's data protection law, the clinic is the data fiduciary and Saarthi is its data processor.", "For the waiting list and for staff accounts, we are responsible ourselves."], links: [{ label: "Read the notice for patients", href: "/patient-notice" }] },
       { heading: "Children", text: ["For a patient under 18, the clinic records the parent or guardian who agreed. We don't track children or show them advertising."] },
       { heading: "Companies that handle data for us", text: ["Patient records are kept in our database in Mumbai. Some other companies we use may handle account and website details outside India."], links: [{ label: "See the full list", href: "/companies-we-use" }] },
@@ -214,7 +214,7 @@ export const SITE_PAGES: SitePage[] = [
   {
     slug: "companies-we-use",
     title: "Companies we use",
-    description: "Every company that handles data for Saarthi Clinic OS, what each one does, what it can see and where. No AI company is used.",
+    description: "Every company that handles data for Saarthi Clinic OS, what each one does, what it can see and where. No AI company gets patient records.",
     intro: "These companies handle data for us. We will change this page before we add another.",
     updated: PRIVACY_UPDATED,
     sections: [
@@ -223,7 +223,9 @@ export const SITE_PAGES: SitePage[] = [
       { heading: "Vercel", list: ["Runs the website and passes waiting list entries to our database", "Sees technical details such as your IP address", "Patient records go straight from the clinic's browser to the database, not through Vercel", "May handle data outside India"] },
       { heading: "Google", list: ["Email sent to us, and Google sign-in for staff who choose it", "May handle data outside India"] },
       { heading: "WhatsApp (Meta)", list: ["Used only when a clinic's staff press the WhatsApp button for a patient who agreed", "Gets the patient's phone number, the clinic's name and a short message with no treatment or illness in it", "Staff send it from the clinic's own WhatsApp account", "May handle data outside India"] },
-      { heading: "Not used today", text: ["No SMS, voice, video, payment or AI company receives anything from Saarthi. A UPI code is drawn on the clinic's own screen."], links: [{ label: "Privacy policy", href: "/privacy" }] },
+      { heading: "PubMed Central (US National Library of Medicine)", list: ["When staff ask for a research paper, we search for it here with the words they typed", "Not told who asked or which clinic they work in", "Handles data outside India"] },
+      { heading: "Anthropic (Claude AI)", list: ["Shortens published research papers for the Research papers page", "Gets only the text of the published paper: no patient, staff or clinic details, and not the words staff typed", "Handles data outside India"] },
+      { heading: "Not used today", text: ["No SMS, voice, video or payment company receives anything from Saarthi, and no AI company receives patient, staff or clinic details. A UPI code is drawn on the clinic's own screen."], links: [{ label: "Privacy policy", href: "/privacy" }] },
     ],
   },
 ];
