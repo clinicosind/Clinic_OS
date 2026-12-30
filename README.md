@@ -1,6 +1,6 @@
 # Saarthi ClinicOS
 
-> Bilingual, human-controlled clinic operations platform for dermatology and orthopaedics clinics in India. A policy assistant is coming soon.
+> Bilingual, human-controlled clinic operations platform for clinics of any kind in India with one to five doctors. A policy assistant is coming soon.
 
 ## How the code is laid out
 

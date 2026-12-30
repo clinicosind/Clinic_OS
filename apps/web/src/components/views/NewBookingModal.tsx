@@ -15,6 +15,7 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { bookingTimeWarning, nextFreeSlot, parseShift } from "@saarthi/core/domain/shifts";
 import { canApproveBookings } from "@saarthi/core/domain/permissions";
+import { specialtyLabel } from "@saarthi/core/domain/specialty";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Doctor, VisitType } from "@saarthi/core/types";
@@ -253,7 +254,7 @@ export function NewBookingModal({
               >
                 {patients.map((patient) => (
                   <option key={patient.id} value={patient.id}>
-                    {patient.fullName} · {patient.phoneE164} ({patient.primarySpecialty === "ORTHOPAEDICS" ? "Ortho" : "Derm"})
+                    {patient.fullName} · {patient.phoneE164}
                   </option>
                 ))}
                 <option value="__manual__">+ Walk-in / unregistered patient</option>
@@ -299,7 +300,7 @@ export function NewBookingModal({
               >
                 {doctors.map((doctor) => (
                   <option key={doctor.id} value={doctor.id}>
-                    {doctor.displayName} ({doctor.specialty === "ORTHOPAEDICS" ? "Ortho" : "Derm"})
+                    {doctor.displayName} ({specialtyLabel(doctor.specialty)})
                     {doctor.status === "ON_LEAVE"
                       ? " — ON LEAVE"
                       : doctor.status === "RUNNING_LATE"

@@ -9,13 +9,13 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { canSignClinicalNote, formatRoleLabel } from "@saarthi/core/domain/permissions";
 import { hasNoKnownAllergies } from "@saarthi/core/domain/allergies";
+import { visitSpecialty } from "@saarthi/core/domain/specialty";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type {
   ConsultationNote,
   FollowUpPriority,
   PrescriptionItem,
-  Specialty,
 } from "@saarthi/core/types";
 import { PrescriptionSheet } from "@/src/components/PrintSheets";
 import { StatusPill, useToast } from "@/src/components/ui/Primitives";
@@ -40,6 +40,7 @@ export function ConsultationsView({
   const {
     actor,
     patients,
+    doctors,
     bookings,
     notes,
     saveNoteDraft,
@@ -59,11 +60,7 @@ export function ConsultationsView({
     initialBookingId ?? "",
   );
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
-  const [specialty, setSpecialty] = useState<Specialty>(
-    initialBooking?.specialty ??
-      patients.find((p) => p.id === defaultPatientId)?.primarySpecialty ??
-      "DERMATOLOGY",
-  );
+  const [specialty, setSpecialty] = useState(visitSpecialty(initialBooking, doctors));
   const [chiefComplaint, setChiefComplaint] = useState(
     initialBooking?.intent ?? "",
   );
@@ -110,11 +107,10 @@ export function ConsultationsView({
   const lockedNotes = patientNotes.filter((n) => n.noteState === "APPROVED_LOCKED");
 
   function resetComposer(nextPatientId: string) {
-    const nextPatient = patients.find((p) => p.id === nextPatientId);
     setSelectedPatientId(nextPatientId);
     setSelectedBookingId("");
     setActiveDraftId(null);
-    setSpecialty(nextPatient?.primarySpecialty ?? "DERMATOLOGY");
+    setSpecialty(visitSpecialty(null, doctors));
     setChiefComplaint("");
     setWorkingDiagnosis("");
     setPrescription([makeRxItem()]);
@@ -243,11 +239,6 @@ export function ConsultationsView({
               <p className="eyebrow"><T>CURRENT PATIENT</T></p>
               <h2><T>Select patient</T></h2>
             </div>
-            {selectedPatient && (
-              <StatusPill tone={specialty === "DERMATOLOGY" ? "active" : "lavender"}>
-                {specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology"}
-              </StatusPill>
-            )}
           </div>
 
           {patients.length === 0 ? (
@@ -282,10 +273,8 @@ export function ConsultationsView({
                     const id = event.target.value;
                     setSelectedBookingId(id);
                     const bk = bookings.find((b) => b.id === id);
-                    if (bk && !chiefComplaint.trim()) {
-                      setChiefComplaint(bk.intent);
-                      setSpecialty(bk.specialty);
-                    }
+                    setSpecialty(visitSpecialty(bk, doctors));
+                    if (bk && !chiefComplaint.trim()) setChiefComplaint(bk.intent);
                   }}
                 >
                   <option value="">Standalone consultation (no linked booking)</option>
@@ -403,17 +392,6 @@ export function ConsultationsView({
         </div>
 
         <label>
-          <span><T>Specialty</T></span>
-          <select
-            value={specialty}
-            onChange={(event) => setSpecialty(event.target.value as Specialty)}
-          >
-            <option value="DERMATOLOGY"><T>Dermatology</T></option>
-            <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-          </select>
-        </label>
-
-        <label>
           <span><T>Chief complaint & history</T></span>
           <textarea
             rows={4}
@@ -428,7 +406,7 @@ export function ConsultationsView({
           <input
             value={workingDiagnosis}
             onChange={(event) => setWorkingDiagnosis(event.target.value)}
-            placeholder="e.g. Allergic contact dermatitis / Grade 1 ankle sprain"
+            placeholder="e.g. Viral fever / Grade 1 ankle sprain"
           />
         </label>
 

@@ -23,6 +23,7 @@ No shared JWT secrets or custom password flows are required.
    - then `supabase/migrations/202612280003_owner_doctor_signing.sql` (lets an owner who is a doctor sign notes)
    - then `supabase/migrations/202612290001_consent_and_records.sql` (patient consent, signing times and the activity log; run it at the same moment as the matching release)
    - then `supabase/migrations/202612290002_courses_and_bills.sql` (treatment courses, bills and shared phone numbers; same release)
+   - then `supabase/migrations/202612300001_any_specialty.sql` (doctors of any specialty; run it before the matching release)
    *(Note: `202607240001_saarthi_beta.sql` is kept only for historical reference from the pre-Clerk prototype — do not apply it on a fresh Clerk-backed project.)*
 4. Open **Database -> Security Advisor** and confirm every table in `public` reports **Row Level Security enabled** with zero anonymous access.
 5. Copy `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or anon key) from **Project Settings -> API**.

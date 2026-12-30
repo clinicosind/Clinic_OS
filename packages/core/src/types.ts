@@ -4,7 +4,8 @@ export type StaffRole =
   | "DOCTOR"
   | "FOLLOWUP_STAFF";
 
-export type Specialty = "DERMATOLOGY" | "ORTHOPAEDICS";
+/** The clinic's own words, such as "ENT". Show it with specialtyLabel(). */
+export type Specialty = string;
 
 export type DoctorStatus = "ON_TIME" | "RUNNING_LATE" | "ON_LEAVE";
 
@@ -73,7 +74,6 @@ export type Patient = {
   age: number | null;
   sex: string;
   preferredLanguage: "Hindi" | "English" | "Hinglish";
-  primarySpecialty: Specialty;
   allergies: string;
   whatsappConsent: boolean;
   /** The latest answer about keeping this record. Null for patients saved before it was asked. */

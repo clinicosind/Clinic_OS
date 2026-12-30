@@ -14,7 +14,7 @@ export default function NewPatient() {
         askConsent
         start={{
           fullName: "", phoneE164: "", age: null, sex: "Not specified", preferredLanguage: "Hindi",
-          primarySpecialty: "DERMATOLOGY", allergies: "",
+          allergies: "",
         }}
         onSave={async (details, consent) => {
           const result = await run((repo, who) => repo.registerPatient({ ...details, consent }, who));

@@ -5,6 +5,7 @@ import { Alert, Text, View } from "react-native";
 import { addDaysToIstDate, formatIstShortDate, getIstDateKey } from "@saarthi/core/domain/ist-time";
 import { validateNoteForSign } from "@saarthi/core/domain/notes";
 import { canDraftClinicalNote, canSignClinicalNote } from "@saarthi/core/domain/permissions";
+import { visitSpecialty } from "@saarthi/core/domain/specialty";
 import type { SaveNoteInput } from "@saarthi/core/store/clinic-repository";
 import type { FollowUpPriority, PrescriptionItem } from "@saarthi/core/types";
 import { AllergyBanner } from "../../components/clinic-parts";
@@ -18,7 +19,7 @@ const newMedicine = (): PrescriptionItem => ({
 export default function NotePage() {
   const params = useLocalSearchParams<{ patientId: string; bookingId?: string; noteId?: string }>();
   const router = useRouter();
-  const { actor, patients, bookings, notes, run } = useClinic();
+  const { actor, patients, doctors, bookings, notes, run } = useClinic();
   const patient = patients.find((p) => p.id === params.patientId);
   const draft = notes.find((n) => n.id === params.noteId && n.noteState === "DRAFT");
   const booking = bookings.find((b) => b.id === (draft?.bookingId ?? params.bookingId));
@@ -45,7 +46,7 @@ export default function NotePage() {
     patientId: patient.id,
     bookingId: booking?.id ?? null,
     patientName: patient.fullName,
-    specialty: draft?.specialty ?? booking?.specialty ?? patient.primarySpecialty,
+    specialty: draft?.specialty ?? booking?.specialty ?? visitSpecialty(null, doctors),
     chiefComplaint: complaint,
     workingDiagnosis: diagnosis,
     prescription: medicines.filter((m) => m.medicine.trim()),

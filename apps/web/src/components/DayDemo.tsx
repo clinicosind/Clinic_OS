@@ -7,7 +7,7 @@ import styles from "@/app/landing.module.css";
 
 const TASKS = [
   { id: "bill", who: "Ramesh", what: "Seen at 11:20, not billed", action: "Make bill", collects: 1500 },
-  { id: "session", who: "Dhanpal", what: "Laser 3 of 6, 9 days late", action: "Book", collects: 0 },
+  { id: "session", who: "Dhanpal", what: "Physiotherapy 3 of 6, 9 days late", action: "Book", collects: 0 },
   { id: "unpaid", who: "Mahesh", what: "Bill 41 not paid, ₹800", action: "Take payment", collects: 800 },
   { id: "call", who: "Suresh", what: "Check the rash, 2 days late", action: "Called", collects: 0 },
 ];

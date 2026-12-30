@@ -73,7 +73,7 @@ export const SITE_PAGES: SitePage[] = [
       { heading: "The doctor sees the patient", text: ["The doctor writes the visit note, corrects it and signs it. A signed note is locked."] },
       { heading: "The visit is billed", text: ["A visit that was seen but not billed stays on My day for a week. The bill shows a UPI code that pays the clinic directly."] },
       { heading: "The follow-up is set", text: ["Signing a note can create the next follow-up. It stays on your team's list until someone marks it done."] },
-      { heading: "Who it is for", text: ["Dermatology and orthopaedics clinics in India with a front desk and more than one doctor."] },
+      { heading: "Who it is for", text: ["Clinics of any kind in India with one to five doctors, and the outpatient desk of a small hospital. It does not manage admissions, beds, a lab or a pharmacy."] },
       { heading: "What it does not do", list: ["It does not diagnose, prescribe or sign anything by itself.", "It does not message patients by itself. Your staff check and send each message.", "It is not for emergencies."], links: [APP, WAITLIST] },
     ],
   },
@@ -85,7 +85,7 @@ export const SITE_PAGES: SitePage[] = [
     sections: [
       { heading: "My day", list: ["One list of what is still open: visits not billed, unpaid bills, sessions due and patients to call", "Each person sees their own kind of work first", "Look at one doctor or the whole clinic, on any day"] },
       { heading: "Bills", list: ["Several treatments on one bill, with a discount", "A UPI code that pays the clinic directly", "Cash, UPI or card, and what is still owed", "Simple bills only, not GST tax invoices"] },
-      { heading: "Treatment courses", list: ["Count sessions, such as laser 3 of 6", "A patient who is late for the next session shows on My day", "A wrong tap can be undone"] },
+      { heading: "Treatment courses", list: ["Count sessions, such as physiotherapy 3 of 6", "A patient who is late for the next session shows on My day", "A wrong tap can be undone"] },
       { heading: "Calendar", list: ["One lane for each doctor", "Today, tomorrow and week views", "Overlapping bookings are refused"] },
       { heading: "Approvals", list: ["One list of requests waiting for a decision", "Approve, move or reject", "Only the right staff can approve"] },
       { heading: "Patients", list: ["Search by name or phone number", "Allergies shown on the record", "Past visits in order", "A family can share one phone number"] },
@@ -137,8 +137,8 @@ export const SITE_PAGES: SitePage[] = [
   {
     slug: "about",
     title: "About us",
-    description: "Saarthi is an early product for dermatology and orthopaedics clinics in India. Why we are building it and the rules we build it by.",
-    intro: "Saarthi is an early product for dermatology and orthopaedics clinics in India.",
+    description: "Saarthi is an early product for clinics in India with one to five doctors. Why we are building it and the rules we build it by.",
+    intro: "Saarthi is an early product for clinics in India with one to five doctors.",
     sections: [
       { heading: "Why we are building it", text: ["A busy clinic runs on phone calls, paper registers, WhatsApp chats and each doctor's own diary. Requests get missed, two patients get the same slot, and follow-ups are forgotten.", "We want the whole clinic to work from one calendar."] },
       { heading: "How we build it", list: ["People decide. Staff approve bookings and doctors sign notes.", "We say what works and what doesn't.", "English and Hindi from the start."] },

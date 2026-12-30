@@ -1,5 +1,6 @@
 # To do
 
+- [ ] **Run the any-clinic migration** `supabase/migrations/202612300001_any_specialty.sql` on the live database before releasing it. Until then, only skin and bone doctors can be saved.
 - [ ] **Show `/for-clinics` to five clinic owners** before building more. Write down their own numbers, their reaction to the example price, and whether they would use it for two weeks. Needed now: nobody has confirmed that clinics want this.
 - [ ] **Doctor's registration number on prescriptions.** It is a blank line to fill in by hand. Needed before clinics print them daily.
 - [ ] **Phone app: My day, bills and courses.** The website has them; the phone app does not. Needed once a clinic uses My day.

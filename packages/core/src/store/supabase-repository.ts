@@ -1,3 +1,4 @@
+import { cleanSpecialty, GENERAL } from "../domain/specialty.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   ActionResult,
@@ -154,7 +155,7 @@ function mapDoctorRow(row: Record<string, unknown>, index: number): Doctor {
     clinicId: String(row.clinic_id),
     displayName,
     initials: computeInitials(displayName),
-    specialty: row.specialty === "ORTHOPAEDICS" ? "ORTHOPAEDICS" : "DERMATOLOGY",
+    specialty: String(row.specialty ?? GENERAL),
     shiftLabel: String(row.shift_label ?? "10:00 AM – 2:00 PM"),
     status:
       row.status === "ON_LEAVE"
@@ -178,8 +179,6 @@ function mapPatientRow(row: Record<string, unknown>): Patient {
     sex: String(row.sex ?? "Not specified"),
     preferredLanguage:
       lang === "English" || lang === "Hinglish" ? lang : "Hindi",
-    primarySpecialty:
-      row.primary_specialty === "ORTHOPAEDICS" ? "ORTHOPAEDICS" : "DERMATOLOGY",
     allergies: String(row.allergies ?? "None reported"),
     whatsappConsent: Boolean(row.whatsapp_consent ?? false),
     consent: (row.consent as Patient["consent"] | undefined) ?? null,
@@ -207,7 +206,7 @@ function mapBookingRow(row: Record<string, unknown>): Booking {
     patientName: String(row.patient_name_snapshot ?? ""),
     patientPhone: String(row.patient_phone_snapshot ?? ""),
     doctorName: String(row.doctor_name_snapshot ?? ""),
-    specialty: row.specialty === "ORTHOPAEDICS" ? "ORTHOPAEDICS" : "DERMATOLOGY",
+    specialty: String(row.specialty ?? GENERAL),
     startsAt: String(row.starts_at),
     endsAt: String(row.ends_at),
     state,
@@ -248,7 +247,7 @@ function mapNoteRow(row: Record<string, unknown>): ConsultationNote {
     patientName: String(row.patient_name_snapshot ?? ""),
     authorId: String(row.author_id ?? ""),
     authorName: String(row.author_name_snapshot ?? "Doctor"),
-    specialty: row.specialty === "ORTHOPAEDICS" ? "ORTHOPAEDICS" : "DERMATOLOGY",
+    specialty: String(row.specialty ?? GENERAL),
     noteState:
       row.note_state === "APPROVED_LOCKED" || row.note_state === "AMENDED"
         ? row.note_state
@@ -935,7 +934,7 @@ export function createSupabaseRepository(
         p_age: input.age,
         p_sex: input.sex,
         p_preferred_language: input.preferredLanguage,
-        p_primary_specialty: input.primarySpecialty,
+        p_primary_specialty: GENERAL,
         p_allergies: input.allergies.trim(),
         ...consentArgs(input.consent),
       });
@@ -1027,9 +1026,6 @@ export function createSupabaseRepository(
       if (patch.sex !== undefined) dbPatch.sex = patch.sex;
       if (patch.preferredLanguage !== undefined) {
         dbPatch.preferred_language = patch.preferredLanguage;
-      }
-      if (patch.primarySpecialty !== undefined) {
-        dbPatch.primary_specialty = patch.primarySpecialty;
       }
       if (patch.allergies !== undefined) {
         dbPatch.allergies = patch.allergies.trim() || "None reported";
@@ -1403,7 +1399,7 @@ export function createSupabaseRepository(
         .insert({
           clinic_id: wsRes.data.clinicId,
           display_name: displayName,
-          specialty: input.specialty,
+          specialty: cleanSpecialty(input.specialty),
           shift_label: input.shiftLabel.trim() || "10:00 AM – 2:00 PM",
           status: "ON_TIME",
           created_by: actor.id,
@@ -1446,7 +1442,7 @@ export function createSupabaseRepository(
           ? patch.displayName.trim()
           : `Dr ${patch.displayName.trim()}`;
       }
-      if (patch.specialty) dbPatch.specialty = patch.specialty;
+      if (patch.specialty !== undefined) dbPatch.specialty = cleanSpecialty(patch.specialty);
       if (patch.shiftLabel?.trim()) dbPatch.shift_label = patch.shiftLabel.trim();
       const { data, error } = await client
         .from("doctors")
