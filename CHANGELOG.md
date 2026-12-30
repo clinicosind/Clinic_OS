@@ -7,6 +7,7 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 ## 2026-12-30
 ### Added
 - The calculator on `/for-clinics` also says how much is missed every day.
+- The introduction video on the home page, with captions. Nothing is loaded from Supabase until a visitor presses play, and "Companies we use" says so.
 
 ### Changed
 - The website and clinic app load their own fonts, Inter and Noto Sans Devanagari. Before, most computers showed Arial.

@@ -5,7 +5,7 @@ import { DayDemo } from "@/src/components/DayDemo";
 import { DoctorScene } from "@/src/components/DoctorScene";
 import { SiteFrame } from "@/src/components/SiteFrame";
 import { WaitlistForm } from "@/src/components/WaitlistForm";
-import { ANDROID_APP_URL } from "@/src/lib/site-pages";
+import { ANDROID_APP_URL, INTRO_VIDEO_URL } from "@/src/lib/site-pages";
 import { isSupabaseConfigured } from "@/src/lib/supabase";
 import styles from "./landing.module.css";
 
@@ -28,6 +28,16 @@ export default function LandingPage() {
         </div>
         <DoctorScene />
         <ClinicDayPicture />
+      </section>
+
+      <section className={styles.film} aria-label="Introduction video">
+        <h2>See a clinic day in 86 seconds</h2>
+        <video controls playsInline preload="none" poster="/intro-poster.jpg" width={1920} height={1080}>
+          <source src={INTRO_VIDEO_URL} type="video/mp4" />
+          <track kind="captions" src="/intro-captions.vtt" srcLang="en" label="English" />
+          Your browser can&apos;t play this video.
+        </video>
+        <p>Made-up patients and example numbers. Turn on captions to watch without sound.</p>
       </section>
 
       <section className={styles.myDay}>

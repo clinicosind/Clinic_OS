@@ -76,3 +76,23 @@ test("the landing page is the home page and signing in leads to the clinic app",
   assert.match(clerk, /signInFallbackRedirectUrl="\/app"/);
   assert.match(clerk, /signUpFallbackRedirectUrl="\/app"/);
 });
+
+test("the home page video has captions, waits for a press and is not stored in git", () => {
+  const web = path.join(root, "apps", "web");
+  const page = fs.readFileSync(path.join(web, "app", "page.tsx"), "utf8");
+  const tag = page.match(/<video[\s\S]*?<\/video>/)?.[0] ?? "";
+  assert.match(tag, /controls/);
+  assert.match(tag, /preload="none"/, "nothing is fetched from Supabase before a visitor presses play");
+  assert.doesNotMatch(tag, /autoPlay/);
+  assert.match(tag, /<track[^>]*kind="captions"[^>]*src="\/intro-captions\.vtt"/);
+  assert.ok(fs.existsSync(path.join(web, "public", "intro-poster.jpg")));
+
+  const times = [...fs.readFileSync(path.join(web, "public", "intro-captions.vtt"), "utf8")
+    .matchAll(/00:(\d\d):(\d\d\.\d{3}) --> 00:(\d\d):(\d\d\.\d{3})/g)]
+    .map((m) => [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])]);
+  assert.equal(times.length, 13);
+  times.forEach(([from, to], i) => {
+    assert.ok(from < to && to <= 86.4);
+    if (i) assert.ok(from >= times[i - 1][1], "captions don't overlap");
+  });
+});

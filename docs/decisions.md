@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-30: The home page video lives in Supabase storage
+- **Status:** added
+- **Context:** The owner asked for the introduction video on the home page. Our rules keep videos out of git.
+- **Options considered:** YouTube; Vercel Blob; Cloudflare R2; Supabase storage.
+- **Decision:** A public Supabase bucket, `website-media`, that takes only MP4 files. The video loads only when a visitor presses play.
+- **Why:** We already use Supabase and name it in the privacy pages, so there is no new company or account, and no YouTube tracking or suggested videos.
+- **Revisit when:** Plays come near the free plan's monthly download limit. Each full play is about 5 MB.
+
 ## 2026-12-30: Smoother screens with plain CSS and our own fonts
 - **Status:** changed
 - **Context:** The owner asked for a cleaner, more fluid website in the same colours. The site named the Inter font but never loaded it.
