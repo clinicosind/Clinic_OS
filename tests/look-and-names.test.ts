@@ -53,6 +53,10 @@ test("animations stop for people who ask for less motion, and anyone can pause t
   assert.match(read("apps/web/src/components/DoctorScene.tsx"), /Pause animation/);
 });
 
+test("filter buttons wrap, so clinic screens don't scroll sideways on a phone", () => {
+  assert.match(globals, /\.filter-row \{[^}]*flex-wrap: wrap/);
+});
+
 test("the site loads its own fonts, so every computer shows the same letters", () => {
   const layout = read("apps/web/app/layout.tsx");
   assert.match(layout, /Inter\(\{[^}]*latin-ext/s, "latin-ext holds the rupee sign");

@@ -120,7 +120,7 @@ export function ConsentPanel({ patient, onSave }: {
         <T>{CONSENT_STATUS_TEXT[status]}</T>
       </div>
       <p style={{ color: "var(--muted)", margin: "0 0 8px" }}>
-        <T>{patient.whatsappConsent ? "WhatsApp reminders: yes" : "WhatsApp reminders: no"}</T>
+        <T>{consent?.granted && patient.whatsappConsent ? "WhatsApp reminders: yes" : "WhatsApp reminders: no"}</T>
         {consent && (
           <>
             {" · "}{formatIstShortDate(consent.recordedAt)} {formatIstTime(consent.recordedAt)} · {consent.recordedByName}
