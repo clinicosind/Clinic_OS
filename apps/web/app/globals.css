@@ -907,6 +907,7 @@ select:focus-visible {
 
 .filter-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 auto 16px;
   max-width: 1500px;
@@ -3223,10 +3224,12 @@ body {
   .print-root { display: block; }
   .print-root .sheet { border: 0; padding: 0; }
 }
+@media (max-width: 760px) {
+  .day-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-row button, .pill-button, .row-action { min-height: 40px; }
+}
 @media (max-width: 520px) {
   .bill-line { grid-template-columns: minmax(0, 1fr) 96px; }
-  .day-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .day-numbers [data-open] { border-radius: 0 0 13px 0; }
 }
 
 /* Movement */
@@ -3242,7 +3245,7 @@ body {
 .modal-card { border-radius: 22px; }
 .modal-card h2 { font-size: 22px; letter-spacing: -0.03em; }
 .modal-card form { display: grid; gap: 18px; }
-@media (max-width: 520px) { .day-numbers [data-open] { border-radius: 0 0 17px 0; } }
+@media (max-width: 760px) { .day-numbers [data-open] { border-radius: 0 0 17px 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .primary-button, .secondary-button, .pill-button, .icon-button, .segmented button, .mobile-nav button {
     transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .2s, box-shadow .2s, color .2s;

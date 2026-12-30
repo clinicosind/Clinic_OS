@@ -215,9 +215,12 @@ test("payment and WhatsApp links carry only what they must", () => {
   const link = upiLink({ name: "Suresh & Sons Clinic", upiId: "suresh@okbank" }, { total: 1800, billNo: 7 })!;
   assert.equal(link, "upi://pay?pa=suresh@okbank&pn=Suresh%20%26%20Sons%20Clinic&am=1800.00&cu=INR&tn=Bill%207");
   assert.equal(upiLink({ name: "x", upiId: "" }, { total: 1800, billNo: 7 }), null);
-  const patient = { phoneE164: "+919000000001", whatsappConsent: true, preferredLanguage: "English" as const };
+  const consent = { granted: true, noticeVersion: "v1", givenBy: "PATIENT" as const, guardianName: "", guardianRelation: "", recordedByName: "Suresh", recordedAt: "2026-12-29T10:00:00Z" };
+  const patient = { phoneE164: "+919000000001", whatsappConsent: true, consent, preferredLanguage: "English" as const };
   assert.match(whatsappLink(patient, "Suresh Skin Clinic")!, /^https:\/\/wa\.me\/919000000001\?text=Hello/);
   assert.equal(whatsappLink({ ...patient, whatsappConsent: false }, "x"), null, "no message without agreement");
+  assert.equal(whatsappLink({ ...patient, consent: null }, "x"), null, "an old setting with no saved agreement is not an agreement");
+  assert.equal(whatsappLink({ ...patient, consent: { ...consent, granted: false } }, "x"), null, "withdrawn");
   assert.match(billProblem([{ label: "x", amount: 1.5 }], 0)!, /whole rupees/);
 });
 

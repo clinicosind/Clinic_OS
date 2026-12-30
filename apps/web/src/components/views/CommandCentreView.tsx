@@ -330,7 +330,7 @@ export function CommandCentreView({
                 <i className="overdue" /> {metrics.followUpStats.overdue} {t("overdue")}
               </p>
               <p style={{ color: "var(--muted)", fontSize: 13 }}>
-                {metrics.patientsCount} {t("patients")} · {metrics.signedNotesCount} {t("signed notes")}
+                {metrics.patientsCount} {t(metrics.patientsCount === 1 ? "patient" : "patients")} · {metrics.signedNotesCount} {t(metrics.signedNotesCount === 1 ? "signed note" : "signed notes")}
               </p>
             </div>
           </div>
