@@ -11,7 +11,7 @@ import { agreed } from "./helpers/consent.ts";
 
 const mahesh = {
   fullName: "Mahesh Test", phoneE164: "9000000001", age: 34, sex: "Male", preferredLanguage: "Hindi" as const,
-  primarySpecialty: "DERMATOLOGY" as const, allergies: "Penicillin", consent: agreed(),
+  allergies: "Penicillin", consent: agreed(),
 };
 const noteFor = (patientId: string) => ({
   patientId, bookingId: null, patientName: "Mahesh Test", specialty: "DERMATOLOGY" as const,
