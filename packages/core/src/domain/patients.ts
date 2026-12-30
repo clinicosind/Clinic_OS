@@ -5,7 +5,7 @@ import { isValidPhone, normalizeIndianPhone } from "./ist-time.ts";
 /** What staff can change on a patient's record. Consent is recorded separately, in consent.ts. */
 export type PatientDetails = Pick<
   Patient,
-  "fullName" | "phoneE164" | "age" | "sex" | "preferredLanguage" | "primarySpecialty" | "allergies"
+  "fullName" | "phoneE164" | "age" | "sex" | "preferredLanguage" | "allergies"
 >;
 
 /** Bookings and follow-ups keep a copy of the number, which can be missing or old, so the patient's own comes first. */
@@ -30,7 +30,6 @@ const tidy = (details: PatientDetails): PatientDetails => ({
   age: details.age,
   sex: details.sex,
   preferredLanguage: details.preferredLanguage,
-  primarySpecialty: details.primarySpecialty,
   allergies: details.allergies.trim() || "None reported",
 });
 

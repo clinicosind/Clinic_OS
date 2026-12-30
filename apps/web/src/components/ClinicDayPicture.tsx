@@ -5,8 +5,8 @@ type Visit = { row: number; length?: number; name: string; reason: string; state
 
 const TIMES = ["10:00", "10:20", "10:40", "11:00", "11:20", "11:40"];
 const LANES: { doctor: string; about: string; visits: Visit[] }[] = [
-  { doctor: "Dr Suresh", about: "Skin, on time", visits: [
-    { row: 1, name: "Dhanpal", reason: "Skin review", state: "Seen", tone: "done" },
+  { doctor: "Dr Suresh", about: "General medicine, on time", visits: [
+    { row: 1, name: "Dhanpal", reason: "Fever", state: "Seen", tone: "done" },
     { row: 2, name: "Ramesh", reason: "New patient", state: "Checked in" },
     { row: 4, length: 2, name: "Mahesh", reason: "Procedure review", state: "Confirmed" },
   ] },
@@ -15,7 +15,7 @@ const LANES: { doctor: string; about: string; visits: Visit[] }[] = [
     { row: 3, name: "Dhanpal", reason: "New patient", state: "To approve", tone: "waiting" },
     { row: 5, name: "Ramesh", reason: "Follow-up", state: "Confirmed" },
   ] },
-  { doctor: "Dr Dharmesh", about: "Skin, running late", visits: [
+  { doctor: "Dr Dharmesh", about: "Children, running late", visits: [
     { row: 2, name: "Ramesh", reason: "Allergy check", state: "Confirmed" },
     { row: 3, name: "Mahesh", reason: "Follow-up", state: "Confirmed" },
     { row: 5, length: 2, name: "Dhanpal", reason: "New patient", state: "Confirmed" },

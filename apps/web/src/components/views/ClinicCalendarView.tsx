@@ -16,9 +16,10 @@ import {
   getIstMinutesSinceMidnight,
 } from "@saarthi/core/domain/ist-time";
 import { contactPhone } from "@saarthi/core/domain/patients";
+import { specialtyLabel } from "@saarthi/core/domain/specialty";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
-import type { Booking, Specialty } from "@saarthi/core/types";
+import type { Booking } from "@saarthi/core/types";
 import {
   DoctorAvatar,
   Modal,
@@ -55,7 +56,7 @@ export function ClinicCalendarView({
 
   const { t } = useLanguage();
   const [rangeMode, setRangeMode] = useState<"Today" | "Tomorrow" | "Week">("Today");
-  const [specialtyFilter, setSpecialtyFilter] = useState<"ALL" | Specialty>("ALL");
+  const [doctorFilter, setDoctorFilter] = useState("");
   const [newBookingPrefill, setNewBookingPrefill] = useState<NewBookingPrefill | null>(null);
   const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
   const [rescheduleMode, setRescheduleMode] = useState(false);
@@ -67,11 +68,8 @@ export function ClinicCalendarView({
 
   const visibleDoctors = useMemo(
     () =>
-      doctors.filter(
-        (doctor) =>
-          specialtyFilter === "ALL" || doctor.specialty === specialtyFilter,
-      ),
-    [doctors, specialtyFilter],
+      doctors.filter((doctor) => !doctorFilter || doctor.id === doctorFilter),
+    [doctors, doctorFilter],
   );
 
   const activeDateKey = rangeMode === "Tomorrow" ? tomorrowKey : todayKey;
@@ -231,20 +229,13 @@ export function ClinicCalendarView({
           </div>
 
           <div className="calendar-filters">
-            <select
-              aria-label="Filter by specialty"
-              value={specialtyFilter}
-              onChange={(event) =>
-                setSpecialtyFilter(event.target.value as "ALL" | Specialty)
-              }
-            >
-              <option value="ALL">All specialties</option>
-              <option value="DERMATOLOGY"><T>Dermatology</T></option>
-              <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-            </select>
+            {doctors.length > 1 && (
+              <select aria-label={t("Doctor")} value={doctorFilter} onChange={(event) => setDoctorFilter(event.target.value)}>
+                <option value="">{t("Whole clinic")}</option>
+                {doctors.map((d) => <option key={d.id} value={d.id}>{d.displayName}</option>)}
+              </select>
+            )}
             <div className="calendar-legend">
-              <span><i className="derm" /> <T>Dermatology</T></span>
-              <span><i className="ortho" /> <T>Orthopaedics</T></span>
               <span><i className="hold" /> <T>Waiting</T></span>
             </div>
           </div>
@@ -280,7 +271,7 @@ export function ClinicCalendarView({
                 .filter(
                   (b) =>
                     getIstDateKey(new Date(b.startsAt)) === dayKey &&
-                    (specialtyFilter === "ALL" || b.specialty === specialtyFilter),
+                    (!doctorFilter || b.doctorId === doctorFilter),
                 )
                 .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
               return (
@@ -300,7 +291,7 @@ export function ClinicCalendarView({
                           <button
                             key={item.id}
                             type="button"
-                            className={`week-event ${item.specialty === "DERMATOLOGY" ? "derm" : "ortho"} ${item.state === "REVIEW_REQUESTED" ? "soft" : ""} ${needsReassign ? "needs-reassign" : ""}`}
+                            className={`week-event ${doc?.accent ?? ""} ${item.state === "REVIEW_REQUESTED" ? "soft" : ""} ${needsReassign ? "needs-reassign" : ""}`}
                             onClick={() => openDetail(item)}
                           >
                             <time>{formatIstTime(item.startsAt)}</time>
@@ -391,7 +382,7 @@ export function ClinicCalendarView({
                     <span>
                       <strong>{doctor.displayName.replace(/^Dr\s+/, "")}</strong>
                       <small>
-                        {t(doctor.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")}
+                        {t(specialtyLabel(doctor.specialty))}
                         {doctor.status === "RUNNING_LATE" ? " · Late" : ""}
                       </small>
                     </span>
@@ -413,7 +404,7 @@ export function ClinicCalendarView({
                         <button
                           type="button"
                           key={item.id}
-                          className={`calendar-event interactive ${doctor.specialty === "DERMATOLOGY" ? "derm" : "ortho"} ${item.state === "REVIEW_REQUESTED" ? "soft" : ""} ${item.state === "COMPLETED" ? "done" : ""} ${needsReassign ? "needs-reassign" : ""}`}
+                          className={`calendar-event interactive ${doctor.accent} ${item.state === "REVIEW_REQUESTED" ? "soft" : ""} ${item.state === "COMPLETED" ? "done" : ""} ${needsReassign ? "needs-reassign" : ""}`}
                           style={{ top: `${topPx}px`, height: `${heightPx}px` }}
                           onClick={() => openDetail(item)}
                         >

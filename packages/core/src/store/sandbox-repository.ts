@@ -1,3 +1,4 @@
+import { cleanSpecialty } from "../domain/specialty.ts";
 import type {
   ActionResult,
   AuditEntry,
@@ -572,7 +573,6 @@ export function createSandboxRepository(options?: {
         age: input.age,
         sex: input.sex || "Not specified",
         preferredLanguage: input.preferredLanguage,
-        primarySpecialty: input.primarySpecialty,
         allergies: input.allergies.trim() || "None reported",
         whatsappConsent: false,
         consent: null,
@@ -719,7 +719,6 @@ export function createSandboxRepository(options?: {
         age: patch.age !== undefined ? patch.age : existing.age,
         sex: patch.sex ?? existing.sex,
         preferredLanguage: patch.preferredLanguage ?? existing.preferredLanguage,
-        primarySpecialty: patch.primarySpecialty ?? existing.primarySpecialty,
         allergies:
           patch.allergies !== undefined
             ? patch.allergies.trim() || "None reported"
@@ -1052,7 +1051,7 @@ export function createSandboxRepository(options?: {
         clinicId: state.workspace.clinicId,
         displayName,
         initials: computeInitials(displayName),
-        specialty: input.specialty,
+        specialty: cleanSpecialty(input.specialty),
         shiftLabel: input.shiftLabel.trim() || "10:00 AM – 2:00 PM",
         status: "ON_TIME",
         active: true,
@@ -1089,7 +1088,7 @@ export function createSandboxRepository(options?: {
         ...existing,
         displayName: nextName,
         initials: computeInitials(nextName),
-        specialty: patch.specialty ?? existing.specialty,
+        specialty: patch.specialty === undefined ? existing.specialty : cleanSpecialty(patch.specialty),
         shiftLabel: patch.shiftLabel?.trim() || existing.shiftLabel,
       };
       state = {

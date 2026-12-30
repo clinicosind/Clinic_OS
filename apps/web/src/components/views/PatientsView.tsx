@@ -10,7 +10,7 @@ import { clearsAllergies, patientChanges, patientProblem } from "@saarthi/core/d
 import { registrationConsentProblem } from "@saarthi/core/domain/consent";
 import { T } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
-import type { Patient, Specialty } from "@saarthi/core/types";
+import type { Patient } from "@saarthi/core/types";
 import { ConsentFields, ConsentPanel, readConsent } from "@/src/components/ConsentFields";
 import { CoursePanel } from "@/src/components/CoursePanel";
 import { Modal, StatusPill, useToast } from "@/src/components/ui/Primitives";
@@ -37,7 +37,6 @@ export function PatientsView({
 
   const [rawSearch, setRawSearch] = useState("");
   const [search, setSearch] = useState("");
-  const [specialtyFilter, setSpecialtyFilter] = useState<"ALL" | Specialty>("ALL");
   const [showRegisterForm, setShowRegisterForm] = useState(patients.length === 0);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -56,18 +55,12 @@ export function PatientsView({
   const filtered = useMemo(() => {
     const query = search.toLowerCase();
     return patients.filter((patient) => {
-      if (
-        specialtyFilter !== "ALL" &&
-        patient.primarySpecialty !== specialtyFilter
-      ) {
-        return false;
-      }
       if (!query) return true;
       return `${patient.fullName} ${patient.phoneE164} ${patient.id} ${patient.allergies}`
         .toLowerCase()
         .includes(query);
     });
-  }, [patients, search, specialtyFilter]);
+  }, [patients, search]);
 
   const selectedPatient = useMemo(
     () => patients.find((p) => p.id === selectedPatientId) ?? null,
@@ -99,10 +92,6 @@ export function PatientsView({
       age,
       sex: String(form.get("sex") ?? "Female"),
       preferredLanguage: String(form.get("language") ?? "Hindi") as Patient["preferredLanguage"],
-      primarySpecialty:
-        String(form.get("specialty")) === "ORTHOPAEDICS"
-          ? "ORTHOPAEDICS"
-          : "DERMATOLOGY",
       allergies: String(form.get("allergies") ?? "None reported"),
       consent,
     });
@@ -168,17 +157,6 @@ export function PatientsView({
           />
         </label>
         <div className="calendar-filters">
-          <select
-            aria-label="Filter patients by specialty"
-            value={specialtyFilter}
-            onChange={(event) =>
-              setSpecialtyFilter(event.target.value as "ALL" | Specialty)
-            }
-          >
-            <option value="ALL">All specialties ({patients.length})</option>
-            <option value="DERMATOLOGY"><T>Dermatology</T></option>
-            <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-          </select>
           <button
             type="button"
             className="primary-button"
@@ -238,13 +216,6 @@ export function PatientsView({
                 <option value="Hinglish">Hinglish</option>
               </select>
             </label>
-            <label>
-              <span><T>Primary specialty</T></span>
-              <select name="specialty">
-                <option value="DERMATOLOGY"><T>Dermatology</T></option>
-                <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-              </select>
-            </label>
             <label className="wide">
               <span><T>Known allergies</T></span>
               <input name="allergies" placeholder="None reported" />
@@ -291,13 +262,6 @@ export function PatientsView({
                     .slice(0, 2)
                     .toUpperCase()}
                 </span>
-                <StatusPill
-                  tone={patient.primarySpecialty === "DERMATOLOGY" ? "active" : "lavender"}
-                >
-                  {patient.primarySpecialty === "ORTHOPAEDICS"
-                    ? "Orthopaedics"
-                    : "Dermatology"}
-                </StatusPill>
               </div>
               <h2>{patient.fullName}</h2>
               <p>
@@ -420,14 +384,6 @@ export function PatientsView({
                     <dd>
                       {selectedPatient.age ?? "—"} yrs · {selectedPatient.sex} ·{" "}
                       {selectedPatient.preferredLanguage}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt><T>Primary specialty</T></dt>
-                    <dd>
-                      {selectedPatient.primarySpecialty === "ORTHOPAEDICS"
-                        ? "Orthopaedics"
-                        : "Dermatology"}
                     </dd>
                   </div>
                 </dl>

@@ -7,7 +7,7 @@ import { SiteFrame } from "@/src/components/SiteFrame";
 import styles from "@/app/landing.module.css";
 
 const title = "For clinic owners";
-const description = "Work out what your skin or orthopaedics clinic misses each month, and see how Saarthi lists every visit, session and patient still open.";
+const description = "Work out what your clinic misses each month, and see how Saarthi lists every visit, session and patient still open.";
 
 export const metadata: Metadata = {
   title,
@@ -22,7 +22,7 @@ export default function ForClinics() {
     <SiteFrame>
       <div className={styles.lead}>
         <h1>What does your clinic miss each month?</h1>
-        <p>A procedure nobody billed. A laser patient who never came for session four. A follow-up nobody called. Move the sliders to your own numbers.</p>
+        <p>A procedure nobody billed. A patient who never came for session four. A follow-up nobody called. Move the sliders to your own numbers.</p>
       </div>
       <MissedIncomeCalculator />
 
@@ -41,7 +41,7 @@ export default function ForClinics() {
           <ul>
             <li>Visits that were seen but not billed stay on the list for a week</li>
             <li>Bills with a UPI code that pays your clinic directly. We take no share.</li>
-            <li>Laser, peel and physiotherapy courses, with late patients listed</li>
+            <li>Any treatment with several sessions, such as physiotherapy, dental work or laser, with late patients listed</li>
             <li>Notes that lock when the doctor signs, and printed prescriptions</li>
             <li>Patient consent in Hindi and English, with a parent or guardian for children</li>
           </ul>
@@ -52,7 +52,9 @@ export default function ForClinics() {
             <ul>
               <li>Send WhatsApp reminders by itself. Your staff press send.</li>
               <li>Make GST tax invoices, or manage a pharmacy or stock</li>
-              <li>Write notes from speech</li>
+              <li>Run a hospital ward: no admissions, beds or lab</li>
+            <li>Store scans and reports, or draw tooth and growth charts</li>
+            <li>Write notes from speech</li>
               <li>Keep before and after photos</li>
             </ul>
             <p>If you need one of these today, another product will suit you better.</p>

@@ -7,6 +7,7 @@ import {
   canManageDoctors,
   formatRoleLabel,
 } from "@saarthi/core/domain/permissions";
+import { COMMON_SPECIALTIES, specialtyLabel, specialtyProblem } from "@saarthi/core/domain/specialty";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Doctor, DoctorStatus, StaffRole } from "@saarthi/core/types";
@@ -54,13 +55,13 @@ export function DoctorsView({
   async function handleAddDoctor(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const specialty = String(form.get("specialty") ?? "");
+    const problem = specialtyProblem(specialty);
+    if (problem) return pushToast(problem, "error");
     setSaving(true);
     const res = await addDoctor({
       displayName: String(form.get("name") || ""),
-      specialty:
-        String(form.get("specialty")) === "ORTHOPAEDICS"
-          ? "ORTHOPAEDICS"
-          : "DERMATOLOGY",
+      specialty,
       shiftLabel: String(form.get("shift") || "10:00 AM – 2:00 PM"),
     });
     setSaving(false);
@@ -76,13 +77,13 @@ export function DoctorsView({
     event.preventDefault();
     if (!editingDoctor) return;
     const form = new FormData(event.currentTarget);
+    const specialty = String(form.get("specialty") ?? "");
+    const problem = specialtyProblem(specialty);
+    if (problem) return pushToast(problem, "error");
     setSaving(true);
     const res = await updateDoctor(editingDoctor.id, {
       displayName: String(form.get("name") || editingDoctor.displayName),
-      specialty:
-        String(form.get("specialty")) === "ORTHOPAEDICS"
-          ? "ORTHOPAEDICS"
-          : "DERMATOLOGY",
+      specialty,
       shiftLabel: String(form.get("shift") || editingDoctor.shiftLabel),
     });
     setSaving(false);
@@ -169,10 +170,7 @@ export function DoctorsView({
           </label>
           <label>
             <span><T>Specialty</T></span>
-            <select name="specialty">
-              <option value="DERMATOLOGY"><T>Dermatology</T></option>
-              <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-            </select>
+            <input name="specialty" list="specialties" maxLength={60} placeholder={t("e.g. General medicine, ENT")} />
           </label>
           <label>
             <span><T>Shift</T></span>
@@ -276,9 +274,7 @@ export function DoctorsView({
 
                 <h2>{doctor.displayName}</h2>
                 <p>
-                  {doctor.specialty === "ORTHOPAEDICS"
-                    ? "Orthopaedics"
-                    : "Dermatology"}
+                  {t(specialtyLabel(doctor.specialty))}
                 </p>
                 <dl>
                   <div>
@@ -399,6 +395,10 @@ export function DoctorsView({
         </div>
       </section>
 
+      <datalist id="specialties">
+        {COMMON_SPECIALTIES.map((name) => <option key={name} value={name} />)}
+      </datalist>
+
       <Modal
         open={Boolean(editingDoctor)}
         onClose={() => setEditingDoctor(null)}
@@ -414,10 +414,7 @@ export function DoctorsView({
               </label>
               <label>
                 <span><T>Specialty</T></span>
-                <select name="specialty" defaultValue={editingDoctor.specialty}>
-                  <option value="DERMATOLOGY"><T>Dermatology</T></option>
-                  <option value="ORTHOPAEDICS"><T>Orthopaedics</T></option>
-                </select>
+                <input name="specialty" list="specialties" maxLength={60} defaultValue={specialtyLabel(editingDoctor.specialty)} />
               </label>
               <label>
                 <span><T>Today’s shift</T></span>

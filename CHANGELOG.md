@@ -5,7 +5,10 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
 ## 2026-12-30
+Clinics of any kind need the migration `202612300001_any_specialty.sql`, run before that release. The older app keeps working after it.
+
 ### Added
+- Clinics of any kind. A doctor's specialty is typed, with suggestions, or left empty. Before, only skin and bone doctors could be added.
 - The calculator on `/for-clinics` also says how much is missed every day.
 
 ### Changed
@@ -13,6 +16,9 @@ Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://
 - Larger headings, more space and rounder cards. The colours are the same.
 - Screens, lists, windows and buttons move smoothly, and totals count up. All of it stops for people who ask their device for less motion.
 - Forms in pop-up windows have more space between the fields.
+- Patients are no longer asked for a specialty, and a visit note takes it from the booking.
+- The calendar filters by doctor and gives each of up to five doctors a colour.
+- The website speaks to clinics of any kind with one to five doctors. It says Saarthi can't run a ward, keep scans or draw tooth and growth charts.
 
 ### Fixed
 - On the home page, pressing two buttons quickly in "Try closing a day" could lose one of them.

@@ -123,7 +123,7 @@ export type StructuredClinicalDraft = {
 
 export interface ClinicalAIProvider {
   draftClinicalSummary(input: {
-    specialty: "DERMATOLOGY" | "ORTHOPAEDICS";
+    specialty: string;
     diarizedTranscript: Array<{
       id: string;
       speaker: "DOCTOR" | "PATIENT";
