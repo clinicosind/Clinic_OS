@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { AppClerkProvider } from "@/src/components/AppClerkProvider";
 import { SITE_URL } from "@/src/lib/site-pages";
 import "./globals.css";
+
+// Served from our own site, so no visitor's browser contacts Google. latin-ext holds the rupee sign.
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", preload: false });
 
 const title = "Saarthi Clinic OS: bookings and notes for clinics";
 const description =
@@ -24,7 +29,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${devanagari.variable}`}>
       <body>
         <AppClerkProvider>{children}</AppClerkProvider>
       </body>

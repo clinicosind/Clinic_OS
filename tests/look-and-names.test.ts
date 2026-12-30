@@ -52,3 +52,24 @@ test("animations stop for people who ask for less motion, and anyone can pause t
   assert.match(landing, /animation-play-state: paused/);
   assert.match(read("apps/web/src/components/DoctorScene.tsx"), /Pause animation/);
 });
+
+test("the site loads its own fonts, so every computer shows the same letters", () => {
+  const layout = read("apps/web/app/layout.tsx");
+  assert.match(layout, /Inter\(\{[^}]*latin-ext/s, "latin-ext holds the rupee sign");
+  assert.match(layout, /Noto_Sans_Devanagari\(/);
+  assert.match(globals, /--font-geist-sans: var\(--font-inter\)/);
+});
+
+test("movement in the clinic app stops for people who ask for less motion", () => {
+  const block = globals.slice(globals.indexOf("/* Movement */"));
+  assert.ok(block.length < globals.length, "the movement block exists");
+  const start = block.indexOf("@media (prefers-reduced-motion: no-preference)");
+  assert.ok(start > 0);
+  assert.doesNotMatch(block.slice(0, start), /\banimation:/);
+});
+
+test("a rolling number is read out once, as its final value", () => {
+  const source = read("apps/web/src/components/RollingNumber.tsx");
+  assert.match(source, /aria-hidden="true"/);
+  assert.match(source, /prefers-reduced-motion/);
+});
