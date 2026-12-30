@@ -13,6 +13,9 @@ export const PATIENT_NOTICE_URL = "https://saarthi-clinic-os.vercel.app/patient-
 /** The Android download. Put the link here to turn "Coming soon" into a download button. */
 export const ANDROID_APP_URL: string | null = null;
 
+/** The home page video, kept in file storage because videos don't belong in git. How it was made: docs/intro-video/recipe.md. */
+export const INTRO_VIDEO_URL = "https://snjztxeggpoytfnvyzfq.supabase.co/storage/v1/object/public/website-media/saarthi-intro-2026-12-30.mp4";
+
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE_URL = productionHost ? `https://${productionHost}` : "http://localhost:3000";
 
@@ -218,7 +221,7 @@ export const SITE_PAGES: SitePage[] = [
     intro: "These companies handle data for us. We will change this page before we add another.",
     updated: PRIVACY_UPDATED,
     sections: [
-      { heading: "Supabase", list: ["Our database: patient records, staff names and roles, and the waiting list", "Kept in Mumbai, India"] },
+      { heading: "Supabase", list: ["Our database: patient records, staff names and roles, and the waiting list", "Kept in Mumbai, India", "The video on our home page. It sees your IP address if you press play."] },
       { heading: "Clerk", list: ["Staff accounts and signing in: name, email or phone number, and sign-in history", "No patient records", "May handle data outside India"] },
       { heading: "Vercel", list: ["Runs the website and passes waiting list entries to our database", "Sees technical details such as your IP address", "Patient records go straight from the clinic's browser to the database, not through Vercel", "May handle data outside India"] },
       { heading: "Google", list: ["Email sent to us, and Google sign-in for staff who choose it", "May handle data outside India"] },
