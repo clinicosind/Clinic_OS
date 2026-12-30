@@ -147,7 +147,7 @@ export function MyDayView({ onNavigate, onStartConsultation }: {
           <h2>{t(GROUPS[kind])} <span className="count-badge">{items.length}</span></h2>
           <ul className="day-list">
             {items.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} aria-busy={busy === item.id || undefined}>
                 <div>
                   <strong>{item.patientName}</strong>
                   <small>{item.at ? `${getIstDateKey(new Date(item.at)) === date ? "" : `${formatIstShortDate(item.at)}, `}${formatIst24Hour(item.at)} · ` : ""}{item.detail}</small>
