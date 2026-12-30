@@ -907,6 +907,7 @@ select:focus-visible {
 
 .filter-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 auto 16px;
   max-width: 1500px;
@@ -3223,8 +3224,11 @@ body {
   .print-root { display: block; }
   .print-root .sheet { border: 0; padding: 0; }
 }
-@media (max-width: 520px) {
-  .bill-line { grid-template-columns: minmax(0, 1fr) 96px; }
+@media (max-width: 760px) {
   .day-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .day-numbers [data-open] { border-radius: 0 0 13px 0; }
+  .filter-row button, .pill-button, .row-action { min-height: 40px; }
+}
+@media (max-width: 520px) {
+  .bill-line { grid-template-columns: minmax(0, 1fr) 96px; }
 }

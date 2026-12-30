@@ -52,3 +52,7 @@ test("animations stop for people who ask for less motion, and anyone can pause t
   assert.match(landing, /animation-play-state: paused/);
   assert.match(read("apps/web/src/components/DoctorScene.tsx"), /Pause animation/);
 });
+
+test("filter buttons wrap, so clinic screens don't scroll sideways on a phone", () => {
+  assert.match(globals, /\.filter-row \{[^}]*flex-wrap: wrap/);
+});

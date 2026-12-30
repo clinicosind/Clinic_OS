@@ -4,6 +4,13 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
+## 2026-12-30
+
+### Fixed
+- The WhatsApp button and "WhatsApp reminders: yes" could show for a patient added before agreements were recorded. They now need a saved agreement.
+- Follow-ups and Approvals scrolled sideways on a phone. The filter buttons now wrap.
+- The totals on My day line up on small screens, small buttons are easier to tap on a phone, and "1 patients" reads "1 patient".
+
 ## 2026-12-29
 Released to the live site on 2026-12-29. The migrations `202612290001_consent_and_records.sql` and `202612290002_courses_and_bills.sql` were run on the live database just before it.
 
