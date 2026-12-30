@@ -23,7 +23,7 @@ function memoryStorage() {
 const reception = { id: "u1", name: "Front desk", role: "RECEPTIONIST" as const };
 const newPatient = {
   fullName: "Suresh Patil", phoneE164: "98000 11111", age: 40, sex: "Male",
-  preferredLanguage: "English" as const, primarySpecialty: "DERMATOLOGY" as const,
+  preferredLanguage: "English" as const,
   allergies: "Penicillin", consent: agreed(),
 };
 

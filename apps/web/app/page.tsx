@@ -19,7 +19,7 @@ export default function LandingPage() {
           <h1>Finish the clinic day with nothing forgotten</h1>
           <p>
             Saarthi turns your calendar into one list of what is still open: visits not billed,
-            treatment sessions due and patients to call. For skin and orthopaedics clinics in India.
+            treatment sessions due and patients to call. For clinics of any kind in India, with one to five doctors.
           </p>
           <div className={styles.actions}>
             <Link className={styles.primary} href="/for-clinics">See what your clinic misses</Link>

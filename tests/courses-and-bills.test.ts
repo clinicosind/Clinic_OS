@@ -15,7 +15,7 @@ import { agreed } from "./helpers/consent.ts";
 const today = getIstDateKey();
 const person = {
   fullName: "Suresh Test", phoneE164: "9000000001", age: 34, sex: "Male", preferredLanguage: "Hindi" as const,
-  primarySpecialty: "DERMATOLOGY" as const, allergies: "", consent: agreed({ whatsapp: true }),
+  allergies: "", consent: agreed({ whatsapp: true }),
 };
 const must = <T,>(res: { ok: true; data: T } | { ok: false; error: string }): T => {
   assert.ok(res.ok, res.ok ? "" : res.error);

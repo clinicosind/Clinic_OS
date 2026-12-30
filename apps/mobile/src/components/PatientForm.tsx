@@ -41,8 +41,6 @@ export function PatientForm({ start, saveTitle, askConsent = false, onSave }: {
       <Field label="Allergies" value={form.allergies} onChangeText={(allergies) => change({ allergies })} placeholder="e.g. Penicillin. Leave empty if none reported" />
       <Field label="Age" value={age} onChangeText={setAge} keyboardType="number-pad" maxLength={3} />
       <Chips label="Sex" options={same(["Female", "Male", "Other", "Not specified"])} value={form.sex} onChange={(sex) => change({ sex })} />
-      <Chips label="Department" value={form.primarySpecialty} onChange={(primarySpecialty) => change({ primarySpecialty })}
-        options={[{ value: "DERMATOLOGY", label: "Dermatology" }, { value: "ORTHOPAEDICS", label: "Orthopaedics" }]} />
       <Chips label="Language" options={same(["Hindi", "English", "Hinglish"])} value={form.preferredLanguage}
         onChange={(preferredLanguage) => change({ preferredLanguage })} />
       {askConsent && <ConsentFields value={consent} onChange={setConsent} />}

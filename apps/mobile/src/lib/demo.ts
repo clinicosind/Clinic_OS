@@ -20,22 +20,22 @@ export function buildMobileDemo(
     id, clinicId, displayName: name, initials, specialty, shiftLabel, status, active: true, accent,
   });
   const doctors = [
-    doctor("doc-dharmesh", "Dr Dharmesh Shah", "DS", "DERMATOLOGY", "10:00 AM – 2:00 PM", "ON_TIME", "mint"),
-    doctor("doc-harish", "Dr Harish Reddy", "HR", "ORTHOPAEDICS", "4:00 PM – 8:00 PM", "RUNNING_LATE", "blue"),
-    doctor("doc-ganesh", "Dr Ganesh Iyer", "GI", "ORTHOPAEDICS", "11:00 AM – 3:00 PM", "ON_LEAVE", "violet"),
+    doctor("doc-dharmesh", "Dr Dharmesh Shah", "DS", "General medicine", "10:00 AM – 2:00 PM", "ON_TIME", "mint"),
+    doctor("doc-harish", "Dr Harish Reddy", "HR", "Orthopaedics", "4:00 PM – 8:00 PM", "RUNNING_LATE", "blue"),
+    doctor("doc-ganesh", "Dr Ganesh Iyer", "GI", "Dentistry", "11:00 AM – 3:00 PM", "ON_LEAVE", "violet"),
   ];
 
   const patient = (
     id: string, fullName: string, phoneE164: string, age: number,
-    primarySpecialty: Patient["primarySpecialty"], allergies: string,
+    allergies: string,
   ): Patient => ({
     id, clinicId, fullName, phoneE164, age, sex: "Male", preferredLanguage: "English",
-    primarySpecialty, allergies, whatsappConsent: true, consent: null, lastVisitAt: null, createdAt: now,
+    allergies, whatsappConsent: true, consent: null, lastVisitAt: null, createdAt: now,
   });
   const patients = [
-    patient("pt-suresh", "Suresh Patil", "+919800000101", 34, "ORTHOPAEDICS", "Penicillin"),
-    patient("pt-rakesh", "Rakesh Verma", "+919800000102", 42, "DERMATOLOGY", "None reported"),
-    patient("pt-mahesh", "Mahesh Yadav", "+919800000103", 28, "DERMATOLOGY", "Hydroquinone"),
+    patient("pt-suresh", "Suresh Patil", "+919800000101", 34, "Penicillin"),
+    patient("pt-rakesh", "Rakesh Verma", "+919800000102", 42, "None reported"),
+    patient("pt-mahesh", "Mahesh Yadav", "+919800000103", 28, "Hydroquinone"),
   ];
 
   const booking = (

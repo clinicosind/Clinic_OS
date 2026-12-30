@@ -4,6 +4,14 @@ Append-only, newest first. Features added, changed, rejected or removed, pivots 
 
 Entries up to 2026-12-28 were written afterwards from pull requests and commits. Pull request links point to the old repository.
 
+## 2026-12-30: Serve clinics of any kind, not only skin and bone
+- **Status:** pivot
+- **Context:** The owner wants to offer Saarthi to any clinic with one to five doctors. The app and database accepted only dermatology and orthopaedics.
+- **Options considered:** A longer fixed list; features for each specialty; free text with suggestions.
+- **Decision:** A doctor's specialty is free text, or empty. Patients have none. No screen behaves differently for one specialty.
+- **Why:** The calendar, bills, courses and follow-ups are the same everywhere. A fixed list always misses someone and needs a database change each time.
+- **Revisit when:** Several paying clinics of one kind ask for the same special chart or form.
+
 ## 2026-12-30: Smoother screens with plain CSS and our own fonts
 - **Status:** changed
 - **Context:** The owner asked for a cleaner, more fluid website in the same colours. The site named the Inter font but never loaded it.

@@ -307,7 +307,6 @@ test("service-boundary workflow: register -> book (with clash & idempotency) -> 
       age: 31,
       sex: "Female",
       preferredLanguage: "Hindi",
-      primarySpecialty: "DERMATOLOGY",
       allergies: "Sulfa drugs",
       consent: agreed({ whatsapp: true }),
     },

@@ -14,6 +14,7 @@ import {
 } from "@saarthi/core/domain/ist-time";
 import { contactPhone } from "@saarthi/core/domain/patients";
 import { canApproveBookings, formatRoleLabel } from "@saarthi/core/domain/permissions";
+import { specialtyLabel } from "@saarthi/core/domain/specialty";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { Booking } from "@saarthi/core/types";
@@ -231,7 +232,7 @@ export function ApprovalsView({
                 <strong>{formatRelativeDayLabel(booking.startsAt)}</strong>
                 <span>{booking.doctorName}</span>
                 <small>
-                  {t(booking.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")} ·{" "}
+                  {t(specialtyLabel(booking.specialty))} ·{" "}
                   {booking.visitType}
                 </small>
               </div>
@@ -432,7 +433,7 @@ function RescheduleAndApproveModal({
           >
             {doctors.map((doc) => (
               <option key={doc.id} value={doc.id}>
-                {doc.displayName} ({doc.specialty === "ORTHOPAEDICS" ? "Ortho" : "Derm"})
+                {doc.displayName} ({specialtyLabel(doc.specialty)})
                 {doc.status === "ON_LEAVE" ? " — ON LEAVE" : ""}
               </option>
             ))}

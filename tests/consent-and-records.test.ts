@@ -11,7 +11,7 @@ import { agreed } from "./helpers/consent.ts";
 
 const adult = {
   fullName: "Suresh Test", phoneE164: "9000000001", age: 34 as number | null, sex: "Male", preferredLanguage: "Hindi" as const,
-  primarySpecialty: "DERMATOLOGY" as const, allergies: "",
+  allergies: "",
 };
 const guardian = { givenBy: "GUARDIAN" as const, guardianName: "Ramesh Test", guardianRelation: "Father" };
 const dataOf = async ({ repo }: Person) => {

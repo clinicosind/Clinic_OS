@@ -39,7 +39,7 @@ export function ClinicSetup({ onCreate, onCheckAgain }: {
       <form className="auth-form" onSubmit={submit}>
         <label>
           <span>Clinic name</span>
-          <input name="clinicName" required minLength={2} maxLength={100} autoComplete="organization" placeholder="Suresh Skin Clinic" />
+          <input name="clinicName" required minLength={2} maxLength={100} autoComplete="organization" placeholder="Suresh Clinic" />
         </label>
         <fieldset>
           <legend>Are you a doctor at this clinic?</legend>

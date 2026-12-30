@@ -4,7 +4,7 @@
 
 **Name:** Saarthi ClinicOS  
 **Positioning:** The bilingual operating system for busy independent clinics.  
-**Initial market:** Five-to-six-doctor dermatology and orthopaedics clinics in Tier 2/3 India.  
+**Initial market:** Clinics of any kind in India with one to five doctors (changed 2026-12-30).  
 **Primary users:** Receptionist, clinic administrator, doctor, follow-up coordinator.  
 **Patient languages:** English and Hindi, including Hinglish code-switching.
 

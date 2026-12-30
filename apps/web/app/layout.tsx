@@ -10,7 +10,7 @@ const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--
 
 const title = "Saarthi Clinic OS: bookings and notes for clinics";
 const description =
-  "Bookings, visit notes and follow-ups for dermatology and orthopaedics clinics in India. Your staff approve every step.";
+  "Bookings, visit notes and follow-ups for clinics in India with one to five doctors. Your staff approve every step.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

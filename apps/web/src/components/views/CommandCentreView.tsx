@@ -7,6 +7,7 @@ import {
   getIstDateKey,
 } from "@saarthi/core/domain/ist-time";
 import { computeClinicMetrics } from "@saarthi/core/domain/metrics";
+import { specialtyLabel } from "@saarthi/core/domain/specialty";
 import { T, useLanguage } from "@/src/lib/i18n";
 import { useClinicStore } from "@/src/lib/store/ClinicStoreProvider";
 import type { AppView, Booking } from "@saarthi/core/types";
@@ -268,7 +269,7 @@ export function CommandCentreView({
                     <div>
                       <strong>{doctor.displayName}</strong>
                       <small>
-                        {t(doctor.specialty === "ORTHOPAEDICS" ? "Orthopaedics" : "Dermatology")} · {docToday} {t("today")}
+                        {t(specialtyLabel(doctor.specialty))} · {docToday} {t("today")}
                       </small>
                     </div>
                     <StatusPill
