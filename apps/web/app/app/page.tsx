@@ -423,7 +423,8 @@ function ClinicApp() {
             Loading clinic workspace…
           </div>
         ) : (
-          <ErrorBoundary key={view} fallbackTitle={`${activeHeader.title} encountered an error`}>
+          <div className="view" key={view}>
+          <ErrorBoundary fallbackTitle={`${activeHeader.title} encountered an error`}>
             {view === "My day" && <MyDayView onNavigate={openView} onStartConsultation={launchConsultation} />}
             {view === "Billing" && canBill(actor.role, actor.isOwner) && <BillingView />}
             {view === "Command centre" && (
@@ -463,6 +464,7 @@ function ClinicApp() {
               <DoctorsView onOpenCalendar={() => openView("Clinic calendar")} />
             )}
           </ErrorBoundary>
+          </div>
         )}
       </section>
 

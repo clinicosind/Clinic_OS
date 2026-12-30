@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { formatRupees } from "@saarthi/core/domain/billing";
 import { missedIncome, type MissedIncomeInput } from "@saarthi/core/domain/missed-income";
+import { RollingNumber } from "@/src/components/RollingNumber";
+import { fill } from "@/src/components/slider";
 import styles from "@/app/landing.module.css";
 
 const QUESTIONS: { key: keyof MissedIncomeInput; label: string; max: number; step: number; money?: boolean }[] = [
@@ -25,15 +27,15 @@ export function MissedIncomeCalculator() {
         {QUESTIONS.map(({ key, label, max, step, money }) => (
           <label key={key}>
             <span>{label}: <b>{money ? formatRupees(input[key]) : input[key]}</b></span>
-            <input type="range" min={0} max={max} step={step} value={input[key]}
+            <input type="range" min={0} max={max} step={step} value={input[key]} style={fill(input[key], 0, max)}
               onChange={(event) => setInput({ ...input, [key]: Number(event.target.value) })} />
           </label>
         ))}
       </div>
       <div className={styles.answer} aria-live="polite">
         <p>By your own numbers, your clinic misses</p>
-        <strong>{formatRupees(lost.month)}</strong>
-        <p>a month, or {formatRupees(lost.year)} a year.</p>
+        <strong><RollingNumber value={lost.month} format={formatRupees} /></strong>
+        <p>a month. That is about {formatRupees(lost.day)} every day, or {formatRupees(lost.year)} a year.</p>
         <ul>
           <li>Never billed: {formatRupees(lost.unbilled)}</li>
           <li>Missed sessions: {formatRupees(lost.sessions)}</li>

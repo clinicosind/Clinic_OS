@@ -14,5 +14,5 @@ export function missedIncome(input: MissedIncomeInput) {
   const sessions = Math.round(safe(input.missedSessionsPerMonth) * safe(input.sessionPrice));
   const followUps = Math.round(safe(input.lostFollowUpsPerMonth) * bill);
   const month = unbilled + sessions + followUps;
-  return { unbilled, sessions, followUps, month, year: month * 12 };
+  return { unbilled, sessions, followUps, day: Math.round((month * 12) / 365), month, year: month * 12 };
 }

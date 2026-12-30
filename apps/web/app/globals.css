@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --font-geist-sans: "Inter", "Aptos", "Segoe UI", Arial, sans-serif;
+  --font-geist-sans: var(--font-inter), var(--font-devanagari), "Aptos", "Segoe UI", Arial, sans-serif;
   --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --ink: #10243e;
   --muted: #6d7b8c;
@@ -35,7 +35,7 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-geist-sans), "Noto Sans Devanagari", Arial, sans-serif;
+  font-family: var(--font-geist-sans);
   font-size: 14px;
 }
 
@@ -3228,3 +3228,39 @@ body {
   .day-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .day-numbers [data-open] { border-radius: 0 0 13px 0; }
 }
+
+/* Movement */
+.only-read-aloud { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+.main-content { font-variant-numeric: tabular-nums; }
+.topbar h1 { letter-spacing: -0.04em; }
+.panel, .day-numbers { border-radius: 18px; }
+.day-numbers [data-open] { border-radius: 0 17px 17px 0; }
+.day-numbers strong { font-size: 32px; letter-spacing: -0.04em; }
+.day-group h2 { font-size: 19px; letter-spacing: -0.02em; }
+.day-list li { padding: 15px 0; }
+.day-list strong { font-size: 16px; letter-spacing: -0.01em; }
+.modal-card { border-radius: 22px; }
+.modal-card h2 { font-size: 22px; letter-spacing: -0.03em; }
+.modal-card form { display: grid; gap: 18px; }
+@media (max-width: 520px) { .day-numbers [data-open] { border-radius: 0 0 17px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .primary-button, .secondary-button, .pill-button, .icon-button, .segmented button, .mobile-nav button {
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1), background-color .2s, box-shadow .2s, color .2s;
+  }
+  .primary-button:active:enabled, .secondary-button:active:enabled, .pill-button:active:enabled, .icon-button:active { transform: scale(.96); }
+  .view { animation: view-in .38s cubic-bezier(.16, 1, .3, 1); }
+  .day-list li { animation: view-in .45s cubic-bezier(.16, 1, .3, 1) backwards; transition: opacity .2s; }
+  .day-list li:nth-child(2) { animation-delay: 40ms; }
+  .day-list li:nth-child(3) { animation-delay: 80ms; }
+  .day-list li:nth-child(n + 4) { animation-delay: 120ms; }
+  .day-list li[aria-busy] { opacity: .45; }
+  .day-numbers [data-open], .day-done { transition: background-color .4s; }
+  .modal-backdrop { animation: fade-in .2s; }
+  .modal-card { animation: modal-in .32s cubic-bezier(.16, 1, .3, 1); }
+  .popover-menu { animation: modal-in .2s cubic-bezier(.16, 1, .3, 1); }
+  .toast-item { animation: toast-in .35s cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes view-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px); } }

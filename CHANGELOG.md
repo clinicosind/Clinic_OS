@@ -4,6 +4,19 @@ Newest first. Headings: Added, Changed, Fixed, Removed. Rejected ideas go in `do
 
 Pull request links point to the old repository, [anandabhi25/Clinic_OS](https://github.com/anandabhi25/Clinic_OS), where that work happened. It is now a frozen copy.
 
+## 2026-12-30
+### Added
+- The calculator on `/for-clinics` also says how much is missed every day.
+
+### Changed
+- The website and clinic app load their own fonts, Inter and Noto Sans Devanagari. Before, most computers showed Arial.
+- Larger headings, more space and rounder cards. The colours are the same.
+- Screens, lists, windows and buttons move smoothly, and totals count up. All of it stops for people who ask their device for less motion.
+- Forms in pop-up windows have more space between the fields.
+
+### Fixed
+- On the home page, pressing two buttons quickly in "Try closing a day" could lose one of them.
+
 ## 2026-12-29
 Needs the migrations `202612290001_consent_and_records.sql` and `202612290002_courses_and_bills.sql`, run in that order at the same time as the release.
 
